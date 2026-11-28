@@ -57,7 +57,7 @@ corepack yarn workspace dsh-plugin-desktop e2e:client
 ```
 
 - 需要**打包产物** + Xvfb（`:99`）+ 可写 `HOME`（`/root/.config` 只读时 singleton lock 会失败；
-  用 `HOME=/tmp/... XDG_CONFIG_HOME=... DSH_HOME=...`）；
+  用 `HOME=/tmp/... XDG_CONFIG_HOME=... ZEOKEEL_DSH_HOME=...`）；
 - 起 mock 网关（`e2e-fixture-gateway.mjs`，端口 34567），路由表见脚本头注释；
 - 通过 CDP（`--remote-debugging-port=9223`）驱动，断言登录、侧栏、连接器、技能、设置、自动化面板、
   聊天输入、高级模式、workspace 选择、账户页；

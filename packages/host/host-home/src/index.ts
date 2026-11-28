@@ -9,18 +9,23 @@
  * 所有渠道共用一个数据根，于是同一台机器上的两个渠道会共享登录 token、
  * settings 与会话（跨租户），并互相顶掉单实例锁。
  *
- * The resolution contract mirrors the official `@deepseek-ai/dsh-home-paths`
- * (packages/util/home-paths): precedence, highest first — an explicit
- * configured path, `$DSH_HOME`, then the product default. An empty or
- * whitespace-only `$DSH_HOME` is treated as unset. Every official package
- * (settings-file, credentials-local, app-boot, …) resolves the home through
- * that one shared package; this module is the product's equivalent single
- * source of truth, and sibling plugins re-export it instead of copying the
- * default-directory constant.
+ * The library-level resolution contract mirrors the official
+ * `@deepseek-ai/dsh-home-paths` (packages/util/home-paths): precedence,
+ * highest first — an explicit configured path, `$DSH_HOME`, then the product
+ * default. An empty or whitespace-only `$DSH_HOME` is treated as unset. That
+ * contract is kept for callers that pass an explicit env map (tests, embedded
+ * use). Every official package (settings-file, credentials-local, app-boot, …)
+ * resolves the home through that one shared package; this module is the
+ * product's equivalent single source of truth, and sibling plugins re-export
+ * it instead of copying the default-directory constant.
  *
- * The desktop launcher also writes the resolved home back into `DSH_HOME`
- * at startup (main.ts), so every downstream consumer that reads the
- * environment agrees on one location.
+ * The desktop launcher must **not** inherit the official CLI's `$DSH_HOME`:
+ * the official app injects it into child processes, and sharing one home would
+ * mix sessions, settings, credentials and enterprise login tokens between two
+ * products. `applyInstallDshHome` therefore ignores an ambient `$DSH_HOME`,
+ * honors the product-owned `$ZEOKEEL_DSH_HOME` instead, and writes the resolved
+ * path back into `$DSH_HOME` (main.ts) so upstream packages and sibling
+ * plugins in this process agree on one location.
  */
 import { realpathSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -28,6 +33,16 @@ import { basename, dirname, isAbsolute, join, resolve, win32 } from 'node:path'
 
 /** Environment variable that overrides the product home. */
 export const DSH_HOME_ENV = 'DSH_HOME'
+
+/**
+ * Product-owned override for the **install** home.
+ *
+ * `DSH_HOME` is the official CLI's variable and is inherited from its child
+ * processes; the desktop launcher must not let that ambient value redirect the
+ * product data root (2026-11-28). Explicit overrides (e2e, portable installs)
+ * use this variable instead.
+ */
+export const PRODUCT_DSH_HOME_ENV = 'ZEOKEEL_DSH_HOME'
 
 /** Directory name of the product default Harness home under the OS home. */
 export const PRODUCT_DSH_HOME_DIR = '.zeokeel-harness'
@@ -331,6 +346,12 @@ export function dshHomeSafe(
 /**
  * 解析**本次安装**的数据根并写回 `DSH_HOME`（渠道构建 → 渠道目录）。
  *
+ * **不继承 ambient `DSH_HOME`**（2026-11-28）：官方 DeepSeek Harness 会把它
+ * 注入子进程，若照单全收，两个应用会共用同一个数据根（会话/settings/凭据/
+ * 企业登录 token 串台，且可能并写）。显式覆盖只认产品自己的
+ * `ZEOKEEL_DSH_HOME`；其余情况按渠道目录/产品默认解析。解析结果仍写回
+ * `DSH_HOME`，让上游包、兄弟插件与子进程看到同一个位置。
+ *
  * 桌面启动（`main.ts` 的 `start()`）与 `--export-diagnostics` 的早退分支都必须
  * 走这里，两条路径的口径才会一致：早退分支在 `start()` **之前**运行，此前没有
  * 这一步，于是渠道包的支持包会去数**官方**数据根里的会话（desktop-3）。
@@ -345,7 +366,16 @@ export function applyInstallDshHome(
   } = {},
 ): string {
   const env = options.env ?? process.env
-  const resolved = dshHomeSafe({ productDir: options.productDir, env, home: options.home })
+  const override = env[PRODUCT_DSH_HOME_ENV]
+  // Keep the inherited official value out of resolution *and* out of the
+  // unsafe-path error message; only the product override may choose the root.
+  const resolutionEnv = { ...env, [DSH_HOME_ENV]: undefined }
+  const resolved = dshHomeSafe({
+    ...(override !== undefined && override.trim().length > 0 ? { configured: override } : {}),
+    productDir: options.productDir,
+    env: resolutionEnv,
+    home: options.home,
+  })
   env[DSH_HOME_ENV] = resolved
   return resolved
 }

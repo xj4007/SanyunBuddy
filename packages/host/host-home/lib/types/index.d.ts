@@ -1,5 +1,14 @@
 /** Environment variable that overrides the product home. */
 export declare const DSH_HOME_ENV = "DSH_HOME";
+/**
+ * Product-owned override for the **install** home.
+ *
+ * `DSH_HOME` is the official CLI's variable and is inherited from its child
+ * processes; the desktop launcher must not let that ambient value redirect the
+ * product data root (2026-11-28). Explicit overrides (e2e, portable installs)
+ * use this variable instead.
+ */
+export declare const PRODUCT_DSH_HOME_ENV = "ZEOKEEL_DSH_HOME";
 /** Directory name of the product default Harness home under the OS home. */
 export declare const PRODUCT_DSH_HOME_DIR = ".zeokeel-harness";
 /** Stable user-facing display form for the default product home. */
@@ -81,6 +90,12 @@ export declare function dshHomeSafe(options?: {
 }): string;
 /**
  * 解析**本次安装**的数据根并写回 `DSH_HOME`（渠道构建 → 渠道目录）。
+ *
+ * **不继承 ambient `DSH_HOME`**（2026-11-28）：官方 DeepSeek Harness 会把它
+ * 注入子进程，若照单全收，两个应用会共用同一个数据根（会话/settings/凭据/
+ * 企业登录 token 串台，且可能并写）。显式覆盖只认产品自己的
+ * `ZEOKEEL_DSH_HOME`；其余情况按渠道目录/产品默认解析。解析结果仍写回
+ * `DSH_HOME`，让上游包、兄弟插件与子进程看到同一个位置。
  *
  * 桌面启动（`main.ts` 的 `start()`）与 `--export-diagnostics` 的早退分支都必须
  * 走这里，两条路径的口径才会一致：早退分支在 `start()` **之前**运行，此前没有

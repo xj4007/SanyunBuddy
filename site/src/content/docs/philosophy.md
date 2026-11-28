@@ -86,7 +86,7 @@ ZeoKeel Harness 不是「一堆功能的集合」，而是一组**有明确边�
 
 **证据**
 
-- 本机数据只有一个权威目录：`packages/host/desktop/src/desktop-home.ts` 定义 Harness home（`~/.zeokeel-harness`，`DSH_HOME` 优先，渠道不同则目录不同），会话、设置、工作区、技能都落在它下面；平台会检查它是否落在系统关键目录上，拒绝把会话令牌写进攻击者可读的位置。
+- 本机数据只有一个权威目录：`packages/host/host-home/src/index.ts` 定义 Harness home（`~/.zeokeel-harness`，渠道不同则目录不同；产品覆盖走 `ZEOKEEL_DSH_HOME`，不继承官方 DSH 的 `DSH_HOME`），会话、设置、工作区、技能都落在它下面；平台会检查它是否落在系统关键目录上，拒绝把会话令牌写进攻击者可读的位置。
 - 连接器凭据落在按（账号 + 服务端）分隔的作用域目录（`packages/host/connectors/src/user-scope.ts`），目录 `0700`、文件 `0600`、原子写入，防符号链接与路径逃逸。
 - 本地 Harness 服务只监听 `127.0.0.1`；会话正文、工作区文件、工具执行、沙箱状态、语音音频都在员工机器上。
 - 服务端只保存它必须知道的：账号、模型用量与费用、余额账本、内容与授权、审计事件。它**不接触**员工本机文件与会话日志。

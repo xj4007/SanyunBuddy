@@ -159,7 +159,7 @@ zeokeel/channels  (私有仓)
 | `desktop.product_name` / `window_title` | `profile.ts` → `desktop-shell` 行配置 | 窗口标题 / 托盘 / 通知文案 / 插件加载失败弹窗 / 渲染失败页 |
 | `desktop.product_name` | `src/main.ts` 的 `PRODUCT_NAME` | 通知发送者 / `app.setName` 数据目录 |
 | `identity.*` / `copy.*`（品牌文案） | `profile.ts` → `zeokeel-auth-gate` + `zeokeel-channel-sync` 的 `brand` | 登录页标题与品牌区、客户端侧边栏/顶栏、服务端不可达时的兜底内容 |
-| `desktop.home_dir` | `src/main.ts` 的 `dshHomeSafe({ productDir })` → `DSH_HOME` | **本次安装的数据根**（账户 token/settings/会话/连接器凭据）；见 §4.4 |
+| `desktop.home_dir` | `src/main.ts` 的 `applyInstallDshHome({ productDir })` → 写回 `DSH_HOME` | **本次安装的数据根**（账户 token/settings/会话/连接器凭据）；见 §4.4 |
 | `desktop.app_id` | `src/main.ts` 的 `app.setAppUserModelId` | Windows 通知身份（必须与快捷方式的 AppUserModelId 一致） |
 | `channel_id` | 供排查与将来对账 | — |
 
@@ -371,7 +371,8 @@ official                          → .zeokeel-harness        （逐字节不变
 **派生/回落路径永不撞上官方目录**（slug 恰好等于官方 slug 会被忽略并退档），
 但**显式声明一律照办** —— 包括显式写 `.zeokeel-harness`（beta 就是这么配的）；
 品牌渠道写官方目录由 `ci-channels.sh` 在构建期拦下。
-`$DSH_HOME` / 显式配置仍然优先（e2e、便携安装、多 profile 依赖它）。
+`ZEOKEEL_DSH_HOME` / 显式配置仍然优先（e2e、便携安装、多 profile 依赖它）；
+官方 `DSH_HOME` 是上游注入给子进程的变量，**不参与**桌面启动的数据根解析。
 
 **userData 目录名**（真源 `src/desktop-user-data.ts` 的
 `desktopUserDataDirectoryName`）：官方 = 产品名（不变）；**其余每个渠道 =

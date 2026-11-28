@@ -93,7 +93,7 @@
 |---|---|---|---|
 | F1 | npm bin alias / 包名 | `dsh-desktop`、`dsh-plugin-desktop`、`@zeokeel/dsh-*`、`zeokeel-*-client` 插件名 | 改会破坏依赖解析与既有安装 |
 | F2 | 设置/URL 参数 namespace | `dsh-desktop` 设置、`dsh-desktop-mode`/`dsh-desktop-platform` URL 参数 | 平台检测用，改了破坏 Windows 适配 |
-| F3 | 数据目录根 | `~/.zeokeel-harness`（`DSH_HOME` 优先；权威源 `desktop-home.ts`） | 见 C6：官方渠道值保持，渠道值随渠道 |
+| F3 | 数据目录根 | `~/.zeokeel-harness`（产品覆盖 `ZEOKEEL_DSH_HOME` 优先；不继承官方 `DSH_HOME`；权威源 `host-home`） | 见 C6：官方渠道值保持，渠道值随渠道 |
 | F4 | Go module / 仓库 / 镜像名 | `github.com/zeokeel/zeokeel-harness/server`、`ghcr.io/zeokeel/zeokeel-harness-server`、`zeokeel-server` 二进制名 | 技术/发布标识 |
 | F5 | 服务端 settings 键 | `brand.*`、`portal.*` | 运行时配置契约，勿动 |
 | F6 | 上游约束 | `deepseek-harness/` 子模块、`~/.dsh` | 官方 pin/上游语义 |

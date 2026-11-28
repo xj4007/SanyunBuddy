@@ -80,7 +80,7 @@ const child = spawn(APP, ['--no-sandbox', '--lang=zh-CN', `--remote-debugging-po
     ...process.env,
     ZEOKEEL_ALLOW_DEBUG_SWITCHES: '1',
     HOME: HOME_DIR,
-    DSH_HOME: HOME_DIR,
+    ZEOKEEL_DSH_HOME: HOME_DIR,
     XDG_CONFIG_HOME: join(RUN_DIR, 'cfg'),
     XDG_CACHE_HOME: join(RUN_DIR, 'cache'),
     DISPLAY,

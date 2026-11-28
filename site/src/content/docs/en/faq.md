@@ -17,7 +17,7 @@ Your account, the model catalogue, balance, Capability Hub content, and the conn
 
 It splits in two, with a clear boundary:
 
-- **On the employee machine**: sessions and message logs, workspace files, tool execution, sandbox state, voice audio, connector credentials. The data root has a single authoritative definition (`~/.zeokeel-harness`, with `DSH_HOME` taking precedence and a different directory per channel); credential directories are `0700`, files `0600`, written atomically.
+- **On the employee machine**: sessions and message logs, workspace files, tool execution, sandbox state, voice audio, connector credentials. The data root has a single authoritative definition (`~/.zeokeel-harness`, with a different directory per channel; only the product-owned `ZEOKEEL_DSH_HOME` can override it, and the official DSH's `DSH_HOME` is not inherited); credential directories are `0700`, files `0600`, written atomically.
 - **On the customer's own server**: accounts, model usage and cost, the balance ledger, content and authorization, audit events. The server does **not** touch employee files or session logs.
 
 The vendor neither hosts a service nor relays your data. **Every path that leaves the machine is one you configure**: model requests go from the employee machine to your server, which forwards them to the upstream provider you chose, and connectors only reach the MCP endpoints you registered in the admin console. With a cloud model the content reaches that provider; with an intranet model it never leaves your network.

@@ -1,0 +1,64 @@
+{
+  "id": "2026-11-28-desktop-home-ignores-ambient-dsh-home",
+  "status": "implemented",
+  "intent": {
+    "zh": "官方 DeepSeek Harness 会把 DSH_HOME 注入子进程；ZeoKeel 桌面启动若继承它，两个应用会共用同一个数据根，导致会话、settings、凭据与企业登录 token 串台并可能并写。启动解析必须只认产品自己的覆盖变量，同时仍写回 DSH_HOME 给上游包与兄弟插件。",
+    "en": "The official DeepSeek Harness injects DSH_HOME into child processes. If the ZeoKeel desktop launcher inherited it, both apps would share one data root, mixing sessions, settings, credentials, and enterprise login tokens and risking concurrent writes. Startup must honor only the product-owned override while still writing DSH_HOME back for upstream packages and sibling plugins."
+  },
+  "modules": [
+    "packages/host/host-home/src/index.ts",
+    "packages/host/host-home/lib/index.js",
+    "packages/host/host-home/lib/index.js.map",
+    "packages/host/host-home/lib/types/index.d.ts",
+    "packages/host/host-home/tests/desktop-home.spec.ts",
+    "packages/host/desktop/src/main.ts",
+    "packages/host/desktop/src/diagnostic-export.ts",
+    "packages/host/desktop/scripts/e2e-client.mjs",
+    "packages/host/desktop/scripts/e2e-terminal.mjs",
+    "packages/host/desktop/scripts/e2e-foot-lane.mjs",
+    "packages/host/desktop/scripts/e2e-right-sidebar.mjs",
+    "packages/host/desktop/scripts/real-env-browser-no-approval.mjs",
+    "integration-tests/electron-shots/electron-shots.mjs",
+    "docs/decisions/2026-09-11-channel-scoped-data-roots.md",
+    "docs/agent/testing.md",
+    "docs/planning/2026-09-04-channel-brand-inventory.md",
+    "docs/planning/2026-09-10-channel-package-reference.md",
+    "site/src/content/docs/faq.md",
+    "site/src/content/docs/philosophy.md",
+    "site/src/content/docs/en/faq.md",
+    "site/src/content/docs/en/philosophy.md"
+  ],
+  "acceptance": [
+    {
+      "criterion": "继承 DSH_HOME=~/.dsh 时 applyInstallDshHome 仍解析到 ~/.zeokeel-harness 并写回；ZEOKEEL_DSH_HOME 优先；渠道目录与不安全覆盖行为不变。",
+      "evidence": "test",
+      "command": "corepack yarn workspace @zeokeel/dsh-host-home vitest run tests/desktop-home.spec.ts -t applyInstallDshHome"
+    },
+    {
+      "criterion": "host-home 类型检查通过（新增导出与条件 spread 不破坏 exactOptionalPropertyTypes）。",
+      "evidence": "guard",
+      "command": "corepack yarn workspace @zeokeel/dsh-host-home typecheck"
+    },
+    {
+      "criterion": "渠道 --export-diagnostics 仍只盘点本安装的会话（applyInstallDshHome 契约未破坏 desktop 调用方）。",
+      "evidence": "test",
+      "command": "corepack yarn workspace dsh-plugin-desktop vitest run tests/diagnostic-export.spec.ts -t \"inventories only this installation\""
+    }
+  ],
+  "risk": "升级后，曾通过 ambient DSH_HOME 把 ZeoKeel 指向 ~/.dsh 的用户会回到产品默认 ~/.zeokeel-harness，表现为空会话/需重新登录（数据仍在旧目录，未删除）。显式覆盖必须改用 ZEOKEEL_DSH_HOME。库级 resolveDshHome 契约保留，只改桌面启动解析。本地 Windows 上 host-home 全量用例有 9 条既有的 POSIX 路径断言失败、desktop diagnostic-export 有 1 条既有的 0600/0700 权限位断言失败，均与本次改动无关，Linux CI 为准。",
+  "rollback": "回退本提交即可恢复旧的 DSH_HOME 优先行为；若只想让某台机器临时回到旧数据根，设置 ZEOKEEL_DSH_HOME=<旧路径>，不要设置 DSH_HOME。",
+  "verification": [
+    {
+      "command": "corepack yarn workspace @zeokeel/dsh-host-home vitest run tests/desktop-home.spec.ts -t applyInstallDshHome",
+      "result": "5 passed | 25 skipped (30)"
+    },
+    {
+      "command": "corepack yarn workspace @zeokeel/dsh-host-home typecheck",
+      "result": "exit 0"
+    },
+    {
+      "command": "corepack yarn workspace dsh-plugin-desktop vitest run tests/diagnostic-export.spec.ts -t \"inventories only this installation\"",
+      "result": "1 passed | 19 skipped (20)"
+    }
+  ]
+}
