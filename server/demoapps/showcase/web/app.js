@@ -329,7 +329,7 @@ async function loadWhoami(options) {
       { label: '保留资源 content_type', value: data.config_asset.content_type, kind: 'mono' },
       { label: '保留资源 size', value: `${data.config_asset.size} 字节`, kind: 'mono' },
       { label: '保留资源 encoding', value: data.config_asset.encoding, kind: 'mono' },
-      { label: 'zeokeel.app.json 原文' + (data.config.raw_truncated ? '（已截断）' : ''), value: data.config.raw, kind: 'code' },
+      { label: 'sanyunbuddy.app.json 原文' + (data.config.raw_truncated ? '（已截断）' : ''), value: data.config.raw, kind: 'code' },
     ]
     accessHost.appendChild(fieldsBlock(assetFields))
     if (data.config_asset.error) accessHost.appendChild(errorBlock(data.config_asset.error))

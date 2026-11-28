@@ -397,7 +397,7 @@ const PACKAGES = [
   //      它的 `dshHomePath()`（浏览器存储/下载目录的数据根）。此前这次解析藏在
   //      `require('@zeokeel/dsh-connectors/user-scope')` 里（对面只是 re-export
   //      同一个函数）⇒ 边挂在连接器包上，而且连接器缺席时会落到**硬编码**
-  //      `~/.zeokeel-harness`（渠道数据根不是它）。改直连叶子包后：解析结果逐字
+  //      `~/.sanyunbuddy`（渠道数据根不是它）。改直连叶子包后：解析结果逐字
   //      不变、连接器在不在都解析到同一个根、产物里没有第二份实现（tsdown 把它留
   //      external）。`tsc` 读该叶子包的 lib/types（其 `lib/` 入库，needs: []）。
   //   3. `@zeokeel/dsh-connectors` —— 2026-09-20 曾被当"虚假边"删掉（依据是
@@ -432,7 +432,7 @@ const PACKAGES = [
   //      devDep 副本"。`yarn install --immutable` 仍绿（peer 由 desktop 的
   //      `dependencies` 满足；`yarn.lock` 只有 browser 那条 workspace 条目多一行）。
   { name: '@zeokeel/dsh-browser', dir: 'packages/host/browser', needs: ['@zeokeel/dsh-host-home', '@zeokeel/dsh-host-locale', '@zeokeel/dsh-connectors', '@zeokeel/dsh-foot-menu'] },
-  // 客户端专属 WASM 应用 origin（`zeokeel-app://` 协议 handler + 本机打开路由）：
+  // 客户端专属 WASM 应用 origin（`sanyunbuddy-app://` 协议 handler + 本机打开路由）：
   // 2026-09-19 起它经 **browser 包导出的 surface seam**（`@zeokeel/dsh-browser/surface`）
   // 取得视图/分区/CDP 能力（设计总纲 §16.1 的 surface 抽象：工具实现只写一份、按 surface
   // 分派）⇒ 构建期依赖 browser 的 lib/types，必须先于它产出。

@@ -1,7 +1,7 @@
 /**
  * Silent connector authorization (server-enabled, zero-scan).
  *
- * The ZeoKeel client already knows who is signed in (its session token). The
+ * The SanyunBuddy client already knows who is signed in (its session token). The
  * server can sign a short-lived assertion for that identity; the RBAC bridge
  * exchanges it for an MCP token whose `sub` is the same person. This module is
  * the client half of that exchange: get the assertion from the CURRENT session,

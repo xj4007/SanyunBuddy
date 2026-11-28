@@ -3,7 +3,7 @@
  *
  * 契约：`docs/planning/2026-09-19-wasm-client-only-design.md`（§5/§7/§16.1/§20/§21/§22）。
  * 本插件只拥有**传输与生命周期**：把应用页发出的每个请求转成平台 JSON 信封、带员工
- * 令牌与 `X-ZeoKeel-App-Proof` POST 到 `/api/client/v2/apps/wasm/:app_id/request`、再把
+ * 令牌与 `X-SanyunBuddy-App-Proof` POST 到 `/api/client/v2/apps/wasm/:app_id/request`、再把
  * 响应还原成 `Response`；准入/静态/执行/计量全部在服务端 `serveApp`，这里**不复制
  * 任何业务逻辑**。
  *
@@ -16,7 +16,7 @@
  *   GET  /api/zeokeel/wasm-apps/host-proof  引导：签发本机持有性令牌
  *   POST /api/zeokeel/wasm-apps/open        {app_id, path?} -> {window, app_id, url}
  *   GET  /api/zeokeel/wasm-apps/channel     {appOriginScheme, deepLinkScheme, productName}
- * 除引导外都要求请求头 `X-ZeoKeel-Host-Proof`（不用 Cookie/Host/Origin/端口）。
+ * 除引导外都要求请求头 `X-SanyunBuddy-Host-Proof`（不用 Cookie/Host/Origin/端口）。
  *
  * @module @zeokeel/dsh-wasm-apps-host
  */
@@ -44,7 +44,7 @@ import { WASM_APP_LIFECYCLE_EVENT, type WasmAppLifecycleAction } from './wasm-ap
 import { hostCopy, hostLocaleFrom, type HostLocale } from './locale.ts'
 import { browserPartitionFor, serverPartitionHash } from './partition.ts'
 import { createScopeReset } from './scope-reset.ts'
-import { readAppSession, subscribeZeoKeelSession, type ZeoKeelSessionLike } from './session.ts'
+import { readAppSession, subscribeSanyunBuddySession, type SanyunBuddySessionLike } from './session.ts'
 import { createWindowCatalog } from './window-catalog.ts'
 import {
   createWasmAppsWindows,
@@ -299,7 +299,7 @@ export function apply(ctx: Context, config: Config = {}): void {
   // 一行 info 日志，让"这个模块在这次装配里真的到位了"在端到端产物里有一条可查的痕迹。
   ctx.logger?.info?.(`zeokeel-wasm-apps-host: registered (${WASM_APPS_FEATURE_SENTINEL})`)
   const warn = (message: string): void => { ctx.logger?.warn?.(message) }
-  const service = (): ZeoKeelSessionLike | undefined => ctx.get('zeokeelSession') as ZeoKeelSessionLike | undefined
+  const service = (): SanyunBuddySessionLike | undefined => ctx.get('zeokeelSession') as SanyunBuddySessionLike | undefined
   const currentSession = (): ReturnType<typeof readAppSession> => readAppSession(service())
   /**
    * 宿主语言**按调用**解析（`desktopRuntime.locale` → `Accept-Language` → zh）：
@@ -314,7 +314,7 @@ export function apply(ctx: Context, config: Config = {}): void {
     : DEFAULT_APP_SCHEME
   const productName = config.productName !== undefined && config.productName !== ''
     ? config.productName
-    : 'ZeoKeel Harness'
+    : 'SanyunBuddy'
   const deepLinkScheme = config.deepLinkScheme
 
   const adapter = ctx.get(WASM_APPS_HOST_ADAPTER_SERVICE) as WasmAppsHostAdapter | undefined
@@ -741,7 +741,7 @@ export function apply(ctx: Context, config: Config = {}): void {
    *
    * 为什么闸门必须在这一层（R4-B-16，审计 2026-09-23）：`openGate.check` 此前只有本机
    * 路由调，深链与队列消费完全绕过它 ⇒ ① 拿不到 `changed`，不清该应用在本 session-scope
-   * 下的版本缓存，而 `handler.ts` 会把宿主的旧版本写进 `X-ZeoKeel-App-Version` **覆盖
+   * 下的版本缓存，而 `handler.ts` 会把宿主的旧版本写进 `X-SanyunBuddy-App-Version` **覆盖
    * 平台下发的版本头**；② 不产生打开计数（PV/UV 偏低）；③ 404/410 的生命周期反应（关窗 +
    * 清缓存）与"版本无法确认则不打开"的硬闸门都不执行。冻结设计 §5.1b 明写「每次「打开」
    * 动作调一次；**深链打开同样调用**」，因此判据只能是"这一层调了"，不是"路由里调了"。
@@ -954,7 +954,7 @@ export function apply(ctx: Context, config: Config = {}): void {
   // A 在该应用里的 cookie/localStorage/IndexedDB）。
   //
   let lastScope = scopeKey()
-  ctx.effect(() => subscribeZeoKeelSession(ctx, service, () => {
+  ctx.effect(() => subscribeSanyunBuddySession(ctx, service, () => {
     // **代际推进点（唯一）**：会话一变就推进一代，`requestOpen` 里那些还在飞的
     // `await` 续体因此会在下一个检查点整份丢弃（见 `sessionEpochs` 的注释）。
     // 必须放在回调的第一句：晚于任何 await 的话，"这次换代"与"旧续体的检查点"

@@ -459,7 +459,7 @@ var publishBlockers = []publishBlocker{
 	},
 	{
 		Prefix: reasonCompileUnavailable, BlocksPublish: true, Heal: HealOperator,
-		Action: "构建 cmd/zeokeel-app-compile 并与 zeokeel-server 放在同一目录（生产镜像还需 bubblewrap），" +
+		Action: "构建 cmd/sanyunbuddy-app-compile 并与 sanyunbuddy-server 放在同一目录（生产镜像还需 bubblewrap），" +
 			"然后重启服务端（可用性在启动期判定）",
 		Why: "没有编译器就没有发布（审计 P2-2）",
 	},

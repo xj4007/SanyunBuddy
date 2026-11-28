@@ -1252,7 +1252,7 @@ export function renderLoginPage(locale: HostLocale): string {
     // srvcore-1 客户端一半(审计 R7 F3-N1):window.open 打开的是**远端** SSO 地址,
     // 不经过本地路由;而回跳深链的守卫(deep-link.ts 的 noteBrowserLoginStarted)
     // 在宿主进程。所以必须先经本地 HTTP 面登记"本机登录页正在等待这台服务端",
-    // 否则守卫永远收不到登记(判定分支不可达),伪造的 zeokeel://auth?…
+    // 否则守卫永远收不到登记(判定分支不可达),伪造的 sanyunbuddy://auth?…
     // server=https://attacker.example 会把真 token 发给攻击者并采纳其会话。
     // 登记失败就不打开浏览器:否则员工在浏览器里授权成功后,回跳会因为"没有
     // 等待目标"被拒绝,表现为"授权完成却一直登不进去"。
@@ -1391,12 +1391,12 @@ interface ResolvedBrand {
  */
 const OFFICIAL_BRAND: ResolvedBrand = {
   // 文档/窗口标题用的是**产品名**(与 desktop-shell 的 windowTitle、内置
-  // DEFAULT_CHANNEL.title 同值);登录页品牌区用的是 login.displayName
-  // (官方渠道为短名 'ZeoKeel')。两者不可混用 —— 混了官方构建的窗口标题
-  // 会从 "ZeoKeel Harness" 变成 "ZeoKeel"。
-  title: 'ZeoKeel Harness',
-  login: { displayName: 'ZeoKeel', shortName: 'ZeoKeel', tagline: 'Enterprise AI Gateway', welcome: '' },
-  client: { displayName: 'ZeoKeel Harness', shortName: 'ZeoKeel', tagline: '' },
+  // DEFAULT_CHANNEL.title 同值);登录页品牌区用的是 login.displayName。
+  // 官方渠道两者同值(`SanyunBuddy`),但字段仍是两处 —— 渠道品牌可以只改其中
+  // 一处(登录页短名 ≠ 窗口/界面显示名),合成一个常量会把那处差异抹掉。
+  title: 'SanyunBuddy',
+  login: { displayName: 'SanyunBuddy', shortName: 'SanyunBuddy', tagline: 'Enterprise AI Gateway', welcome: '' },
+  client: { displayName: 'SanyunBuddy', shortName: 'SanyunBuddy', tagline: '' },
 }
 
 /** 未配置品牌时的中性名（与 desktop-channel.ts / 服务端同值）。 */
@@ -2665,7 +2665,7 @@ export function apply(ctx: Context, config: Config): void {
             //     渲染层会打到本地 webServer 而 404,界面上就是裂图(2026-09-10 实测)。
             //  2) **逐字段叠加随包品牌**(mergeChannel,与 channel-sync 同一口径):
             //     服务端**不下发** `client.short_name`(侧边栏要的正是它),只透传服务端
-            //     载荷会让这个字段整条丢失,侧边栏回落到显示名 "ZeoKeel Harness"
+            //     载荷会让这个字段整条丢失,侧边栏回落到显示名 "SanyunBuddy"
             //     在 184px 的行里换行成两行(2026-09-11 实测)。
             json(res, 200, payload === undefined
               ? builtInChannel(config.brand)

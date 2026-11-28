@@ -29,7 +29,7 @@
  *
  * ## 持有性证明（**请求头**机制，2026-09-20 P0 订正）
  *
- * 本机写面要求 **`X-ZeoKeel-Host-Proof` 请求头**（宿主 seam 的实现，见
+ * 本机写面要求 **`X-SanyunBuddy-Host-Proof` 请求头**（宿主 seam 的实现，见
  * `packages/host/wasm-apps-host/src/host-request.ts` 与 §22.2 R2）：渲染层先用
  * `GET /api/zeokeel/wasm-apps/host-proof` 引导一枚短时令牌（内存持有），再在每个本机调用上
  * 带着它。**不是** cookie 机制 —— 旧注释写的"证明随同源 cookie 自动发出"是错的
@@ -46,7 +46,7 @@
  *
  * ## 平台侧的 app-proof（§20/§23）与"客户端不重试"
  *
- * 平台端点 `request` / `open` 都要求 `X-ZeoKeel-App-Proof`
+ * 平台端点 `request` / `open` 都要求 `X-SanyunBuddy-App-Proof`
  * （{@link APP_PROOF_HEADER}，值由宿主持有并**只存内存**：客户端半边不持 bearer、
  * 也不签发 proof）。因此本模块：①发的是**本机**路由（宿主自己给平台请求带上 proof）；
  * ②**永不重试**：401 只翻译成 `not-signed-in`（会话过期/被吊销交给宿主与重登流程），
@@ -99,7 +99,7 @@ export const OPEN_APP_PATH = '/api/zeokeel/wasm-apps/open'
  * 签发 proof（§5.1b：谁调用 = 宿主的本机打开路由）。这里导出它，是为了让"客户端这一侧
  * 没有第二份拼装点"可被断言（用例同时断言本模块源码里不出现它）。
  */
-export const APP_PROOF_HEADER = 'X-ZeoKeel-App-Proof'
+export const APP_PROOF_HEADER = 'X-SanyunBuddy-App-Proof'
 
 /** 失败原因（机器可读；UI 与用例都按它分派，不要匹配 message 文本）。 */
 export type OpenFailureReason =

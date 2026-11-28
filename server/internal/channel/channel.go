@@ -2,7 +2,7 @@
 //
 // 2026-09-10 起,原来那套"运行时品牌"被渠道配置取代:
 //
-//   - 内容的唯一来源是镜像内的渠道目录 /opt/zeokeel/channel/
+//   - 内容的唯一来源是镜像内的渠道目录 /opt/sanyunbuddy/channel/
 //     (构建时由 CI 从仓库 channels/<channel-id>/ 复制进来)。
 //   - 没有上传接口、没有快照、没有开关:改内容 = 改渠道配置 → 重新构建镜像,
 //     因此内容始终可审计、可追溯,也不会出现"某人改了线上品牌没人知道"。
@@ -29,7 +29,7 @@ import (
 const DirEnv = "ZEOKEEL_CHANNEL_DIR"
 
 // defaultDir 渠道目录默认位置。
-const defaultDir = "/opt/zeokeel/channel"
+const defaultDir = "/opt/sanyunbuddy/channel"
 
 // maxConfigBytes 配置体积上限(防御异常文件)。
 const maxConfigBytes = 64 * 1024
@@ -65,7 +65,7 @@ type Config struct {
 		DeepLinkScheme string `json:"deep_link_scheme"`
 		// AppOriginScheme 是应用页在客户端里的 origin scheme(2026-09-19 契约 §10)。
 		//
-		// 为什么服务端必须知道它:客户端协议 handler 把 `zeokeel-app://<app_id>/…`
+		// 为什么服务端必须知道它:客户端协议 handler 把 `sanyunbuddy-app://<app_id>/…`
 		// 上的请求转成平台信封,平台要用**同一个** scheme 组装"自身源"做跨源写判据,
 		// 并对信封里的 host 做逐字符校验。两端 scheme 不一致 ⇒ 所有非幂等请求 403。
 		AppOriginScheme string `json:"app_origin_scheme"`

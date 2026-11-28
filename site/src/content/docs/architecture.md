@@ -1,9 +1,9 @@
 ---
 title: 系统架构
-description: ZeoKeel Harness 的三层架构：桌面客户端、本地 Harness 服务与企业服务端的职责边界、装配方式、模型链路、数据落点与扩展点。
+description: 三云Buddy 的三层架构：桌面客户端、本地 Harness 服务与企业服务端的职责边界、装配方式、模型链路、数据落点与扩展点。
 ---
 
-ZeoKeel Harness 是一个三层系统：**桌面客户端 / 本地 Harness 服务 / 企业服务端**。一句话概括职责划分——**体验与执行留在员工机器上，控制面与密钥留在服务端**。本页写给两类读者：判断「能不能部署、数据在哪、出事怎么定位」的管理员与运维，以及要知道契约边界的二次开发者。逐条端点见 [API 参考](/api-reference/)，部署形态见[私有化部署](/deployment/)。
+三云Buddy 是一个三层系统：**桌面客户端 / 本地 Harness 服务 / 企业服务端**。一句话概括职责划分——**体验与执行留在员工机器上，控制面与密钥留在服务端**。本页写给两类读者：判断「能不能部署、数据在哪、出事怎么定位」的管理员与运维，以及要知道契约边界的二次开发者。逐条端点见 [API 参考](/api-reference/)，部署形态见[私有化部署](/deployment/)。
 
 ## 设计目标
 
@@ -125,7 +125,7 @@ ZeoKeel Harness 是一个三层系统：**桌面客户端 / 本地 Harness 服�
 
 - 产品**只管理一个 profile**：没有 profile 选择器，也没有 Web 默认项；
 - 上游保留了这个名字：CLI 会拒绝 `dsh --profile desktop` 与 `dsh plugin --profile desktop`（提示该 profile 由 Electron 应用独占管理）；
-- 第三方插件因此**不通过 CLI 安装**，而是写进用户补丁层 `~/.zeokeel-harness/cordis.patch.yml`（数据根随渠道而变，见[渠道与白标](/deployment/channels/)）。启动器每次启动都会合并这一层；
+- 第三方插件因此**不通过 CLI 安装**，而是写进用户补丁层 `~/.sanyunbuddy/cordis.patch.yml`（数据根随渠道而变，见[渠道与白标](/deployment/channels/)）。启动器每次启动都会合并这一层；
 - **插件变更需要重启客户端**才进入组合：桌面的插件写面是自有的 bundle 启停服务（状态落在用户数据目录的 `plugin-management/` 下），不依赖上游的 profile 热更新；
 - 本地服务只监听 `127.0.0.1`；端口默认由系统随机分配（避免冲突），需要稳定 origin 时可在设置里固定。
 
@@ -179,7 +179,7 @@ ZeoKeel Harness 是一个三层系统：**桌面客户端 / 本地 Harness 服�
 
 ## 客户端分发链路
 
-客户端安装包**随服务端镜像发布**（镜像内 `/opt/zeokeel/client/`），由服务端自己对外提供。于是客户端从**它登录的那台服务端**取包：员工机器不需要访问外网，客户端版本天然跟随服务端版本——「客户端升了服务端没升」在结构上不可能发生。
+客户端安装包**随服务端镜像发布**（镜像内 `/opt/sanyunbuddy/client/`），由服务端自己对外提供。于是客户端从**它登录的那台服务端**取包：员工机器不需要访问外网，客户端版本天然跟随服务端版本——「客户端升了服务端没升」在结构上不可能发生。
 
 清单来自 `GET /api/client/v2/updates/manifest`，形状是 `{schema, channel_id, server:{version}, client:{version, assets}}`；资产按平台键索引（`mac-universal` / `win-x64` / `linux-x64`），每项含 `url`、`sha256`、`size`。给不出**绝对 https** 下载地址时，清单明确返回「客户端不可用」的原因，而不是降级下发一个 http 链接。
 

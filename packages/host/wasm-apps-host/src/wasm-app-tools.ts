@@ -82,7 +82,7 @@ export const WASM_APP_TOOL_NAMES = [
 export const WASM_APP_TOOL_TIMEOUT_MS = 120_000
 
 // ---------------------------------------------------------------------------
-// 配置字段规格（`zeokeel.app.json`）
+// 配置字段规格（`sanyunbuddy.app.json`）
 // ---------------------------------------------------------------------------
 //
 // **单一真源** = 服务端生成的机器可读字段表
@@ -96,10 +96,10 @@ export const WASM_APP_TOOL_TIMEOUT_MS = 120_000
 // 类型推导）。客户端面板另有一份镜像（`@zeokeel/dsh-wasm-apps` 的
 // `appcfg-contract.ts`），同样对拍那份 JSON —— 三处都指向同一个真源。
 
-/** `zeokeel.app.json` 的**封闭**字段集合（多一个未知字段服务端即拒）。 */
+/** `sanyunbuddy.app.json` 的**封闭**字段集合（多一个未知字段服务端即拒）。 */
 export const APP_CONFIG_FIELDS = ['access', 'whitelist', 'purpose', 'data_sensitivity', 'owner', 'window', 'sensitive_columns'] as const
 
-/** `zeokeel.app.json` 的字段名类型。 */
+/** `sanyunbuddy.app.json` 的字段名类型。 */
 export type AppConfigField = (typeof APP_CONFIG_FIELDS)[number]
 
 /**
@@ -146,7 +146,7 @@ export const APP_CONFIG_FIELD_DESCRIPTIONS: Record<AppConfigField, string> = {
  * 说明为什么标成"必填"而不是"首版必填"：JSON Schema 表达不了"仅首版必填"。
  * 取严格一侧（始终要求这三个声明）的代价是更新版本时要多写三行，收益是
  * **声明永远不会因为漏填而被服务端判成"空"**——而这三行本来就写在应用的
- * `zeokeel.app.json` 里，模型手上就有。
+ * `sanyunbuddy.app.json` 里，模型手上就有。
  */
 const APP_CONFIG_PROPERTIES = {
   access: {
@@ -195,7 +195,7 @@ const APP_CONFIG_PROPERTIES = {
 
 /** `config` 参数的说明（发布必填；字段集合封闭：多一个未知字段服务端即拒）。 */
 const APP_CONFIG_DESCRIPTION = [
-  '应用配置声明（`zeokeel.app.json` 的内容；**发布必填**，服务端字段表里 `config` 就是必填项）。',
+  '应用配置声明（`sanyunbuddy.app.json` 的内容；**发布必填**，服务端字段表里 `config` 就是必填项）。',
   '字段集合是**封闭**的：access / whitelist / purpose / data_sensitivity / owner —— ',
   '多一个**未知**字段服务端会直接拒。',
   '旧 schema 的 visible / login_required 是**兼容形态**，但它们**不参与"字段是否缺席"的判定**：',
@@ -211,7 +211,7 @@ const APP_CONFIG_DESCRIPTION = [
 
 /** `config` 参数的说明（validate 的可选形态：预检时带上会一起校验）。 */
 const APP_CONFIG_DESCRIPTION_OPTIONAL = [
-  '可选：应用配置声明（`zeokeel.app.json` 的内容）。',
+  '可选：应用配置声明（`sanyunbuddy.app.json` 的内容）。',
   '预检时带上它会**一起校验**：access 取值、access=whitelist 时的名单是否为空、首版三个声明是否齐全都能提前发现。',
   '字段集合是**封闭**的：access / whitelist / purpose / data_sensitivity / owner —— 多一个**未知**字段服务端会直接拒；',
   '旧 schema 的 visible / login_required 不参与"字段是否缺席"的判定（既有生效版本时照样沿用上一版的 access/whitelist），',

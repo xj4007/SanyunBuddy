@@ -1,6 +1,6 @@
 # `@zeokeel/dsh-wasm-apps-host`
 
-客户端专属 WASM 应用 origin：把该应用的**独立窗口**加载的 `zeokeel-app://<app_id>/…` 每个请求
+客户端专属 WASM 应用 origin：把该应用的**独立窗口**加载的 `sanyunbuddy-app://<app_id>/…` 每个请求
 转成平台 JSON 信封，带员工令牌 POST 到服务端，再把响应还原成 Chromium `Response`。
 
 契约：`docs/decisions/2026-09-19-wasm-client-internal-origin.md`（冻结）。任务书：
@@ -10,12 +10,12 @@
 
 ```
 应用窗口（内嵌与内置浏览器同款的 view；partition: persist:agent-browser-<user>@<server-hash>）
-  load zeokeel-app://<app_id>/<path>?<query>
+  load sanyunbuddy-app://<app_id>/<path>?<query>
         │  Chromium 交给已注册的协议 handler
         ▼
 本包 handler（src/handler.ts）
   ① 解析 URL（app_id **只**来自 host 段）      ② 取 ctx.zeokeelSession 的令牌 + serverURL
-  ③ 补 Origin: zeokeel-app://<app_id>        ④ POST <serverURL>/api/client/v2/apps/wasm/<app_id>/request
+  ③ 补 Origin: sanyunbuddy-app://<app_id>        ④ POST <serverURL>/api/client/v2/apps/wasm/<app_id>/request
   ⑤ {status, headers, body(base64)} → Response（丢 Set-Cookie 与逐跳头）
         ▼
 平台（Go）appserver.serveApp —— 准入/静态/执行/计量全在那里
@@ -44,8 +44,8 @@
 
 | 面 | 说明 |
 | --- | --- |
-| 协议 URL | `zeokeel-app://<app_id>/<path>?<query>`；app_id = `^[a-z0-9]+(?:-[a-z0-9]+)*$`（与 `limits.AppIDPattern` 同源） |
-| 平台出站 | `POST <serverURL>/api/client/v2/apps/wasm/<app_id>/request`，`Authorization: Bearer <员工令牌>`，`Origin: zeokeel-app://<app_id>` |
+| 协议 URL | `sanyunbuddy-app://<app_id>/<path>?<query>`；app_id = `^[a-z0-9]+(?:-[a-z0-9]+)*$`（与 `limits.AppIDPattern` 同源） |
+| 平台出站 | `POST <serverURL>/api/client/v2/apps/wasm/<app_id>/request`，`Authorization: Bearer <员工令牌>`，`Origin: sanyunbuddy-app://<app_id>` |
 | 本机路由 | 前缀 `/api/zeokeel/wasm-apps`（handler 内按 pathname 分发）；打开 = `POST /api/zeokeel/wasm-apps/open`，体 `{app_id, path?, window?}` → `{window, app_id, url, opens?, warning?}`；写面**必须过持有性证明**（`connection.requestRejection`，fence 缺席 fail-closed 503） |
 | 窗口几何 | `window: {ratio?, width?, height?}`（**形状与目录行的 `window` 逐字相同**，F3/§6）。给了就用它建窗（首次尺寸 + 比例锁）；没给 ⇒ 宿主自己拉一次平台目录 `GET /api/client/v2/apps/wasm/catalog` 兜底（每会话一次，见 `src/window-catalog.ts`）⇒ 详情页显示的比例与真实窗口永远同源 |
 | 宿主事件 | `zeokeel/wasm-app-open` `{app_id, url}` —— 客户端面据此在内置浏览器里开标签 |
@@ -85,7 +85,7 @@ JSON 信封（按 code 分流）。未登录**永远**是可读页面，不是�
   补齐。`webContents` 是**真实句柄**：browser 侧的 CDP 附着路径要用它才能真正驱动这个窗口
   （见 `src/windows.ts` 的 `AppSurfaceRegistrar`）。
 - **内容缓存**（§7.5 / F11）：`handler.ts` 读/写 `WasmAppsCache`，键 =
-  `<session-scope> + app_id + version + path`（version 只来自 `X-ZeoKeel-App-Version`）；
+  `<session-scope> + app_id + version + path`（version 只来自 `X-SanyunBuddy-App-Version`）；
   只有静态子资源可直出，文档导航与 `/api/*` 一律回源；登出清空整根。
 
 ## 命令

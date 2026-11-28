@@ -230,7 +230,7 @@ export const CHUNKED_PUBLISH_BUDGET_MS = CLIENT_UPLOAD_TIMEOUT_MS
  * 值必须**逐字**等于这一跳真正会等的毫秒数（就是传给 {@link gatewayRequest} 的那个数）：
  * 声明得比实际等待大，等于让平台按一个客户端不会等待的额度安排工作 —— 序关系又断了。
  */
-export const CLIENT_BUDGET_HEADER = 'X-ZeoKeel-Client-Budget-Ms'
+export const CLIENT_BUDGET_HEADER = 'X-SanyunBuddy-Client-Budget-Ms'
 
 /**
  * 单片 PUT 的失败是否**可重试**（P2-8 的唯一判据，独立成函数以便单测钉住）。
@@ -1041,7 +1041,7 @@ export interface PublishInput {
   title?: unknown
   /** 更新说明（非首版必填）。 */
   changelog?: unknown
-  /** `zeokeel.app.json` 的配置对象（字段由服务端 appcfg 裁决）。 */
+  /** `sanyunbuddy.app.json` 的配置对象（字段由服务端 appcfg 裁决）。 */
   config?: unknown
   /** 续传用的分片会话 id（缺省=新开一次上传会话）。 */
   uploadId?: string

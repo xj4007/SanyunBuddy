@@ -80,7 +80,7 @@ const brandCss = (tagline: string): string => `
  * 文案「探索未至之境」，而 \`--zeokeel-hero-headline\` 明明有值）。
  * 兼容旧类名：两个选择器并存，任一版本升级都不会静默失效。 */
 [class$="_headlineText"], [class$="_titleGroup"] > span:first-child { font-size: 0; }
-[class$="_headlineText"]::after, [class$="_titleGroup"] > span:first-child::after { content: var(--zeokeel-hero-headline, "ZeoKeel Harness"); font-size: 26px; line-height: 32px; font-weight: 500; }
+[class$="_headlineText"]::after, [class$="_titleGroup"] > span:first-child::after { content: var(--zeokeel-hero-headline, "SanyunBuddy"); font-size: 26px; line-height: 32px; font-weight: 500; }
 [class$="_previewBadge"] { font-size: 0; }
 [class$="_previewBadge"]::after { content: var(--zeokeel-hero-tagline, ${JSON.stringify(tagline)}); font-size: 12px; line-height: 18px; font-weight: 500; font-family: var(--ds-font-family-code); }
 `

@@ -310,7 +310,7 @@ const server = createServer((req, res) => {
       default_model: 'deepseek-v4',
       models: [
         { id: 'deepseek-v4', name: 'DeepSeek V4', provider: 'deepseek' },
-        { id: 'zeokeel-v4-pro', name: 'ZeoKeel AI V4 Pro', provider: 'zeokeel' },
+        { id: 'zeokeel-v4-pro', name: 'SanyunBuddy AI V4 Pro', provider: 'zeokeel' },
       ],
       user: { username: 'admin', id: 1, department: 'dev' },
       usage: { balance: 100, quota: 1000 },

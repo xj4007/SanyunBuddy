@@ -1,5 +1,5 @@
 /**
- * ZeoKeel Harness client E2E automation.
+ * SanyunBuddy client E2E automation.
  *
  * One command: build mock gateway up, launch the packaged app (or dev main),
  * drive it over CDP, log in, assert every client surface, capture screenshots,
@@ -26,7 +26,7 @@ const PRODUCT_NAME = packagedProductName()
  *
  * 只用于"渠道构建下不得出现"这条反向断言 —— 官方构建里它就是合法文案。
  */
-const OFFICIAL_BRAND_NAME = 'ZeoKeel'
+const OFFICIAL_BRAND_NAME = 'SanyunBuddy'
 
 /**
  * 上游厂商标识：**任何构建**（含官方）都不得出现在品牌面上。
@@ -1183,7 +1183,7 @@ async function run() {
     await cleanup()
     const failed = results.filter(r => !r.ok)
     const lines = [
-      '# ZeoKeel Harness 客户端 E2E 报告',
+      '# SanyunBuddy 客户端 E2E 报告',
       '',
       `- 时间：${new Date().toISOString()}`,
       `- 应用：${appBinary}`,

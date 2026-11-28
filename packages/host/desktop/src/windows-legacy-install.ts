@@ -2,7 +2,7 @@
  * Pre-rebrand Windows installations (P2, 2026-10-21 packaging review).
  *
  * The published 2.8.x line used the PicoAide app id (`ai.deepseek.dsh.desktop`,
- * NSIS GUID `85820364-4c28-594e-b046-8896b3669248`), and later ZeoKeel releases
+ * NSIS GUID `85820364-4c28-594e-b046-8896b3669248`), and later SanyunBuddy releases
  * changed the app id, so the installer's own legacy check only sees the current
  * GUID. The app therefore pre-checks the legacy keys before handing a downloaded
  * installer to the OS: an in-app update can show a native dialog, while the

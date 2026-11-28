@@ -6,7 +6,7 @@ import { BarChart3, Boxes, SlidersHorizontal } from 'lucide-react'
 // 限制项)并入本区成为「限制项」子页。
 //
 // 2026-09-19 WASM 客户端专属改造:原「设置」子页(应用访问域名/泛域名)整页删除 ——
-// 应用只在桌面客户端内以 `zeokeel-app://<app_id>/` 打开(契约
+// 应用只在桌面客户端内以 `sanyunbuddy-app://<app_id>/` 打开(契约
 // `docs/decisions/2026-09-19-wasm-client-internal-origin.md` §2/§4.4/§4.5),
 // 服务端的应用基域配置面(`wasm.apps_base_domain`、`/wasm-apps/domain`)随之删除,
 // 子导航项与路由入口一并去掉。**被删的配置不再有任何替代入口**(不是搬到了别处),

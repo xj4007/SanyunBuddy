@@ -228,7 +228,7 @@ func main() {
 	defer wasmPlat.Close()
 
 	// 内置演示应用（随镜像发布，见 internal/wasmapp/appseed + cmd/server/wasmapp_demo.go）：
-	// 装在 /opt/zeokeel/demo-apps，服务端每次启动播种**缺失**的那些。
+	// 装在 /opt/sanyunbuddy/demo-apps，服务端每次启动播种**缺失**的那些。
 	// 已存在（含被管理员删除后仍在库里的行）一律跳过 ⇒ "可删除，删了不再回来"。
 	// 失败只记日志：演示应用播种不该挡住服务启动。
 	seedDemoApps(wasmCtx, db, *dataDir)
@@ -270,7 +270,7 @@ func main() {
 	fileServer := http.FileServer(http.FS(dist))
 	mountAPIGuards(r, db, fileServer, dist)
 
-	log.Printf("zeokeel-server v%s listening on %s (data=%s)", version, *addr, *dataDir)
+	log.Printf("sanyunbuddy-server v%s listening on %s (data=%s)", version, *addr, *dataDir)
 	// 显式超时(slowloris/慢体攻击防护);WriteTimeout 需覆盖 SSE 流(空闲流由网关侧
 	// 90s idle 判定终止),给足 5 分钟
 	// ⚠️ 主机名门控（edge.HostGate）已随 W4 删除（总纲 §8.4）：应用不再有对外主机名，
@@ -697,7 +697,7 @@ type productionDeps struct {
 	Wasm *router.WasmAPI
 	// Ready 是 /readyz 探针（生产 = wasmPlat.Checker.Handler()）。
 	Ready http.Handler
-	// SkillSeed 是内置技能下发面（生产随镜像发布：/opt/zeokeel/skills）。
+	// SkillSeed 是内置技能下发面（生产随镜像发布：/opt/sanyunbuddy/skills）。
 	// 类型是 `router.SkillSeedAPI`（`skills` 打开时 = `skillseed.Handlers` 的别名）。
 	SkillSeed *router.SkillSeedAPI
 	// DataDir 是应用数据根（商城/共享内容的磁盘缓存挂在它下面）。
@@ -737,9 +737,9 @@ func registerProductionRoutes(r *gin.Engine, d productionDeps) {
 		// 客户端安装包随镜像发布:服务端把它所在的镜像目录直接对外提供
 		// (GET /api/client/v2/updates/manifest 与 /updates/client/<file>)。
 		ClientRelease: clientrelease.NewHandlers(func() string { return d.Version }, d.ChannelID),
-		// 内置技能下发面（随镜像发布：/opt/zeokeel/skills）。
+		// 内置技能下发面（随镜像发布：/opt/sanyunbuddy/skills）。
 		SkillSeed: d.SkillSeed,
-		// 渠道内容随镜像发布(channels/<id>/ → /opt/zeokeel/channel/),服务端读文件下发。
+		// 渠道内容随镜像发布(channels/<id>/ → /opt/sanyunbuddy/channel/),服务端读文件下发。
 		Channel: channel.NewHandlers(),
 		// 门户页配置:只管"是否公开 / 下载地址覆盖 / 说明文字"。
 		// 站点名与欢迎语来自渠道配置(上一行),因此没有在线编辑名称的入口。

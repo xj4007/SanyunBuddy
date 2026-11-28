@@ -96,7 +96,7 @@ const macosUpdate = vi.hoisted(() => ({
   clearMacosUpdateFailures: vi.fn(),
   runMacosCommand: vi.fn(() => ''),
   normalizeVersion: vi.fn((value: string) => value.replace(/^v/u, '')),
-  macAppBundlePath: vi.fn(() => '/Applications/ZeoKeel Harness.app'),
+  macAppBundlePath: vi.fn(() => '/Applications/SanyunBuddy.app'),
   macosUpdatePaths: vi.fn(() => ({
     scriptPath: '/tmp/dsh-desktop-user-data/updates/macos/apply-update.sh',
     logPath: '/tmp/dsh-desktop-user-data/updates/macos/apply-update.log',
@@ -301,8 +301,8 @@ const spec: DesktopShellSpec = {
   minWidth: 900,
   minHeight: 640,
   url: 'http://127.0.0.1:43120/',
-  productName: 'ZeoKeel Harness',
-  windowTitle: 'ZeoKeel Harness',
+  productName: 'SanyunBuddy',
+  windowTitle: 'SanyunBuddy',
   iconPath: '/tmp/app-icon.png',
   trayIcons: {
     templatePath: '/tmp/tray-iconTemplate.png',
@@ -533,7 +533,7 @@ describe('Electron compatibility runtime', () => {
       vibrancy: 'sidebar',
     }))
     expect(options).not.toHaveProperty('autoHideMenuBar')
-    expect(electron.browserWindows[0]?.accessibleTitle).toBe('ZeoKeel Harness')
+    expect(electron.browserWindows[0]?.accessibleTitle).toBe('SanyunBuddy')
     expect(spec.readThemeSource).toHaveBeenCalled()
     expect(electron.nativeTheme.themeSource).toBe('system')
     expect(electron.browserWindows[0]?.removeMenu).not.toHaveBeenCalled()
@@ -564,10 +564,10 @@ describe('Electron compatibility runtime', () => {
     await runtime.mountScheduled()
 
     expect(electron.browserWindowOptions[0]).toEqual(expect.objectContaining({
-      title: 'ZeoKeel Harness',
+      title: 'SanyunBuddy',
       autoHideMenuBar: true,
     }))
-    expect(electron.browserWindows[0]?.accessibleTitle).toBe('ZeoKeel Harness')
+    expect(electron.browserWindows[0]?.accessibleTitle).toBe('SanyunBuddy')
     expect(electron.browserWindows[0]?.removeMenu).toHaveBeenCalledOnce()
     expect(electron.app.dock.setIcon).not.toHaveBeenCalled()
     expect(electron.trays[0]?.image).toBe(electron.blueIcon)
@@ -663,7 +663,7 @@ describe('Electron compatibility runtime', () => {
     expect(runtime.locale).toBe('zh')
     expect((electron.menuTemplates.at(-1) as Array<{ label?: string }>).map(item => item.label))
       .toEqual(expect.arrayContaining([
-        '打开 ZeoKeel Harness',
+        '打开 SanyunBuddy',
         '退出',
       ]))
 
@@ -671,7 +671,7 @@ describe('Electron compatibility runtime', () => {
     expect(runtime.locale).toBe('en')
     expect((electron.menuTemplates.at(-1) as Array<{ label?: string }>).map(item => item.label))
       .toEqual(expect.arrayContaining([
-        'Open ZeoKeel Harness',
+        'Open SanyunBuddy',
         'Quit',
       ]))
 
@@ -680,7 +680,7 @@ describe('Electron compatibility runtime', () => {
     expect(runtime.locale).toBe('zh')
     expect((electron.menuTemplates.at(-1) as Array<{ label?: string }>).map(item => item.label))
       .toEqual(expect.arrayContaining([
-        '打开 ZeoKeel Harness',
+        '打开 SanyunBuddy',
         '退出',
       ]))
 
@@ -796,7 +796,7 @@ describe('Electron compatibility runtime', () => {
 
     const labels = (electron.menuTemplates.at(-1) as Array<{ label?: string }>).map(item => item.label)
     expect(labels).toEqual([
-      'Open ZeoKeel Harness', undefined,
+      'Open SanyunBuddy', undefined,
       'Earlier Tool', 'Later Tool', undefined,
       'Check for Updates…', undefined,
       'Quit',
@@ -969,9 +969,9 @@ describe('Electron compatibility runtime', () => {
     expect(electron.dialog.showMessageBox).toHaveBeenCalledWith(expect.objectContaining({
       type: 'error',
       title: 'Plugin Recovery',
-      message: 'ZeoKeel Harness could not load all plugins.',
+      message: 'SanyunBuddy could not load all plugins.',
       detail: expect.stringContaining('dsh-vision-router'),
-      buttons: ['Restart ZeoKeel Harness', 'Dismiss'],
+      buttons: ['Restart SanyunBuddy', 'Dismiss'],
     }))
     const recoveryCalls = electron.dialog.showMessageBox.mock.calls as unknown as Array<[{ detail?: string }]>
     expect(recoveryCalls[0]?.[0].detail).toContain('vision_crop')
@@ -1040,7 +1040,7 @@ describe('Electron compatibility runtime', () => {
     const { ElectronDesktopRuntime } = await import('../src/electron-runtime.ts')
     const runtime = new ElectronDesktopRuntime(async () => {})
 
-    await expect(runtime.updates.request('https://api.github.com/repos/zeokeel/ZeoKeel-Harness/releases/latest', { method: 'GET' }))
+    await expect(runtime.updates.request('https://api.github.com/repos/xj4007/SanyunBuddy/releases/latest', { method: 'GET' }))
       .resolves.toBe(response)
     expect(runtime.updates).toMatchObject({
       isPackaged: false,
@@ -1057,7 +1057,7 @@ describe('Electron compatibility runtime', () => {
       latestVersion: '2.0.0',
     })
     expect(electron.dialog.showMessageBox).toHaveBeenLastCalledWith(expect.objectContaining({
-      title: 'ZeoKeel Harness Is Up to Date',
+      title: 'SanyunBuddy Is Up to Date',
       detail: 'Installed version: 2.0.0',
       buttons: ['OK'],
     }))
@@ -1085,7 +1085,7 @@ describe('Electron compatibility runtime', () => {
     })
     await runtime.updates.announceUpdateReady('2.1.0', '/tmp/DSH-Desktop-2.1.0-mac.dmg')
     expect(electron.dialog.showMessageBox).toHaveBeenLastCalledWith(expect.objectContaining({
-      title: 'ZeoKeel Harness Update Ready',
+      title: 'SanyunBuddy Update Ready',
       buttons: ['OK'],
     }))
     expect(electron.shell.openPath).not.toHaveBeenCalled()
@@ -1093,7 +1093,7 @@ describe('Electron compatibility runtime', () => {
     await runtime.updates.installUpdate('2.1.0', '/tmp/DSH-Desktop-2.1.0-mac.dmg')
     expect(electron.shell.openPath).toHaveBeenCalledWith('/tmp/DSH-Desktop-2.1.0-mac.dmg')
     expect(electron.dialog.showMessageBox).toHaveBeenLastCalledWith(expect.objectContaining({
-      title: 'ZeoKeel Harness Update Downloaded',
+      title: 'SanyunBuddy Update Downloaded',
       buttons: ['OK'],
     }))
 
@@ -1241,12 +1241,12 @@ describe('Electron compatibility runtime', () => {
   describe('macOS 原地更新（2026-10-09）', () => {
     /** 一个准备好的替换计划（判据只关心它被原样传下去）。 */
     const PLAN = {
-      bundlePath: '/Applications/ZeoKeel Harness.app',
+      bundlePath: '/Applications/SanyunBuddy.app',
       mountPoint: '/tmp/dsh-desktop-user-data/updates/macos/image',
-      sourcePath: '/tmp/dsh-desktop-user-data/updates/macos/image/ZeoKeel Harness.app',
-      stagingPath: '/Applications/.ZeoKeel Harness.app.update-2.1.0.app',
-      backupPath: '/Applications/.ZeoKeel Harness.app.backup-2.1.0.app',
-      bundleIdentifier: 'com.zeokeel.harness',
+      sourcePath: '/tmp/dsh-desktop-user-data/updates/macos/image/SanyunBuddy.app',
+      stagingPath: '/Applications/.SanyunBuddy.app.update-2.1.0.app',
+      backupPath: '/Applications/.SanyunBuddy.app.backup-2.1.0.app',
+      bundleIdentifier: 'com.sanyunbuddy.app',
     }
 
     it('confirms, prepares, starts the helper first and only then quits', async () => {
@@ -1259,7 +1259,7 @@ describe('Electron compatibility runtime', () => {
       const runtime = new ElectronDesktopRuntime(async () => {})
       runtime.schedule({ ...spec, requestQuit })
 
-      await runtime.updates.installUpdate('2.1.0', '/tmp/ZeoKeel-Harness-2.1.0-mac.dmg')
+      await runtime.updates.installUpdate('2.1.0', '/tmp/SanyunBuddy-2.1.0-mac.dmg')
 
       // 措辞必须是"会自动重启并替换"，因为接下来真的会发生这件事。
       expect(electron.dialog.showMessageBox).toHaveBeenCalledWith(expect.objectContaining({
@@ -1271,7 +1271,7 @@ describe('Electron compatibility runtime', () => {
         platform: 'darwin',
         isPackaged: true,
         executablePath: process.execPath,
-        installerPath: '/tmp/ZeoKeel-Harness-2.1.0-mac.dmg',
+        installerPath: '/tmp/SanyunBuddy-2.1.0-mac.dmg',
         version: '2.1.0',
         userDataPath: '/tmp/dsh-desktop-user-data',
       }))
@@ -1297,7 +1297,7 @@ describe('Electron compatibility runtime', () => {
       const runtime = new ElectronDesktopRuntime(async () => {})
       runtime.schedule({ ...spec, requestQuit })
 
-      await runtime.updates.installUpdate('2.1.0', '/tmp/ZeoKeel-Harness-2.1.0-mac.dmg')
+      await runtime.updates.installUpdate('2.1.0', '/tmp/SanyunBuddy-2.1.0-mac.dmg')
 
       expect(macosUpdate.prepareMacosInPlaceUpdate).not.toHaveBeenCalled()
       expect(macosUpdate.spawnMacosUpdateHelper).not.toHaveBeenCalled()
@@ -1311,9 +1311,9 @@ describe('Electron compatibility runtime', () => {
       const { ElectronDesktopRuntime } = await import('../src/electron-runtime.ts')
       const runtime = new ElectronDesktopRuntime(async () => {})
 
-      await runtime.updates.installUpdate('2.1.0', '/tmp/ZeoKeel-Harness-2.1.0-mac.dmg')
+      await runtime.updates.installUpdate('2.1.0', '/tmp/SanyunBuddy-2.1.0-mac.dmg')
 
-      expect(electron.shell.openPath).toHaveBeenCalledWith('/tmp/ZeoKeel-Harness-2.1.0-mac.dmg')
+      expect(electron.shell.openPath).toHaveBeenCalledWith('/tmp/SanyunBuddy-2.1.0-mac.dmg')
       expect(electron.dialog.showMessageBox).toHaveBeenCalledWith(expect.objectContaining({
         detail: expect.stringContaining('The disk image has opened'),
       }))
@@ -1330,9 +1330,9 @@ describe('Electron compatibility runtime', () => {
       const runtime = new ElectronDesktopRuntime(async () => {})
       runtime.schedule({ ...spec, requestQuit })
 
-      await runtime.updates.installUpdate('2.1.0', '/tmp/ZeoKeel-Harness-2.1.0-mac.dmg')
+      await runtime.updates.installUpdate('2.1.0', '/tmp/SanyunBuddy-2.1.0-mac.dmg')
 
-      expect(electron.shell.openPath).toHaveBeenCalledWith('/tmp/ZeoKeel-Harness-2.1.0-mac.dmg')
+      expect(electron.shell.openPath).toHaveBeenCalledWith('/tmp/SanyunBuddy-2.1.0-mac.dmg')
       expect(macosUpdate.spawnMacosUpdateHelper).not.toHaveBeenCalled()
       expect(requestQuit).not.toHaveBeenCalled()
     })
@@ -1347,7 +1347,7 @@ describe('Electron compatibility runtime', () => {
       const runtime = new ElectronDesktopRuntime(async () => {})
       runtime.schedule({ ...spec, requestQuit })
 
-      await expect(runtime.updates.installUpdate('2.1.0', '/tmp/ZeoKeel-Harness-2.1.0-mac.dmg'))
+      await expect(runtime.updates.installUpdate('2.1.0', '/tmp/SanyunBuddy-2.1.0-mac.dmg'))
         .rejects.toThrow('the update image holds com.other.app')
       // 既不开磁盘映像（那等于把坏包交给用户），也不退出宿主。
       expect(electron.shell.openPath).not.toHaveBeenCalled()
@@ -1368,7 +1368,7 @@ describe('Electron compatibility runtime', () => {
       const runtime = new ElectronDesktopRuntime(async () => {})
       runtime.schedule({ ...spec, requestQuit })
 
-      await expect(runtime.updates.installUpdate('2.1.0', '/tmp/ZeoKeel-Harness-2.1.0-mac.dmg'))
+      await expect(runtime.updates.installUpdate('2.1.0', '/tmp/SanyunBuddy-2.1.0-mac.dmg'))
         .rejects.toThrow('blocked')
       expect(requestQuit).not.toHaveBeenCalled()
     })
@@ -1379,17 +1379,17 @@ describe('Electron compatibility runtime', () => {
       macosUpdate.canInstallMacosInPlace.mockReturnValue(undefined)
       macosUpdate.prepareMacosInPlaceUpdate.mockImplementation(async () => {
         // 第一次还在准备（挂载/复制中）时，第二条入口又点了一次。
-        await runtime.updates.installUpdate('2.1.0', '/tmp/ZeoKeel-Harness-2.1.0-mac.dmg')
+        await runtime.updates.installUpdate('2.1.0', '/tmp/SanyunBuddy-2.1.0-mac.dmg')
         return { kind: 'fallback', reason: 'insufficient-space' }
       })
       const { ElectronDesktopRuntime } = await import('../src/electron-runtime.ts')
       const runtime = new ElectronDesktopRuntime(async () => {})
 
-      await runtime.updates.installUpdate('2.1.0', '/tmp/ZeoKeel-Harness-2.1.0-mac.dmg')
+      await runtime.updates.installUpdate('2.1.0', '/tmp/SanyunBuddy-2.1.0-mac.dmg')
 
       expect(macosUpdate.prepareMacosInPlaceUpdate).toHaveBeenCalledOnce()
       // 第一条以回落收场 ⇒ 闸门必须放开，用户点第二次仍然能更新。
-      await runtime.updates.installUpdate('2.1.0', '/tmp/ZeoKeel-Harness-2.1.0-mac.dmg')
+      await runtime.updates.installUpdate('2.1.0', '/tmp/SanyunBuddy-2.1.0-mac.dmg')
       expect(macosUpdate.prepareMacosInPlaceUpdate).toHaveBeenCalledTimes(2)
     })
 
@@ -1407,7 +1407,7 @@ describe('Electron compatibility runtime', () => {
       expect(macosUpdate.writeMacosUpdateBootMarker).toHaveBeenCalledWith(
         '/tmp/dsh-desktop-user-data',
         APP_VERSION,
-        '/Applications/ZeoKeel Harness.app',
+        '/Applications/SanyunBuddy.app',
         expect.any(String),
       )
       await release()
@@ -1436,8 +1436,8 @@ describe('Electron compatibility runtime', () => {
           reason: 'application-did-not-start',
           fromVersion: '1.0.0',
           toVersion: '2.1.0',
-          targetPath: '/Applications/ZeoKeel Harness.app',
-          backupPath: '/Applications/.ZeoKeel Harness.app.backup-2.1.0.app',
+          targetPath: '/Applications/SanyunBuddy.app',
+          backupPath: '/Applications/.SanyunBuddy.app.backup-2.1.0.app',
           logPath: '/tmp/dsh-desktop-user-data/updates/macos/apply-update.log',
         },
       })
@@ -1452,7 +1452,7 @@ describe('Electron compatibility runtime', () => {
         electron.browserWindows.at(-1),
         expect.objectContaining({
           type: 'warning',
-          title: 'ZeoKeel Harness Could Not Be Updated',
+          title: 'SanyunBuddy Could Not Be Updated',
           message: expect.stringContaining('2.1.0'),
           detail: expect.stringContaining('did not start'),
         }),
@@ -1467,7 +1467,7 @@ describe('Electron compatibility runtime', () => {
       macosUpdate.readMacosUpdateOutcome.mockReturnValueOnce({
         kind: 'applied',
         toVersion: '2.1.0',
-        backupPath: '/Applications/.ZeoKeel Harness.app.backup-2.1.0.app',
+        backupPath: '/Applications/.SanyunBuddy.app.backup-2.1.0.app',
         logPath: '/tmp/dsh-desktop-user-data/updates/macos/apply-update.log',
       })
       const { ElectronDesktopRuntime } = await import('../src/electron-runtime.ts')
@@ -1479,7 +1479,7 @@ describe('Electron compatibility runtime', () => {
       // 审计 A10/A15：删备份前要先问"还有进程在跑它吗"（第三个参数就是那条命令边界），
       // 并且这一版成功之后要把它的失败账清掉。
       expect(macosUpdate.removeMacosUpdateBackup).toHaveBeenCalledWith(
-        '/Applications/.ZeoKeel Harness.app.backup-2.1.0.app',
+        '/Applications/.SanyunBuddy.app.backup-2.1.0.app',
         expect.any(Function),
         macosUpdate.runMacosCommand,
       )
@@ -1546,35 +1546,35 @@ describe('Electron compatibility runtime', () => {
     expect(electron.nativeTheme.themeSource).toBe('system')
   })
 
-  it('queues zeokeel:// deep links before the handler is installed, then flushes', async () => {
+  it('queues sanyunbuddy:// deep links before the handler is installed, then flushes', async () => {
     const { ElectronDesktopRuntime } = await import('../src/electron-runtime.ts')
     const runtime = new ElectronDesktopRuntime(async () => {})
     const links: string[] = []
     // 未安装 handler 时收到的链接入队
-    runtime.receiveDeepLink('zeokeel://auth?token=early')
-    runtime.receiveDeepLink('zeokeel://auth?token=early2')
+    runtime.receiveDeepLink('sanyunbuddy://auth?token=early')
+    runtime.receiveDeepLink('sanyunbuddy://auth?token=early2')
     expect(links).toEqual([])
     // 安装 handler → 冲刷全部排队链接
     runtime.setDeepLinkHandler((url) => links.push(url))
-    expect(links).toEqual(['zeokeel://auth?token=early', 'zeokeel://auth?token=early2'])
+    expect(links).toEqual(['sanyunbuddy://auth?token=early', 'sanyunbuddy://auth?token=early2'])
     // 后续链接直接投递
-    runtime.receiveDeepLink('zeokeel://auth?token=later')
-    expect(links).toContain('zeokeel://auth?token=later')
+    runtime.receiveDeepLink('sanyunbuddy://auth?token=later')
+    expect(links).toContain('sanyunbuddy://auth?token=later')
   })
 
-  it('drops deep links that are not allow-listed zeokeel:// actions (P2-62)', async () => {
+  it('drops deep links that are not allow-listed sanyunbuddy:// actions (P2-62)', async () => {
     const { ElectronDesktopRuntime } = await import('../src/electron-runtime.ts')
     const runtime = new ElectronDesktopRuntime(async () => {})
     const links: string[] = []
-    runtime.receiveDeepLink('zeokeel://evil?token=stolen')
+    runtime.receiveDeepLink('sanyunbuddy://evil?token=stolen')
     runtime.receiveDeepLink('https://auth?token=stolen')
-    runtime.receiveDeepLink('zeokeel://')
+    runtime.receiveDeepLink('sanyunbuddy://')
     runtime.receiveDeepLink('not a url')
     runtime.setDeepLinkHandler((url) => links.push(url))
     // Nothing queued before the handler: every candidate was rejected.
     expect(links).toEqual([])
-    runtime.receiveDeepLink('zeokeel://auth?token=ok')
-    expect(links).toEqual(['zeokeel://auth?token=ok'])
+    runtime.receiveDeepLink('sanyunbuddy://auth?token=ok')
+    expect(links).toEqual(['sanyunbuddy://auth?token=ok'])
   })
 
   it('does not re-deliver a deep link after the handler is replaced', async () => {
@@ -1583,12 +1583,12 @@ describe('Electron compatibility runtime', () => {
     const first: string[] = []
     const second: string[] = []
     runtime.setDeepLinkHandler((url) => first.push(url))
-    runtime.receiveDeepLink('zeokeel://auth?token=a')
-    expect(first).toEqual(['zeokeel://auth?token=a'])
+    runtime.receiveDeepLink('sanyunbuddy://auth?token=a')
+    expect(first).toEqual(['sanyunbuddy://auth?token=a'])
     runtime.setDeepLinkHandler((url) => second.push(url))
-    runtime.receiveDeepLink('zeokeel://auth?token=b')
-    expect(first).toEqual(['zeokeel://auth?token=a'])
-    expect(second).toEqual(['zeokeel://auth?token=b'])
+    runtime.receiveDeepLink('sanyunbuddy://auth?token=b')
+    expect(first).toEqual(['sanyunbuddy://auth?token=a'])
+    expect(second).toEqual(['sanyunbuddy://auth?token=b'])
   })
 
   it('lets the window load channel logos served by the customer gateway (img-src)', async () => {
@@ -1817,7 +1817,7 @@ describe('Electron compatibility runtime', () => {
   it('validates deep links against the channel scheme, not the vendor default', async () => {
     // 2026-09-11 真机复现：渠道构建（scheme=acmeai/probeharness 之类）的
     // 浏览器 SSO 回调在 shell 的严格闸门被当成畸形链接丢掉，因为 receiveDeepLink
-    // 用的是模块缺省 `zeokeel`。scheme 必须由 main.ts 传进来。
+    // 用的是模块缺省 `sanyunbuddy`。scheme 必须由 main.ts 传进来。
     const { ElectronDesktopRuntime } = await import('../src/electron-runtime.ts')
     const logger = { error: vi.fn(), errorCause: vi.fn() }
     const delivered: string[] = []

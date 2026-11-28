@@ -33,7 +33,7 @@
  *  4. `public_key` 发的是 SPKI DER（44 字节）而不是**原始 32 字节** Ed25519 ⇒ 同样
  *     落到 `signature_invalid`（服务端 `decodePublicKey` 只收 32 字节）。
  *
- * 后果不是"少一个功能"：签发永远失败 ⇒ 请求上没有 `X-ZeoKeel-App-Proof` ⇒ 平台对
+ * 后果不是"少一个功能"：签发永远失败 ⇒ 请求上没有 `X-SanyunBuddy-App-Proof` ⇒ 平台对
  * `open`/`request` 回 401 `proof_required`。判据见 `app-proof.spec.ts` 的跨端对拍
  * （直接读 Go 源码的 `InstallMessage` 拼装）与 `installMessageBytes()` 的逐字节断言。
  *
@@ -62,7 +62,7 @@ import { writeFileAtomic } from '@deepseek-ai/dsh-atomic-write'
 export const APP_PROOF_PATH = '/api/client/v2/apps/wasm/proof'
 
 /** 携带 proof 的请求头（§20.1/§23.1 冻结；`open` 与 `request` 都带）。 */
-export const APP_PROOF_HEADER = 'X-ZeoKeel-App-Proof'
+export const APP_PROOF_HEADER = 'X-SanyunBuddy-App-Proof'
 
 /** 安装密钥文件的默认文件名（落在 userData 下，**不是** proof）。 */
 export const INSTALL_KEY_FILE = 'wasm-apps-install-key.json'

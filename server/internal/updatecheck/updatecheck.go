@@ -1,5 +1,5 @@
 // Package updatecheck checks our own update server (Cloudflare R2 behind
-// https://release.zeokeel.com) for a newer stable server version.
+// https://download.sanyunbuddy.sycjlht.com) for a newer stable server version.
 //
 // 2026-09-10 起更新源**只有** R2 静态 manifest,不再查询 GitHub Releases:
 // 国内网络对 api.github.com 不可达且匿名限流(60 次/小时/IP,企业出口共用
@@ -37,9 +37,9 @@ const (
 // DefaultEndpoint 是官方渠道的更新清单地址。
 //
 // 其它渠道用 DefaultEndpointFor(channel) 取自己的目录
-// (如 https://release.zeokeel.com/acme/latest.json)。仍保留本常量是因为
+// (如 https://download.sanyunbuddy.sycjlht.com/acme/latest.json)。仍保留本常量是因为
 // 官方目录是唯一需要被硬编码引用的那一个(历史版本与文档都在用它)。
-const DefaultEndpoint = "https://release.zeokeel.com/official/latest.json"
+const DefaultEndpoint = "https://download.sanyunbuddy.sycjlht.com/official/latest.json"
 
 // EndpointEnv 是覆盖更新清单地址的环境变量名。
 const EndpointEnv = "ZEOKEEL_UPDATE_ENDPOINT"
@@ -196,11 +196,11 @@ func resolveEndpointOverride() (endpoint string, disabled bool) {
 
 // DefaultEndpointFor 返回某渠道在更新服务器上的清单地址。
 //
-// 渠道目录就是渠道 id:`release.zeokeel.com/<channel>/latest.json`。
+// 渠道目录就是渠道 id:`download.sanyunbuddy.sycjlht.com/<channel>/latest.json`。
 // @param channel - 已确定的渠道 id。
 // @returns 该渠道的默认清单地址。
 func DefaultEndpointFor(channel string) string {
-	return fmt.Sprintf("https://release.zeokeel.com/%s/latest.json", channel)
+	return fmt.Sprintf("https://download.sanyunbuddy.sycjlht.com/%s/latest.json", channel)
 }
 
 // ResolveEndpoint 返回生效的更新清单地址。
@@ -220,13 +220,13 @@ func ResolveEndpoint(channel string) string {
 
 // ChannelFile 镜像内渠道标记文件的路径。
 //
-// 由 Dockerfile 写入(`ARG CHANNEL` → `RUN echo "$CHANNEL" > /opt/zeokeel/CHANNEL`),
+// 由 Dockerfile 写入(`ARG CHANNEL` → `RUN echo "$CHANNEL" > /opt/sanyunbuddy/CHANNEL`),
 // 是**镜像自带的**渠道声明:随镜像一起构建、不依赖部署时的 .env。它此前只被
 // 写、从未被读,于是部署侧一个字符的笔误就能让渠道部署变成官方部署。
 const ChannelFileEnv = "ZEOKEEL_CHANNEL_FILE"
 
 // defaultChannelFile 渠道标记文件默认位置(与 Dockerfile 一致)。
-const defaultChannelFile = "/opt/zeokeel/CHANNEL"
+const defaultChannelFile = "/opt/sanyunbuddy/CHANNEL"
 
 // ChannelFile 返回渠道标记文件路径(测试可改)。
 var ChannelFile = func() string {
@@ -240,7 +240,7 @@ var ChannelFile = func() string {
 //
 // 优先级(高 → 低):
 //  1. `ZEOKEEL_CHANNEL` —— 部署侧的显式声明;
-//  2. 镜像内标记文件 `/opt/zeokeel/CHANNEL` —— 渠道化镜像自带,不依赖 .env;
+//  2. 镜像内标记文件 `/opt/sanyunbuddy/CHANNEL` —— 渠道化镜像自带,不依赖 .env;
 //  3. 从 `ZEOKEEL_UPDATE_ENDPOINT` 的路径首段推导 —— 只服务本地开发;
 //  4. 都没有 → 官方渠道(本地开发)。
 //

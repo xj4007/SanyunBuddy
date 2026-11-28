@@ -1,5 +1,5 @@
 /**
- * Electron seam for the `zeokeel-app://` origin — the ONLY module in this
+ * Electron seam for the `sanyunbuddy-app://` origin — the ONLY module in this
  * package that touches Electron.
  *
  * `electron` 走 **peerDependencies**（照 `packages/host/browser` 的做法）：插件
@@ -196,7 +196,7 @@ export const PLATFORM_FETCH_MAX_REDIRECTS = 5
  * ## 重定向：**只跟同源**（2026-09-20 审计 P2-2）
  *
  * 这条出站通道每次都带 `Authorization: Bearer <员工令牌>` 与
- * `X-ZeoKeel-App-Proof`，而平台 API **没有**任何合法的跨源重定向用途。此前用
+ * `X-SanyunBuddy-App-Proof`，而平台 API **没有**任何合法的跨源重定向用途。此前用
  * `redirect: 'follow'`：一次 302 到别的 host 就把这两件凭据原样送过去（审计实测
  * `net.request` 与 `session.fetch` **两代都这样** ⇒ 不是本实现引入的回归，但本实现
  * 有能力关掉它）。现在改成 `redirect: 'manual'` + 在 `redirect` 事件里**同步**判源：

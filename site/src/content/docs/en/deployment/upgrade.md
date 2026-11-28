@@ -1,11 +1,13 @@
 ---
 title: Upgrade, backup & rollback
-description: 'Upgrading the ZeoKeel Harness server: version check, backup and verification, switching images, post-upgrade criteria, and how same-generation and cross-generation rollbacks differ.'
+description: 'Upgrading the SanyunBuddy server: version check, backup and verification, switching images, post-upgrade criteria, and how same-generation and cross-generation rollbacks differ.'
 ---
 
-An upgrade only replaces the image: `zeokeel-data/`, `pg-data/`, `caddy-data/`, `certs/` and `.env`
-are all left untouched. But **database migrations are irreversible**, so "back up and verify it is not
-empty" and "verify three things afterwards" are part of the process, not optional.
+Deployments that already use the SanyunBuddy layout can switch versions by setting `SERVER_IMAGE`
+if the bind mounts still point to the same host directories. For a deployment from before the rename,
+follow [Moving an existing deployment to SanyunBuddy](#moving-an-existing-deployment-to-sanyunbuddy) first.
+In both cases, verify that your backups are non-empty and check the service after the upgrade. Database
+migrations may be irreversible.
 
 ## What this page solves
 
@@ -18,7 +20,7 @@ image → switching and restarting → post-upgrade verification → rollback.
 | Prerequisite | Notes |
 |---|---|
 | The remote version is **higher** than the running version | Otherwise there is nothing to do (step 1 gives the criterion) |
-| A backup is **mandatory**, and must be verified non-empty | The only way back is the `pg_dump` and the `zeokeel-data/` snapshot taken before the upgrade |
+| A backup is **mandatory**, and must be verified non-empty | The only way back is the `pg_dump` and the `sanyunbuddy-data/` snapshot taken before the upgrade |
 | You know which channel this stack belongs to | On a multi-stack host the rollback anchor must be the channel-specific tag (see [Running multiple channel stacks on one server](#running-multiple-channel-stacks-on-one-server)) |
 | You accept behavioural changes such as "administrators must sign in again" | See the behaviour-change list in step 2 and decide each item |
 
@@ -27,13 +29,48 @@ image → switching and restarting → post-upgrade verification → rollback.
 > longer open apps**. Clients fetch packages from this server, so confirm employees' clients reach the
 > matching version (see [Client delivery & updates](/en/deployment/client-delivery/)).
 
+## Moving an existing deployment to SanyunBuddy
+
+The rename changes the default deployment root to `/opt/sanyunbuddy` and the host directory for the
+server's `/data` mount to `sanyunbuddy-data`. **There is no automatic migration. Skipping step 2 risks
+losing access to existing data.** The new image identifier is `ghcr.io/xj4007/sanyunbuddy-server`.
+See the [rename table](https://github.com/xj4007/SanyunBuddy/blob/master/docs/planning/2026-11-28-sanyunbuddy-rebrand.md)
+for the old identifier. Official archives are still imported with `docker load` as `sanyunbuddy-server:<version>`.
+
+1. **Back up and stop the stack.** In the original deployment directory, use `docker compose config`
+   to identify the host directories used by the server, PostgreSQL and Caddy. While the stack is
+   still up, adapt steps 2–3 below to the old directories and container names to check the PostgreSQL
+   layout, back up the application data and run `pg_dump`. Verify that the backups are non-empty.
+   Keep the old Compose files (including overrides), `.env`, Caddy configuration and pinned image
+   reference. In the original directory, run `docker compose down` **without `-v`**.
+2. **Move the existing data.** Check that both destination paths are unused. Set `OLD_DEPLOY_DIR` to the
+   actual old root and move it with `mv -T "$OLD_DEPLOY_DIR" /opt/sanyunbuddy`. In the new root,
+   rename the directory that was bound to `/data` to `sanyunbuddy-data`. For example, if it was named
+   `data`, run `mv -T data sanyunbuddy-data`. Preserve `master.key`, the PostgreSQL data in `pg-data/`
+   and `.env`, including the PostgreSQL password. Keep the existing `ZEOKEEL_MASTER_KEY` value if
+   set. Preserve the Caddy state and certificates. If a destination already exists, stop and identify
+   the original data before proceeding.
+3. **Check the new bind mounts.** Verify and import the new image as in step 4 below. Export the new
+   files to an empty staging directory, then review and update Compose and `SERVER_IMAGE`. Preserve
+   your `.env` and site settings, and update any absolute paths to the old root in the overrides.
+   Before switching containers, run `docker compose config` and confirm that the resolved bind
+   `source` for `target: /data` in `services.server.volumes` is `/opt/sanyunbuddy/sanyunbuddy-data`.
+   Check that PostgreSQL and the certificate mounts still use the existing data. **An empty mount
+   causes the server to generate a new `master.key`, which cannot decrypt existing credentials
+   stored in PostgreSQL.** Review `config` output locally because it can include passwords and keys.
+4. **Start and verify.** Run `docker compose up -d`, then
+   `docker compose exec -T server /app/sanyunbuddy-server --version` to check the target version.
+   Confirm that `/healthz` returns 200, sign in to the admin console with an existing account and
+   check that existing users and apps are visible. If any check fails, stop and inspect the mounts
+   and master key. To roll back across the rename, stop the new stack and restore the old root,
+   data directory name, configuration and pinned image. If incompatible migrations have run,
+   restore the pre-upgrade database as described in [Rollback](#rollback).
+
 ## Design trade-offs
 
-**Why an upgrade only replaces the image.** All persistent state lives in bind-mounted directories and
-in PostgreSQL; the image itself is **stateless**. An upgrade therefore reduces to one `docker load`,
-one line changed in `SERVER_IMAGE`, and recreating the container. Refreshing the deployment files
-(compose / Caddyfile / `.env.example`) is an optional second step and does not interact with the first.
-This is also what makes "a rollback is just pointing back at the old image" true.
+**Why upgrades begin with a mount check.** Persistent state lives in bind mounts and PostgreSQL.
+A routine upgrade can change `SERVER_IMAGE` once those mounts are confirmed unchanged. Review any
+updates to Compose or Caddy before applying them and verify that they resolve to the same data.
 
 **Why `latest` is forbidden and why the rollback anchor must be pinned.** A rollback is "point
 `SERVER_IMAGE` back at the previous version", so "the previous version" has to be a concrete reference
@@ -46,7 +83,7 @@ is the only safe anchor.
 **Why a backup must be verified non-empty.** When a backup command fails (disk full, wrong container
 name, insufficient `pg_dump` privileges) the shell still leaves a file behind — empty, a few KB, or a
 truncated tar. If the upgrade then goes wrong, you discover the missing way back exactly when you need
-it most. The criterion is therefore `[ -s … ]` (non-empty), not "the file exists". `zeokeel-data/` is
+it most. The criterion is therefore `[ -s … ]` (non-empty), not "the file exists". `sanyunbuddy-data/` is
 the critical one: lose `master.key` and every encrypted upstream API key in the database is
 **permanently undecryptable**.
 
@@ -78,7 +115,8 @@ The image archive carries three tag shapes (for version `${VER}`):
 edited, so the anchor must be taken *before* the new image is imported.
 
 **The migration set** is what classifies a rollback: the same set of migrations visible to both binaries
-means a **same-generation rollback** (image only); a database newer than the binary means a
+means a **same-generation rollback** (swap the image if the deployment configuration and mounts are compatible);
+a database newer than the binary means a
 **cross-generation rollback** (database included). The current migration range is `0001–0091`.
 
 ## Procedure
@@ -87,10 +125,10 @@ means a **same-generation rollback** (image only); a database newer than the bin
 
 ```bash
 # Latest remote version (authoritative: server.version in latest.json)
-curl -fsS https://release.zeokeel.com/official/latest.json \
+curl -fsS https://download.sanyunbuddy.sycjlht.com/official/latest.json \
   | sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p'
-cat /opt/zeokeel/VERSION        # currently deployed version
-docker exec zeokeel-server /app/zeokeel-server --version   # running version
+cat /opt/sanyunbuddy/VERSION        # currently deployed version
+docker exec sanyunbuddy-server /app/sanyunbuddy-server --version   # running version
 ```
 
 The admin console's **server info** page also shows a "new version available" hint (including the
@@ -98,7 +136,7 @@ target image tag), because the server performs the update check itself.
 
 - The check address comes from `deploy.update_endpoint` on the console's **Operations → System config**
   page (effective on save; `.env`'s `ZEOKEEL_UPDATE_ENDPOINT` is its override port and wins when set);
-  empty = this channel's default directory `release.zeokeel.com/<channel>/latest.json`;
+  empty = this channel's default directory `download.sanyunbuddy.sycjlht.com/<channel>/latest.json`;
 - The server caches the result for **6 hours**, so a delay right after a release is normal;
 - If no new version ever appears, look at `channel resolved: …` and
   `manifest channel "official" != this server's channel "…"` in `docker compose logs server` — that is a
@@ -111,7 +149,7 @@ target image tag), because the server performs the update check itself.
 ### 2. Pre-upgrade checks
 
 ```bash
-cd /opt/zeokeel
+cd /opt/sanyunbuddy
 
 # (a) PostgreSQL data layout check: the old layout (PG16 era) is refused on startup
 [ -f pg-data/PG_VERSION ] && echo "!!! old PG16 layout, dump/restore migration required, stop the upgrade" || echo "PG layout OK"
@@ -141,11 +179,11 @@ behaviour change has a decision.
 ### 3. Backup (cannot be skipped)
 
 ```bash
-cd /opt/zeokeel
+cd /opt/sanyunbuddy
 TS=$(date +%Y%m%d-%H%M%S); OUT=deploy-backup; mkdir -p "$OUT"
 
 # Application data (including master.key)
-docker exec zeokeel-server sh -c 'tar czf - -C /data .' > "$OUT/zeokeel-data-$TS.tar.gz"
+docker exec sanyunbuddy-server sh -c 'tar czf - -C /data .' > "$OUT/sanyunbuddy-data-$TS.tar.gz"
 
 # Database (custom format, safe while online)
 docker exec zeokeel-postgres pg_dump -U zeokeel -Fc zeokeel > "$OUT/pg-data-$TS.dump"
@@ -159,7 +197,7 @@ ls -lh "$OUT" | tail -5
 **Verify the backups are not empty** (otherwise the upgrade has no way back):
 
 ```bash
-[ -s "$OUT/zeokeel-data-$TS.tar.gz" ] || echo "!!! application data backup is empty"
+[ -s "$OUT/sanyunbuddy-data-$TS.tar.gz" ] || echo "!!! application data backup is empty"
 [ -s "$OUT/pg-data-$TS.dump" ]          || echo "!!! database backup is empty"
 ```
 
@@ -174,11 +212,11 @@ database way back**. Do not continue with an empty backup: fix `pg_dump` (contai
 
 ```bash
 VER=<version from step 1>
-IMAGE=zeokeel-harness-server
+IMAGE=sanyunbuddy-server
 
 curl -fL -o /tmp/pa.zip \
-  "https://release.zeokeel.com/official/releases/${VER}/zeokeel-server-${VER}-amd64.zip"
-curl -fL -O "https://release.zeokeel.com/official/releases/${VER}/SHA256SUMS"
+  "https://download.sanyunbuddy.sycjlht.com/official/releases/${VER}/sanyunbuddy-server-${VER}-amd64.zip"
+curl -fL -O "https://download.sanyunbuddy.sycjlht.com/official/releases/${VER}/SHA256SUMS"
 sha256sum -c SHA256SUMS
 unzip -p /tmp/pa.zip image.tar | docker load
 ```
@@ -194,27 +232,22 @@ package again over another path, or use the bypass procedure in
 On a single-stack host:
 
 ```bash
-cd /opt/zeokeel
+cd /opt/sanyunbuddy
 # Use server.image_tag from latest.json (authoritative, shaped like v<version>).
 # The archive carries both the bare and the v-prefixed tag, so either starts; multi-stack hosts
 # must use the channel tag (next section).
 sed -i "s|^SERVER_IMAGE=.*|SERVER_IMAGE=${IMAGE}:${VER}|" .env
 grep -q '^SERVER_IMAGE=' .env || echo "SERVER_IMAGE=${IMAGE}:${VER}" >> .env
 
-# Optional but recommended: re-export the deployment files (replace semantics; .env and data untouched)
-docker run --rm -v /opt/zeokeel:/out -e ZEOKEEL_UNPACK_STACK=/out ${IMAGE}:${VER}
-
-docker compose up -d
+docker compose config
 ```
 
-- `docker compose up -d` recreates only the containers that changed; the data directories are bind
-  mounts, so **data is unaffected**;
-- Re-exporting uses **replace** semantics: `client/`, `VERSION`, `docker-compose.yml`, `Caddyfile.*`
-  and `.env.example` are cleared before being written (otherwise `client/` keeps installers from two
-  versions); `.env` and every data directory are left untouched;
-- **When the host already runs a reverse proxy**: recreate only this product's containers
-  (`docker compose up -d postgres server`) and leave the shared proxy alone
-  (see [Operations & troubleshooting](/en/deployment/operations/)).
+To refresh the deployment files, export to a separate empty directory and review the Compose and Caddy
+changes against your existing configuration. Exporting directly into the deployment root overwrites
+`client/`, `VERSION`, `docker-compose.yml`, `Caddyfile.*` and `.env.example` and resets file permissions
+under the root. Review `docker compose config` locally to confirm that the server, PostgreSQL and
+Caddy still mount the original data, then run `docker compose up -d`. On a host with a shared reverse
+proxy, use `docker compose up -d postgres server`. See [Operations & troubleshooting](/en/deployment/operations/).
 
 #### Running multiple channel stacks on one server
 
@@ -233,15 +266,15 @@ host is:
 ```bash
 VER=<this version, without v>
 OLD=<version before the upgrade, without v>
-IMAGE=zeokeel-harness-server
+IMAGE=sanyunbuddy-server
 CHANNEL=<this stack's channel id>   # ← must match the channel marker baked into the image
-STACK=/opt/zeokeel                 # ← this stack's deployment directory
-CT=zeokeel-server                  # ← this stack's server container
+STACK=/opt/sanyunbuddy                 # ← this stack's deployment directory
+CT=sanyunbuddy-server                  # ← this stack's server container
 
 # 0) Freeze the PRE-UPGRADE running image as the rollback anchor — the only legitimate use of
 #    "the running container": right now it IS the old version, so it may only get an OLD channel tag.
 #    ⚠ Do not name the variable GID/UID: they are read-only specials in zsh on some hosts.
-docker exec "$CT" cat /opt/zeokeel/CHANNEL        # first confirm this stack really runs this channel
+docker exec "$CT" cat /opt/sanyunbuddy/CHANNEL        # first confirm this stack really runs this channel
 ROLLBACK_IMAGE_ID="$(docker inspect "$CT" --format '{{.Image}}')"
 docker tag "$ROLLBACK_IMAGE_ID" "${IMAGE}:${CHANNEL}-${OLD}"
 
@@ -254,7 +287,7 @@ test -n "$NEW_IMAGE_ID"
 test "$NEW_IMAGE_ID" != "$ROLLBACK_IMAGE_ID"       # old and new must be two different images
 docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' \
   "${IMAGE}:${CHANNEL}-${VER}"                     # must equal ${VER}
-docker run --rm --entrypoint cat "${IMAGE}:${CHANNEL}-${VER}" /opt/zeokeel/CHANNEL   # == ${CHANNEL}
+docker run --rm --entrypoint cat "${IMAGE}:${CHANNEL}-${VER}" /opt/sanyunbuddy/CHANNEL   # == ${CHANNEL}
 
 # 3) Point this stack's .env at the channel tag (never leave a bare `v<version>`)
 cd "$STACK"
@@ -266,8 +299,8 @@ docker compose up -d server
 ENV_TAG="$(sed -n 's/^SERVER_IMAGE=//p' .env)"
 test "$(docker image inspect --format '{{.Id}}' "$ENV_TAG")" = "$NEW_IMAGE_ID"   # .env's tag points at the new image
 docker inspect "$CT" --format '{{.Image}}'         # == $NEW_IMAGE_ID ← the most important one
-docker exec "$CT" /app/zeokeel-server --version   # == target version (ask the binary, not the tag)
-docker exec "$CT" cat /opt/zeokeel/CHANNEL        # == $CHANNEL
+docker exec "$CT" /app/sanyunbuddy-server --version   # == target version (ask the binary, not the tag)
+docker exec "$CT" cat /opt/sanyunbuddy/CHANNEL        # == $CHANNEL
 curl -sk "https://<this stack's domain>/api/client/v2/channel" | head -c 300   # channel_id matches
 ```
 
@@ -287,14 +320,14 @@ curl -sk "https://<this stack's domain>/api/client/v2/channel" | head -c 300   #
 Old packages (archives without a channel tag, i.e. before 2026-09-24) can only fall back to the bare
 tag: immediately after `docker load`, read the id with
 `docker image inspect --format '{{.Id}}' ${IMAGE}:${VER}` and verify the baked channel on the spot
-(`docker run --rm --entrypoint cat ${IMAGE}:${VER} /opt/zeokeel/CHANNEL` must equal `${CHANNEL}`),
+(`docker run --rm --entrypoint cat ${IMAGE}:${VER} /opt/sanyunbuddy/CHANNEL` must equal `${CHANNEL}`),
 then tag it as the channel tag. A first deployment (no running container yet) has no step 0; steps 1–4
 apply as-is.
 
 ### 6. Post-upgrade verification (all three must pass)
 
 ```bash
-cd /opt/zeokeel
+cd /opt/sanyunbuddy
 DOMAIN=$(grep '^DOMAIN=' .env | cut -d= -f2-)
 
 # (a) health check
@@ -305,7 +338,7 @@ for i in $(seq 1 40); do
 done
 
 # (b) running version == target version (authoritative: ask the binary, not the tag)
-docker exec zeokeel-server /app/zeokeel-server --version
+docker exec sanyunbuddy-server /app/sanyunbuddy-server --version
 
 # (c) data still there (migrations applied)
 docker exec zeokeel-postgres psql -U zeokeel -d zeokeel -c 'select count(*) from users;'
@@ -328,23 +361,25 @@ previous section.
 ### 7. Finishing up
 
 ```bash
-cd /opt/zeokeel
+cd /opt/sanyunbuddy
 echo "$VER" > VERSION                       # update the local version record if step 5 did not re-export
 docker compose ps                           # three containers Up
 # Keep the old image for now (rollback anchor); clean it up after 1–2 days of stable operation:
-# docker image rm zeokeel-harness-server:<old version>
+# docker image rm sanyunbuddy-server:<old version>
 ```
 
 Clients see the new version on their next check and prompt employees (the update source is this server).
 
 ## Rollback
 
-**First decide which class of migration the new version introduced**; the two cases are completely
-different.
+For rollback across the rename, stop the new stack and restore the deployment layout, configuration and
+image saved in [Moving an existing deployment to SanyunBuddy](#moving-an-existing-deployment-to-sanyunbuddy).
+Check the database migration type to decide whether to restore the database. The commands below use the
+SanyunBuddy deployment layout.
 
 | Case | Criterion | Procedure |
 |---|---|---|
-| **Same generation** | The migration sets visible to both binaries are **identical** | The image alone can be swapped: the schema stays new, but the old binary does not reference the new columns |
+| **Same generation** | The migration sets visible to both binaries are **identical** | Switch back to the old image once the deployment configuration is compatible and the mounts point to the existing data |
 | **Cross generation** | The database is **newer** than the binary (`schema_migrations` holds a version the binary does not know) | **The image alone is not enough**: since 2026-09-25 the binary refuses to start (`SchemaMismatchError`). Follow **stop the service → restore the pre-upgrade `pg_dump` → roll the image back → roll the clients back** |
 | **A version line with irreversible migrations** | It introduced migrations such as `0073` (drops tables) or `0074` (rewrites stored configuration) | Same four steps; rolling back only the image makes an old binary without the two-way reconciliation return `42P01` (`undefined_table`) on every request — the service starts, the health check passes, and app-related requests fail at runtime with 500 |
 
@@ -364,9 +399,9 @@ different.
 > and refills its checksum.
 
 ```bash
-cd /opt/zeokeel
+cd /opt/sanyunbuddy
 OLD=<version before the upgrade>
-IMAGE=zeokeel-harness-server
+IMAGE=sanyunbuddy-server
 CHANNEL=<this stack's channel id>   # ← must match the channel marker baked into the image
 
 # 1) Switch back to the old image — use the channel tag frozen in step 0 of the multi-stack section
@@ -381,13 +416,13 @@ docker compose up -d
 # 2) Verify the old version is healthy (both version and channel)
 DOMAIN=$(grep '^DOMAIN=' .env | cut -d= -f2-)
 curl -sk -o /dev/null -w '%{http_code}\n' --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/healthz"
-docker exec zeokeel-server /app/zeokeel-server --version      # must equal OLD
-docker exec zeokeel-server cat /opt/zeokeel/CHANNEL           # must equal $CHANNEL (catches a silent brand swap)
+docker exec sanyunbuddy-server /app/sanyunbuddy-server --version      # must equal OLD
+docker exec sanyunbuddy-server cat /opt/sanyunbuddy/CHANNEL           # must equal $CHANNEL (catches a silent brand swap)
 echo "$OLD" > VERSION
 
 # 3) Restore application data only if it was damaged (loses data; explicit consent required)
 # docker compose stop server
-# tar xzf deploy-backup/zeokeel-data-<TS>.tar.gz -C zeokeel-data
+# tar xzf deploy-backup/sanyunbuddy-data-<TS>.tar.gz -C sanyunbuddy-data
 # docker compose start server
 #
 # 4) Cross-generation rollback / version lines with irreversible migrations: this step is mandatory
@@ -406,8 +441,8 @@ echo "$OLD" > VERSION
 |---|---|
 | The backup is valid | Neither `[ -s … ]` warns, and both files have a plausible size |
 | The image is trustworthy | `sha256sum -c SHA256SUMS` prints `OK` |
-| The running version is correct | `docker exec zeokeel-server /app/zeokeel-server --version` == target version |
-| The channel is correct (mandatory on multi-stack hosts) | the container image id == the new image id; `/opt/zeokeel/CHANNEL` == `${CHANNEL}`; `/api/client/v2/channel`'s `channel_id` matches |
+| The running version is correct | `docker exec sanyunbuddy-server /app/sanyunbuddy-server --version` == target version |
+| The channel is correct (mandatory on multi-stack hosts) | the container image id == the new image id; `/opt/sanyunbuddy/CHANNEL` == `${CHANNEL}`; `/api/client/v2/channel`'s `channel_id` matches |
 | The service is usable | `/healthz` returns 200 |
 | The data is there | `select count(*) from users;` returns a result; migrations are applied up to the current range |
 | The client links work | the manifest's `client.version` changed; the installer downloads (206) |
@@ -420,7 +455,7 @@ echo "$OLD" > VERSION
 | Containers restart in a loop after the upgrade | the log shows `SchemaMismatchError` | **Cross-generation rollback**: follow the four steps in section 7 (stop → restore `pg_dump` → roll the image back → roll clients back) |
 | Containers restart in a loop after the upgrade | the log says the WASM platform startup self-check refused to start | Less than 4 GiB available memory: there is no console to reach while the container is down, so use the escape hatch — write `ZEOKEEL_WASM_MEMORY_PROFILE=small` in `.env`, then `docker compose up -d server`; once it is up, save the profile as `small` on the console's **Operations → System config** page and delete that line |
 | `--version` disagrees with what `.env` claims | the binary reports something other than the target version | The container was not replaced: on multi-stack hosts redo the five assertions in step 5 (the key one is `docker inspect <container> --format '{{.Image}}'`) |
-| Branding changed after the upgrade / the portal shows vendor branding | `/opt/zeokeel/CHANNEL` ≠ `channel_id` from `/api/client/v2/channel` | Wrong channel image: point `.env` back at this channel's channel tag and recreate; do not keep upgrading from it |
+| Branding changed after the upgrade / the portal shows vendor branding | `/opt/sanyunbuddy/CHANNEL` ≠ `channel_id` from `/api/client/v2/channel` | Wrong channel image: point `.env` back at this channel's channel tag and recreate; do not keep upgrading from it |
 | healthz stays non-200 | `docker compose ps` / `logs` | First confirm postgres is healthy and whether migrations are still running (1–2 minutes on a first start); otherwise roll back per section 7 |
 | The backup is empty | `[ -s … ]` prints `!!!` | **Stop the upgrade**: fix `pg_dump` (container / user / database / disk) and redo the backup, then verify again |
 | The old version starts after a rollback but requests return 500 | the log shows `42P01` (`undefined_table`) | This is "the image was rolled back but the database was not" (an old binary without the two-way reconciliation): stop the service → restore the pre-upgrade `pg_dump` → start again |
@@ -432,7 +467,7 @@ echo "$OLD" > VERSION
 - [ ] Remote version > current `VERSION`
 - [ ] PostgreSQL layout check passed (no `pg-data/PG_VERSION`), disk headroom is sufficient
 - [ ] Every behaviour change has a decision (rate limit default, memory profile, client behaviour, irreversible migrations)
-- [ ] Backup completed and **not empty** (`zeokeel-data/` + `pg_dump`)
+- [ ] Backup completed and **not empty** (`sanyunbuddy-data/` + `pg_dump`)
 - [ ] New image imported and `SHA256SUMS` verified
 - [ ] On multi-stack hosts: the pre-upgrade image is frozen under an **old-version** channel tag
 - [ ] `.env`'s `SERVER_IMAGE` points at the new version (the channel tag on multi-stack hosts)

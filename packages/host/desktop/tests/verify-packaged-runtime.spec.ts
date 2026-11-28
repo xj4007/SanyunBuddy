@@ -83,7 +83,7 @@ function context(
     appOutDir,
     electronPlatformName,
     ...(arch === undefined ? {} : { arch }),
-    packager: { appInfo: { productFilename: 'ZeoKeel Harness', id: packagedAppId() } },
+    packager: { appInfo: { productFilename: 'SanyunBuddy', id: packagedAppId() } },
   }
 }
 
@@ -232,7 +232,7 @@ describe('平台无关的产物身份判据（B-6）', () => {
       const runtimeContext: PackagedRuntimeContext = {
         appOutDir: '/build',
         electronPlatformName,
-        packager: { appInfo: { productFilename: 'ZeoKeel Harness', id: 'com.example-vendor.harness' } },
+        packager: { appInfo: { productFilename: 'SanyunBuddy', id: 'com.example-vendor.harness' } },
       }
       expect(
         () => verifyPackagedRuntime(runtimeContext, () => [], () => false, () => BRAND_SVG),
@@ -1184,7 +1184,7 @@ describe('packaged desktop runtime verification', () => {
   it.each([
     [
       'darwin',
-      join('/build', 'ZeoKeel Harness.app', 'Contents', 'Resources', 'app.asar'),
+      join('/build', 'SanyunBuddy.app', 'Contents', 'Resources', 'app.asar'),
     ],
     [
       'win32',
@@ -1268,7 +1268,7 @@ describe('packaged desktop runtime verification', () => {
       // darwin 分支会走包内一致性判据（图标键/asar 布局/ElectronAsarIntegrity），
       // 真实目录形态的夹具必须给出一份自洽的 .app，否则那一条会先打红。
       if (electronPlatformName === 'darwin') {
-        writeValidMacBundle(join(appOutDir, 'ZeoKeel Harness.app'), 'ZeoKeel Harness')
+        writeValidMacBundle(join(appOutDir, 'SanyunBuddy.app'), 'SanyunBuddy')
       }
       // 至少一条必需原生条目存在,否则会先被"no native unpacked entries"拦下。
       // G-1（2026-09-23）：还要**除被测家族外全都齐** —— 家族适用性断言上线后，
@@ -1332,7 +1332,7 @@ describe('packaged desktop runtime verification', () => {
       const runtimeContext = fixture('darwin', 3, [
         'node_modules/@deepseek-ai/node-addon-system-darwin-arm64/bin/system.node',
       ])
-      rmSync(join(runtimeContext.appOutDir, 'ZeoKeel Harness.app', 'Contents', 'Resources', 'icon.icns'))
+      rmSync(join(runtimeContext.appOutDir, 'SanyunBuddy.app', 'Contents', 'Resources', 'icon.icns'))
       expect(() => verifyWithBrandStub(runtimeContext, () => completeArchiveEntries()))
         .toThrow(/CFBundleIconFile=icon\.icns/u)
     })
@@ -1341,7 +1341,7 @@ describe('packaged desktop runtime verification', () => {
       const runtimeContext = fixture('darwin', 3, [
         'node_modules/@deepseek-ai/node-addon-system-darwin-arm64/bin/system.node',
       ])
-      const infoPlist = join(runtimeContext.appOutDir, 'ZeoKeel Harness.app', 'Contents', 'Info.plist')
+      const infoPlist = join(runtimeContext.appOutDir, 'SanyunBuddy.app', 'Contents', 'Info.plist')
       writeFileSync(infoPlist, readFileSync(infoPlist, 'utf8').replace(/(<key>hash<\/key>\n\t+<string>)([0-9a-f]{64})/u, (_m, head: string, hash: string) => `${head}${hash.startsWith('0') ? '1' : '0'}${hash.slice(1)}`))
       expect(() => verifyWithBrandStub(runtimeContext, () => completeArchiveEntries()))
         .toThrow(/does not match .*ElectronAsarIntegrity/u)
@@ -1955,7 +1955,7 @@ describe('packaged desktop runtime verification (physical layout, asar: false)',
     })
 
     it('names the client-only wasm app origin adapter and its profile patch explicitly', () => {
-      // 2026-09-19 契约 §2:客户端专属 WASM 应用 origin(`zeokeel-app://`)。
+      // 2026-09-19 契约 §2:客户端专属 WASM 应用 origin(`sanyunbuddy-app://`)。
       // `lib/electron-adapter.js` 尤其关键 —— 它被 desktop `lib/main.js` 静态
       // import(协议特权注册 + 适配器实例),掉出产物 = **启动期**
       // ERR_MODULE_NOT_FOUND(整个应用起不来),而不是"某一行插件不装配"。
@@ -1983,7 +1983,7 @@ describe('packaged desktop runtime verification (physical layout, asar: false)',
         electronPlatformName,
         arch: 1,
         packager: {
-          appInfo: { productFilename: 'ZeoKeel Harness', id: packagedAppId() },
+          appInfo: { productFilename: 'SanyunBuddy', id: packagedAppId() },
           executableName: 'dsh-plugin-desktop',
         },
       }
@@ -2002,31 +2002,31 @@ describe('packaged desktop runtime verification (physical layout, asar: false)',
       expect(resolvePackagedLauncherCandidates({
         appOutDir: '/build',
         electronPlatformName: 'linux',
-        packager: { appInfo: { productFilename: 'ZeoKeel Harness', id: packagedAppId() }, executableName: 'dsh-plugin-desktop' },
-      })).toEqual([join('/build', 'dsh-plugin-desktop'), join('/build', 'ZeoKeel Harness')])
+        packager: { appInfo: { productFilename: 'SanyunBuddy', id: packagedAppId() }, executableName: 'dsh-plugin-desktop' },
+      })).toEqual([join('/build', 'dsh-plugin-desktop'), join('/build', 'SanyunBuddy')])
       expect(resolvePackagedLauncherCandidates({
         appOutDir: '/build',
         electronPlatformName: 'darwin',
-        packager: { appInfo: { productFilename: 'ZeoKeel Harness', id: packagedAppId() }, executableName: 'dsh-plugin-desktop' },
-      })).toEqual([join('/build', 'ZeoKeel Harness.app', 'Contents', 'MacOS', 'ZeoKeel Harness')])
+        packager: { appInfo: { productFilename: 'SanyunBuddy', id: packagedAppId() }, executableName: 'dsh-plugin-desktop' },
+      })).toEqual([join('/build', 'SanyunBuddy.app', 'Contents', 'MacOS', 'SanyunBuddy')])
       expect(resolvePackagedLauncherCandidates({
         appOutDir: '/build',
         electronPlatformName: 'win32',
-        packager: { appInfo: { productFilename: 'ZeoKeel Harness', id: packagedAppId() } },
-      })).toEqual([join('/build', 'ZeoKeel Harness.exe')])
+        packager: { appInfo: { productFilename: 'SanyunBuddy', id: packagedAppId() } },
+      })).toEqual([join('/build', 'SanyunBuddy.exe')])
     })
 
     it('falls back to scanning the bundle when the launcher name changed', () => {
       // 渠道构建会改 productName(品牌渠道的 bundle 里可执行文件名随之变化),
       // 扫描兜底避免"名字对不上"把门禁变成误报。
       const appOutDir = mkdtempSync(join(tmpdir(), 'dsh-launcher-'))
-      const macosDir = join(appOutDir, 'ZeoKeel Harness.app', 'Contents', 'MacOS')
+      const macosDir = join(appOutDir, 'SanyunBuddy.app', 'Contents', 'MacOS')
       mkdirSync(macosDir, { recursive: true })
       writeFileSync(join(macosDir, 'White Label Harness'), '#!/bin/sh\n')
       const candidates = resolvePackagedLauncherCandidates({
         appOutDir,
         electronPlatformName: 'darwin',
-        packager: { appInfo: { productFilename: 'ZeoKeel Harness', id: packagedAppId() } },
+        packager: { appInfo: { productFilename: 'SanyunBuddy', id: packagedAppId() } },
       })
       expect(candidates).toContain(join(macosDir, 'White Label Harness'))
 
@@ -2037,7 +2037,7 @@ describe('packaged desktop runtime verification (physical layout, asar: false)',
       expect(resolvePackagedLauncherCandidates({
         appOutDir: linuxDir,
         electronPlatformName: 'linux',
-        packager: { appInfo: { productFilename: 'ZeoKeel Harness', id: packagedAppId() } },
+        packager: { appInfo: { productFilename: 'SanyunBuddy', id: packagedAppId() } },
       })).toContain(join(linuxDir, 'renamed-launcher'))
     })
 
@@ -2175,7 +2175,7 @@ describe('packaged desktop runtime verification (physical layout, asar: false)',
         electronPlatformName,
         arch: 1,
         packager: {
-          appInfo: { productFilename: 'ZeoKeel Harness', id: packagedAppId() },
+          appInfo: { productFilename: 'SanyunBuddy', id: packagedAppId() },
           executableName: 'dsh-plugin-desktop',
         },
       }
@@ -2296,7 +2296,7 @@ describe('packaged ASAR bigint semantics smoke (issue #130)', () => {
       electronPlatformName,
       arch: 1,
       packager: {
-        appInfo: { productFilename: 'ZeoKeel Harness', id: packagedAppId() },
+        appInfo: { productFilename: 'SanyunBuddy', id: packagedAppId() },
         executableName: 'dsh-plugin-desktop',
       },
     }

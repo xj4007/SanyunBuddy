@@ -344,7 +344,7 @@ func TestOIDCRoutes(t *testing.T) {
 		t.Fatalf("callback without state cookie = %d, want 400", w.Code)
 	}
 
-	// full flow -> 302 zeokeel://auth?token=...
+	// full flow -> 302 sanyunbuddy://auth?token=...
 	code := authorize(t, idp, authURL)
 	w = httptest.NewRecorder()
 	req := httptest.NewRequest("GET",
@@ -355,11 +355,11 @@ func TestOIDCRoutes(t *testing.T) {
 		t.Fatalf("callback status = %d body=%s", w.Code, w.Body.String())
 	}
 	loc := w.Header().Get("Location")
-	if !strings.HasPrefix(loc, "zeokeel://auth?token=") {
+	if !strings.HasPrefix(loc, "sanyunbuddy://auth?token=") {
 		t.Fatalf("redirect = %q", loc)
 	}
 	// 解析深链参数(2026-09):回调携带 token + server(发起方地址)+ user
-	dlink := urlParse(t, strings.Replace(loc, "zeokeel://auth", "https://auth.example", 1))
+	dlink := urlParse(t, strings.Replace(loc, "sanyunbuddy://auth", "https://auth.example", 1))
 	token := dlink.Query().Get("token")
 	u, err := VerifyToken(db, token)
 	if err != nil {
@@ -439,7 +439,7 @@ func TestOIDCLoginServerParam(t *testing.T) {
 		t.Fatalf("callback status = %d body=%s", w.Code, w.Body.String())
 	}
 	loc := w.Header().Get("Location")
-	dlink := urlParse(t, strings.Replace(loc, "zeokeel://auth", "https://auth.example", 1))
+	dlink := urlParse(t, strings.Replace(loc, "sanyunbuddy://auth", "https://auth.example", 1))
 	if got := dlink.Query().Get("server"); got != "https://server.example.com" {
 		t.Fatalf("deep link server = %q, want server.example.com", got)
 	}

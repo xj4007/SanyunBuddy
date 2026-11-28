@@ -6,25 +6,25 @@
     "updated": "2026-10-21"
   },
   "identity": {
-    "display_name": "ZeoKeel Harness",
-    "short_name": "ZeoKeel",
-    "slug": "ZeoKeel-Harness",
-    "app_id": "com.zeokeel.harness",
-    "company": "ZeoKeel",
-    "copyright": "© 2026 ZeoKeel",
-    "description": "ZeoKeel Harness: an Electron shell composed as a DeepSeek Harness Cordis plugin",
+    "display_name": "SanyunBuddy",
+    "short_name": "SanyunBuddy",
+    "slug": "SanyunBuddy",
+    "app_id": "com.sanyunbuddy.app",
+    "company": "SanyunBuddy",
+    "copyright": "© 2026 SanyunBuddy",
+    "description": "SanyunBuddy: an Electron shell composed as a DeepSeek Harness Cordis plugin",
     "deep_link": {
-      "name": "ZeoKeel Harness Deep Link",
-      "scheme": "zeokeel"
+      "name": "SanyunBuddy Deep Link",
+      "scheme": "sanyunbuddy"
     },
     "linux": {
-      "maintainer": "zeokeel",
-      "synopsis": "ZeoKeel Harness",
+      "maintainer": "sanyunbuddy",
+      "synopsis": "SanyunBuddy",
       "category": "Development"
     },
-    "data_dir_name": "ZeoKeel Harness",
-    "product_home_dir": ".zeokeel-harness",
-    "telemetry_release": "zeokeel-desktop"
+    "data_dir_name": "SanyunBuddy",
+    "product_home_dir": ".sanyunbuddy",
+    "telemetry_release": "sanyunbuddy-desktop"
   },
   "assets": {
     "logo_primary": "logo.svg",
@@ -67,19 +67,19 @@
     }
   },
   "copy": {
-    "window_title": "ZeoKeel Harness",
-    "product_name": "ZeoKeel Harness",
-    "login_title": "ZeoKeel 登录",
-    "login_fallback_name": "ZeoKeel",
+    "window_title": "SanyunBuddy",
+    "product_name": "SanyunBuddy",
+    "login_title": "三云Buddy 登录",
+    "login_fallback_name": "SanyunBuddy",
     "login_fallback_tagline": "Enterprise AI Gateway",
-    "session_title_zh": "ZeoKeel 企业登录",
-    "session_title_en": "ZeoKeel Enterprise Login",
-    "hero_headline": "ZeoKeel Harness",
+    "session_title_zh": "三云Buddy 企业登录",
+    "session_title_en": "SanyunBuddy Enterprise Login",
+    "hero_headline": "SanyunBuddy",
     "default_brand": {
-      "login_display_name": "ZeoKeel",
-      "client_display_name": "ZeoKeel Harness",
+      "login_display_name": "SanyunBuddy",
+      "client_display_name": "SanyunBuddy",
       "tagline": "Enterprise AI Gateway",
-      "title": "ZeoKeel Harness"
+      "title": "SanyunBuddy"
     },
     "tray_update": {
       "downloading_en": "Downloading {product} {version}…",
@@ -111,7 +111,7 @@
   },
   "updates": {
     "mode": "github",
-    "repository": "zeokeel/ZeoKeel-Harness",
+    "repository": "xj4007/SanyunBuddy",
     "asset_template": "{slug}-{version}-{platform}.{ext}",
     "assets": {
       "mac": {

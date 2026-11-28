@@ -28,7 +28,7 @@ import (
 // 判据：三个集合必须**逐元素相等**，任一方向不一致即红：
 //
 //	① 磁盘：`server/skills/` 下真实存在的技能目录（判据自己 walk，不看任何清单）；
-//	② 镜像：`server/Dockerfile` 里 `COPY skills/<name>/ /opt/zeokeel/skills/<name>/`
+//	② 镜像：`server/Dockerfile` 里 `COPY skills/<name>/ /opt/sanyunbuddy/skills/<name>/`
 //	   的清单（**真解析** Dockerfile 文本：先拼续行、再丢整行注释、再按 COPY 指令取
 //	   "源 → 目标"，一行一个技能；不是查"某个字符串出现过"）；
 //	③ 登记：本文件的 `builtinSkillRegistry`（技能集合的唯一真源）+ 摘要登记表
@@ -149,7 +149,7 @@ const (
 	repoServerRoot = "../../../server"
 	// imageSkillSeedDir 是 Dockerfile 里 `ZEOKEEL_SKILL_SEED_DIR` 的取值，也是
 	// `skillseed.Dir` 的缺省 —— COPY 的目标必须落在它下面，否则服务端一个技能都扫不到。
-	imageSkillSeedDir = "/opt/zeokeel/skills"
+	imageSkillSeedDir = "/opt/sanyunbuddy/skills"
 	// repoRootPath 是仓库根（相对本包目录，与 `repoSkillDir` 同一口径）。
 	//
 	// 用途只有一个：第 ⑦ 项 a 的"中性源在**源树**里只此一份"是**仓库级**承诺
@@ -258,7 +258,7 @@ var skillFileInjections = []skillFileInjection{
 		Reason: "演示应用的资产打包器与随技能分发的打包器**必须是同一份实现**（打出来的段格式、拒绝清单、" +
 			"总量预算口径都要求两边逐字一致；各自留一份必然漂）。唯一实现在中性的 server/demoapps/scripts/ 下，" +
 			"Dockerfile 从这同一个源 COPY 到两个落点：演示应用打包阶段（/demo/pack-assets.mjs）与技能目录" +
-			"（/opt/zeokeel/skills/app-builder/scripts/pack-assets.mjs）。技能源树里不再留副本。",
+			"（/opt/sanyunbuddy/skills/app-builder/scripts/pack-assets.mjs）。技能源树里不再留副本。",
 	},
 }
 
@@ -384,7 +384,7 @@ func TestBuiltinSkillInventoryMatchesDiskDockerfileAndDigests(t *testing.T) {
 			"  登记表有、server/skills/ 没有：%v\n"+
 			"  → 新增一个平台内置技能必须**三处一起改**：\n"+
 			"      ① 磁盘：server/skills/<name>/SKILL.md（frontmatter 齐备，目录名 == name）；\n"+
-			"      ② 镜像：server/Dockerfile 加一行 `COPY skills/<name>/ /opt/zeokeel/skills/<name>/`；\n"+
+			"      ② 镜像：server/Dockerfile 加一行 `COPY skills/<name>/ /opt/sanyunbuddy/skills/<name>/`；\n"+
 			"      ③ 登记：本文件 builtinSkillRegistry 加 `{Dir: \"<name>\", Shipped: true}` +\n"+
 			"         skill_version_test.go 的 seededSkillDigests 加一组 `\"<name>\": {<内容摘要>: \"<version>\"}`。\n"+
 			"  只想留在仓库里不下发 ⇒ 登记为 `{Shipped: false, Reason: \"…\"}`（豁免逐条显式）。",
@@ -1147,11 +1147,11 @@ func dockerfileSkillCopies(
 		destClean := path.Clean(dest)
 		destIsSeed := destClean == imageSkillSeedDir || strings.HasPrefix(destClean, imageSkillSeedDir+"/")
 		// 落进 seed 目录的 COPY/ADD 必须在**最后一个构建阶段**：中间阶段不参与最终镜像，
-		// 文件到不了 /opt/zeokeel/skills（而 dest 字符串、落点数、摘要模型可以全对）。
+		// 文件到不了 /opt/sanyunbuddy/skills（而 dest 字符串、落点数、摘要模型可以全对）。
 		if destIsSeed && ins.Stage != lastStage {
 			t.Fatalf("server/Dockerfile:%d 的 %s 把内容放进技能目录 %s，但它不在**最后一个构建阶段**"+
 				"（本指令在阶段 %d：%s；最后一个阶段是 %d：%s）——\n"+
-				"  中间阶段不会进入最终镜像，这个文件到不了 /opt/zeokeel/skills，员工装到的技能会缺它。\n"+
+				"  中间阶段不会进入最终镜像，这个文件到不了 /opt/sanyunbuddy/skills，员工装到的技能会缺它。\n"+
 				"  → 把这条 COPY/ADD 移到最后一个阶段（技能目录的内容只能由最终阶段的 COPY/ADD 决定）。",
 				ins.Line, ins.Op, imageSkillSeedDir, ins.Stage, dockerfileStageFrom(insns, ins.Stage),
 				lastStage, dockerfileStageFrom(insns, lastStage))
@@ -1229,7 +1229,7 @@ func dockerfileSkillCopies(
 			}
 			if rel == "" {
 				t.Fatalf("server/Dockerfile:%d 的 %s 源 %q 指向整个 skills/ 根 —— 技能清单必须**逐目录列出**"+
-					"（`COPY skills/<name>/ /opt/zeokeel/skills/<name>/`，一行一个技能），否则判据读不出"+
+					"（`COPY skills/<name>/ /opt/sanyunbuddy/skills/<name>/`，一行一个技能），否则判据读不出"+
 					"「哪些技能进了镜像」（R13-F-05）。", ins.Line, ins.Op, s)
 			}
 			dir, rest, _ := strings.Cut(rel, "/")

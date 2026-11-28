@@ -131,7 +131,7 @@ export function OverlayBadge() {
     'div',
     { className: 'zeokeel-badge' },
     createElement('span', { className: 'zeokeel-badge-dot', 'aria-hidden': true }),
-    createElement('span', null, 'ZeoKeel Harness'),
+    createElement('span', null, 'SanyunBuddy'),
   )
 }
 
@@ -141,7 +141,7 @@ export function AboutSection() {
   return createElement(
     'div',
     { className: 'zeokeel-about' },
-    createElement('h2', null, 'ZeoKeel Harness'),
+    createElement('h2', null, 'SanyunBuddy'),
     createElement('p', null, t('about.description')),
     createElement(
       'dl',

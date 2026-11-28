@@ -59,8 +59,8 @@ import { setActiveLocale } from './locales.ts'
  * （应用 AI 的授权作用域）。下面的 stub 默认把渠道与身份两条**本机只读路由**
  * 直接答掉，用例只需要关心自己那条业务路由。
  */
-const APP_SCHEME = 'zeokeel-app'
-const OFFICIAL_CHANNEL: AppChannel = { appOriginScheme: APP_SCHEME, deepLinkScheme: 'zeokeel', productName: 'ZeoKeel' }
+const APP_SCHEME = 'sanyunbuddy-app'
+const OFFICIAL_CHANNEL: AppChannel = { appOriginScheme: APP_SCHEME, deepLinkScheme: 'sanyunbuddy', productName: 'SanyunBuddy' }
 /** 一条应用协议 URL（scheme 从 fixture 来）。 */
 const appURL = (appId: string, path = '/'): string => `${APP_SCHEME}://${appId}${path}`
 
@@ -369,7 +369,7 @@ describe('FIX-42：面板挂载后真的取数（useEffect 真的跑）', () => 
 
 /**
  * 2026-09-19（冻结契约 §4.5）：应用中心"打开"走**本机路由**
- * `POST /api/zeokeel/wasm-apps/open`，成功即本机确认 `zeokeel-app://<app_id>/` 已就绪；
+ * `POST /api/zeokeel/wasm-apps/open`，成功即本机确认 `sanyunbuddy-app://<app_id>/` 已就绪；
  * 没有入口链接、没有系统浏览器兜底。失败必须**分别可辨**（未登录 / 应用不存在 /
  * 协议未就绪），不是一句"打开失败"。
  *
@@ -613,7 +613,7 @@ describe('FIX-38：面板里的发布入口可达并真的发出发布请求', (
     // （服务端已不再下发 `entry_url`；RELEASE_OK 里那个字段是迁移期残留，被忽略）。
     const share = container.querySelector('[data-role="published-share"]')
     expect(share).not.toBeNull()
-    expect(share!.textContent).toBe('分享链接: zeokeel://app/shift-notes')
+    expect(share!.textContent).toBe('分享链接: sanyunbuddy://app/shift-notes')
     expect(success!.textContent).not.toContain('shift-notes.apps.example.com')
     expect(success!.textContent).not.toContain('入口')
     // 发布成功后重新拉一次目录（结果立即可见）。

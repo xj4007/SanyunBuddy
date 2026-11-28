@@ -152,9 +152,9 @@ describe('defaultTokenFile', () => {
 
   it('falls back to the product home when DSH_HOME is unset or blank', async () => {
     const { defaultTokenFile } = await import('../src/session-service.ts')
-    const home = expect(defaultTokenFile({})).toContain('.zeokeel-harness')
+    const home = expect(defaultTokenFile({})).toContain('.sanyunbuddy')
     expect(home).toBeTruthy()
-    expect(defaultTokenFile({ DSH_HOME: '   ' })).toContain('.zeokeel-harness')
+    expect(defaultTokenFile({ DSH_HOME: '   ' })).toContain('.sanyunbuddy')
   })
 })
 

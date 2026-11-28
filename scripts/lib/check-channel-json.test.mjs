@@ -79,7 +79,7 @@ function publicChannelConfig(channelId, withLogo) {
     channel_id: channelId,
     identity: { display_name: 'Official Harness', short_name: 'Official' },
     ...(withLogo ? { assets: { logo: LOGO_FILE } } : {}),
-    desktop: { app_origin_scheme: 'zeokeel-app' },
+    desktop: { app_origin_scheme: 'sanyunbuddy-app' },
   }
 }
 

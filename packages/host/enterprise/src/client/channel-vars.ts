@@ -3,13 +3,13 @@
 // 坑(2026-09 实测): BRAND_CSS 用 `content: var(--zeokeel-hero-headline, "…")`
 // 渲染 hero 标题, 而 CSS content 只接受字符串字面量 —— 变量值必须以
 // `JSON.stringify` 写入(带引号的 token 流), 若直接写裸词流(如
-// `ZeoKeel Harness`)整条声明非法, content 计算值为 none, hero 标题与
+// `SanyunBuddy`)整条声明非法, content 计算值为 none, hero 标题与
 // 徽章文字事实上永远不可见。
 import type { ChannelConfig } from '../channel-content.ts'
 import { t } from './locales.ts'
 
 /** hero headline 默认值(渠道未配置该项时)。 */
-export const DEFAULT_HERO_HEADLINE = 'ZeoKeel Harness'
+export const DEFAULT_HERO_HEADLINE = 'SanyunBuddy'
 
 /**
  * hero 徽章兜底文案(渠道未配置 client.tagline 时)。

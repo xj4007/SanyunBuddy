@@ -59,7 +59,7 @@ const context = {
   electronPlatformName: 'linux',
   arch: 1,
   packager: {
-    appInfo: { productFilename: 'ZeoKeel Harness' },
+    appInfo: { productFilename: 'SanyunBuddy' },
     executableName: 'dsh-plugin-desktop',
   },
 }

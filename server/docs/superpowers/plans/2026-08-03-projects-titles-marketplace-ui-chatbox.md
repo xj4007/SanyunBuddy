@@ -337,8 +337,8 @@ function buildMenu(): void {
     const apply = (t: 'dark' | 'light'): void => {
       document.documentElement.classList.toggle('dark', t === 'dark')
     }
-    void window.zeokeel.getTheme().then(apply)
-    const off = window.zeokeel.onThemeChanged(apply)
+    void window.sanyunbuddy.getTheme().then(apply)
+    const off = window.sanyunbuddy.onThemeChanged(apply)
     return () => off()
   }, [])
 ```
@@ -347,7 +347,7 @@ function buildMenu(): void {
 
 ```tsx
   useEffect(() => {
-    const off = window.zeokeel.onMenuCommand((cmd) => {
+    const off = window.sanyunbuddy.onMenuCommand((cmd) => {
       if (cmd === 'settings') setView('settings')
       else if (cmd === 'new-chat') void useChatStore.getState().newConversation()
     })
@@ -404,7 +404,7 @@ function buildMenu(): void {
 Run: `cd desktop && npm test && npm run typecheck`
 Expected: 全绿(typecheck 覆盖 preload/renderer/main 类型)
 
-macOS 手动验证(有 mac 环境时):菜单含 ZeoKeel/文件/编辑/窗口,Cmd+, 打开设置,Cmd+N 新建会话;切换系统深色模式 UI 跟随;dmg 拖入 Applications 启动正常,数据落在 `~/Library/Application Support/zeokeel`。
+macOS 手动验证(有 mac 环境时):菜单含 SanyunBuddy/文件/编辑/窗口,Cmd+, 打开设置,Cmd+N 新建会话;切换系统深色模式 UI 跟随;dmg 拖入 Applications 启动正常,数据落在 `~/Library/Application Support/zeokeel`。
 
 - [ ] **Step 7: Commit**
 
@@ -687,7 +687,7 @@ import { readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
 const MAX_DEPTH = 3
-const SKIP = new Set(['node_modules', '.git', 'dist', 'out', '.zeokeel-data'])
+const SKIP = new Set(['node_modules', '.git', 'dist', 'out', '.sanyunbuddy-data'])
 
 // 递归枚举文件(深度 ≤3,排除噪音目录);roots 需经调用方校验在可访问目录内
 export function listFilesRecursive(roots: string[]): string[] {
@@ -867,7 +867,7 @@ git commit -m "feat: engine tools bind to conversation workspace"
 - [ ] **Step 1: 写失败测试(chat.test.ts 追加,仿现有 fake 模式)**
 
 ```ts
-// FakeZeoKeel 增加:
+// FakeSanyunBuddy 增加:
   projectList: ReturnType<typeof vi.fn>
   projectCreate: ReturnType<typeof vi.fn>
   projectDelete: ReturnType<typeof vi.fn>
@@ -995,7 +995,7 @@ export interface ProjectView {
   },
 ```
 
-(chat.test.ts 的 FakeZeoKeel 若按接口实现会缺方法编译报错——fake 是 `ReturnType<typeof vi.fn>` 的对象字面量,不强制实现全接口,现有测试能过。但 `chatNew` 断言 `toHaveBeenCalledWith({ mode: 'ask' })` 的现有用例需改为 `{ mode: 'ask', projectId: null }`,在 Step 3 同步更新。)
+(chat.test.ts 的 FakeSanyunBuddy 若按接口实现会缺方法编译报错——fake 是 `ReturnType<typeof vi.fn>` 的对象字面量,不强制实现全接口,现有测试能过。但 `chatNew` 断言 `toHaveBeenCalledWith({ mode: 'ask' })` 的现有用例需改为 `{ mode: 'ask', projectId: null }`,在 Step 3 同步更新。)
 
 - [ ] **Step 4: 跑测试确认绿**
 
@@ -1332,12 +1332,12 @@ export default function Main({ onOpenSettings }: { onOpenSettings: () => void })
     void loadConversations()
     void loadProjects()
     void useChatStore.getState().checkInterrupted()
-    const off = window.zeokeel.onInterrupted((list) => useChatStore.getState().onInterrupted(list))
+    const off = window.sanyunbuddy.onInterrupted((list) => useChatStore.getState().onInterrupted(list))
     return () => off()
   }, [loadConversations, loadProjects])
 
   const pickProjectDir = async () => {
-    const dirs = await window.zeokeel.pickDirectory()
+    const dirs = await window.sanyunbuddy.pickDirectory()
     if (dirs && dirs.length > 0) setProjectPath(dirs[0])
   }
 
@@ -1696,12 +1696,12 @@ export default function ChatInput() {
   // @ 文件候选:活动项目 workspace 文件(懒加载一次)
   useEffect(() => {
     if (activeProjectId === null) return
-    void window.zeokeel.workspaceListFiles([]).then(setFiles).catch(() => setFiles([]))
+    void window.sanyunbuddy.workspaceListFiles([]).then(setFiles).catch(() => setFiles([]))
   }, [activeProjectId])
 
   // 已装技能列表(plugin 清单,含 installed 映射)
   useEffect(() => {
-    void window.zeokeel.skillsList().then((r) => setInstalledSkills(Object.keys(r.installed))).catch(() => setInstalledSkills([]))
+    void window.sanyunbuddy.skillsList().then((r) => setInstalledSkills(Object.keys(r.installed))).catch(() => setInstalledSkills([]))
   }, [])
 
   const commandItems = (bootstrap?.skills ?? []).map((s) => s.name)
@@ -1843,7 +1843,7 @@ export default function ChatInput() {
 ```
 
 注意:
-- `window.zeokeel.skillsList` 与 `workspaceListFiles` 需在 preload 暴露(plugin_ipc 已有 `pluginSkillsList` 于 `pluginApi()`;检查 preload 的 plugin 命名空间——若 plugin 方法挂在 `window.zeokeel.pluginSkillsList` 则 ChatInput 直接调用,不需新 IPC;`workspaceListFiles` 走 `roots: []` 时主进程枚举 allowedDirs + 活动项目目录,见 Step 6)。
+- `window.sanyunbuddy.skillsList` 与 `workspaceListFiles` 需在 preload 暴露(plugin_ipc 已有 `pluginSkillsList` 于 `pluginApi()`;检查 preload 的 plugin 命名空间——若 plugin 方法挂在 `window.sanyunbuddy.pluginSkillsList` 则 ChatInput 直接调用,不需新 IPC;`workspaceListFiles` 走 `roots: []` 时主进程枚举 allowedDirs + 活动项目目录,见 Step 6)。
 - onApprove 保留现有实现。
 
 - [ ] **Step 6: workspace:listFiles 空 roots 语义 + preload plugin 暴露**
@@ -1865,10 +1865,10 @@ export default function ChatInput() {
       listAllowedDirs: () => resolveAllowedDirs(workspaceDir(), getAllowedDirsFromSettings((k) => getSetting(db, k))),
 ```
 
-`AgentIpcDeps` 加 `activeWorkspace?: () => string | null`(ChatInput 传 activeProjectId 对应 project path 更精确,但为最小改动:renderer 侧 `window.zeokeel.workspaceListFiles([])` 即枚举所有可访问目录,涵盖项目目录——项目路径在可访问目录内吗?项目目录是用户选的任意目录,不在 allowedDirs 内!所以空 roots 枚举可访问目录**不含项目目录**。修正:ChatInput 需要项目 path → renderer 的 chat store 已有 `projects`(含 path),取 `projects.find(p => p.id === activeProjectId)?.path` 传入 roots:
+`AgentIpcDeps` 加 `activeWorkspace?: () => string | null`(ChatInput 传 activeProjectId 对应 project path 更精确,但为最小改动:renderer 侧 `window.sanyunbuddy.workspaceListFiles([])` 即枚举所有可访问目录,涵盖项目目录——项目路径在可访问目录内吗?项目目录是用户选的任意目录,不在 allowedDirs 内!所以空 roots 枚举可访问目录**不含项目目录**。修正:ChatInput 需要项目 path → renderer 的 chat store 已有 `projects`(含 path),取 `projects.find(p => p.id === activeProjectId)?.path` 传入 roots:
 
 ```ts
-    void window.zeokeel
+    void window.sanyunbuddy
       .workspaceListFiles(activeProject ? [activeProject.path] : [])
       .then(setFiles)
       .catch(() => setFiles([]))
@@ -1911,7 +1911,7 @@ export default function ChatInput() {
   workspaceListFiles: (): Promise<string[]> => ipcRenderer.invoke('workspace:listFiles'),
 ```
 
-ChatInput 调用 `window.zeokeel.workspaceListFiles()`(无参)。
+ChatInput 调用 `window.sanyunbuddy.workspaceListFiles()`(无参)。
 
 `skillsList`:检查 preload 是否已暴露 plugin 方法。若无,preload 加:
 
@@ -1920,7 +1920,7 @@ ChatInput 调用 `window.zeokeel.workspaceListFiles()`(无参)。
     ipcRenderer.invoke('plugin:skills:list'),
 ```
 
-(检查 plugin_ipc.ts 的实际 channel 名,保持一致;若 `pluginApi()` 在 preload 的 plugin 命名空间,则 `window.zeokeel.pluginSkillsList()` 直接用。)
+(检查 plugin_ipc.ts 的实际 channel 名,保持一致;若 `pluginApi()` 在 preload 的 plugin 命名空间,则 `window.sanyunbuddy.pluginSkillsList()` 直接用。)
 
 - [ ] **Step 7: 验证 + Commit**
 

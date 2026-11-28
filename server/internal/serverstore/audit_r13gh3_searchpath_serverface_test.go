@@ -199,7 +199,7 @@ const (
 var searchPathGuardPackages = map[string]searchPathPkgClass{
 	"internal/serverstore":         searchPathPkgFamilyBearing,
 	"internal/llmgateway":          searchPathPkgFamilyBearing,
-	"cmd/zeokeel-app-compile":      searchPathPkgNoFamilySQL,
+	"cmd/sanyunbuddy-app-compile":  searchPathPkgNoFamilySQL,
 	"cmd/zeokeel-limits-gen":       searchPathPkgNoFamilySQL,
 	"cmd/zeokeel-wasm-imports-gen": searchPathPkgNoFamilySQL,
 	"cmd/server":                   searchPathPkgNoFamilySQL,

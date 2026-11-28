@@ -294,7 +294,7 @@ func checkFrontmatterMergeKey(raw, field, what string) error {
 const ProvenanceKey = "zeokeel"
 
 // ProvenanceDir 是安装器写入的溯源目录(归档内出现即拒)。
-const ProvenanceDir = ".zeokeel/"
+const ProvenanceDir = ".sanyunbuddy/"
 
 // appIDRe 是 app_id / 技能名 / 智能体名共用的**形态**规则。
 //

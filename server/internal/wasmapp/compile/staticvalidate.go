@@ -35,7 +35,7 @@ var StaticValidatorHook StaticValidator
 
 // NewValidator 返回生产用静态校验器（wasmmod 适配器）。
 //
-// 编译子进程（cmd/zeokeel-app-compile）与父侧 ValidateWasm 都用它——两侧同一实现，
+// 编译子进程（cmd/sanyunbuddy-app-compile）与父侧 ValidateWasm 都用它——两侧同一实现，
 // 因此"预检通过但编译子进程拒绝"这类不一致在结构上不可能发生。
 func NewValidator() StaticValidator { return wasmmodValidator{} }
 

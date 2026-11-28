@@ -24,7 +24,7 @@ import { join, dirname, basename, extname } from 'node:path'
 export const MAX_DOWNLOAD_BYTES = 2 * 1024 * 1024 * 1024
 
 /** Default downloads directory (overridden by the runtime wiring). */
-export const DEFAULT_DOWNLOAD_DIR = '.zeokeel-downloads'
+export const DEFAULT_DOWNLOAD_DIR = '.sanyunbuddy-downloads'
 
 /**
  * Windows 保留设备名（含带扩展名/结尾点的变体）。

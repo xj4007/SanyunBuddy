@@ -15,12 +15,12 @@ describe('CI 安装器门禁入口', () => {
 
   it('挑出 *Setup*.exe（忽略其它文件，多个时取排序后的第一个）', () => {
     const found = findOfficialInstaller('client-assets/official', () => [
-      'ZeoKeel-Harness-2.9.0-x64-Setup.exe',
-      'ZeoKeel-Harness-2.8.3-x64-Setup.exe',
+      'SanyunBuddy-2.9.0-x64-Setup.exe',
+      'SanyunBuddy-2.8.3-x64-Setup.exe',
       'notes.txt',
       'portable.zip',
     ])
-    expect(found.replace(/\\/gu, '/')).toBe('client-assets/official/ZeoKeel-Harness-2.8.3-x64-Setup.exe')
+    expect(found.replace(/\\/gu, '/')).toBe('client-assets/official/SanyunBuddy-2.8.3-x64-Setup.exe')
   })
 
   it('没有任何 Setup 产物时明确失败（绝不静默通过）', () => {
@@ -31,8 +31,8 @@ describe('CI 安装器门禁入口', () => {
   it('预发布只构建单一渠道时，从唯一的 client-assets/<channel> 目录挑安装包', () => {
     // v2.10.0-beta.1 的 channel_set=beta：client-assets 下没有 official，只有 beta。
     const found = findStagedInstaller('client-assets', (dir: string) =>
-      dir === 'client-assets' ? ['beta'] : ['ZeoKeel-Harness-test-Setup.exe'])
-    expect(found.replace(/\\/gu, '/')).toBe('client-assets/beta/ZeoKeel-Harness-test-Setup.exe')
+      dir === 'client-assets' ? ['beta'] : ['SanyunBuddy-test-Setup.exe'])
+    expect(found.replace(/\\/gu, '/')).toBe('client-assets/beta/SanyunBuddy-test-Setup.exe')
   })
 
   it('多个渠道但缺 official 时明确失败，不猜目录', () => {

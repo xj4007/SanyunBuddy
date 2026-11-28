@@ -10,7 +10,7 @@ package serverauth
 //	{"provider":"wecom|dingtalk","provider_user_id":"","union_id":"","mobile":""}
 //	→ 200 {"uid","name","email","mobile","status":1|0,"departments":[]}
 //
-// 语义：RBAC 是用户主数据的权威源。ZeoKeel 用返回的 uid 作为用户名/外部身份；
+// 语义：RBAC 是用户主数据的权威源。SanyunBuddy 用返回的 uid 作为用户名/外部身份；
 // status=0 一律拒绝登录；查不到/多义/服务不可用都按 fail-closed 处理。
 //
 // 纪律：
@@ -294,7 +294,7 @@ func (a *API) enrichExternalIdentity(ctx context.Context, method string, ui User
 	ui.Source = "external"
 	if cfg.syncGroups {
 		// 与 LDAP/OIDC 组同步同口径：RBAC 返回空数组 = 该用户不属于任何部门，
-		// 要回收 ZeoKeel 组（GroupsPresent=true 才会触发 SyncUserGroups）。
+		// 要回收 SanyunBuddy 组（GroupsPresent=true 才会触发 SyncUserGroups）。
 		ui.Groups = resp.Departments
 		ui.GroupsPresent = true
 	}

@@ -290,7 +290,7 @@ try {
 } catch (error) {
   check(`探针执行未抛异常（${String(error instanceof Error ? error.message : error)}）`, false)
   try {
-    const logDir = join(RUN_DIR, 'cfg', 'ZeoKeel Harness', 'logs')
+    const logDir = join(RUN_DIR, 'cfg', 'SanyunBuddy', 'logs')
     if (existsSync(logDir)) {
       const files = readdirSync(logDir).sort()
       const latest = files[files.length - 1]

@@ -199,7 +199,7 @@ func sendErrorReportingTestEvent(ctx context.Context, inspection ErrorReportingD
 		"level":     "error",
 		"platform":  "other",
 		"release":   release,
-		"message":   "ZeoKeel 管理端连通性自检",
+		"message":   "SanyunBuddy 管理端连通性自检",
 		"tags":      map[string]string{"zeokeel.source": "webadmin-test-event"},
 	})
 	if err != nil {
@@ -214,7 +214,7 @@ func sendErrorReportingTestEvent(ctx context.Context, inspection ErrorReportingD
 	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-Sentry-Auth", fmt.Sprintf(
-		"Sentry sentry_version=7, sentry_key=%s, sentry_client=zeokeel-server/%s",
+		"Sentry sentry_version=7, sentry_key=%s, sentry_client=sanyunbuddy-server/%s",
 		inspection.PublicKey, release,
 	))
 

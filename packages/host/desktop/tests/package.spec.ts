@@ -269,8 +269,8 @@ describe('published package surface', () => {
 
   it('fixes the installed application identity', () => {
     expect(manifest.version).toBe(workspaceManifest.version)
-    expect(manifest.build?.productName).toBe('ZeoKeel Harness')
-    expect(manifest.build?.appId).toBe('com.zeokeel.harness')
+    expect(manifest.build?.productName).toBe('SanyunBuddy')
+    expect(manifest.build?.appId).toBe('com.sanyunbuddy.app')
     expect(manifest.build?.asarUnpack).toEqual([
       '**/*.node',
       '**/*.dll',
@@ -337,7 +337,7 @@ describe('published package surface', () => {
       target: 'nsis',
       arch: ['x64'],
     }])
-    expect(manifest.build?.win?.artifactName).toBe('ZeoKeel-Harness-${version}-${arch}-Portable.${ext}')
+    expect(manifest.build?.win?.artifactName).toBe('SanyunBuddy-${version}-${arch}-Portable.${ext}')
     expect(manifest.build?.nsis).toEqual({
       oneClick: true,
       perMachine: false,
@@ -350,9 +350,9 @@ describe('published package surface', () => {
       runAfterFinish: true,
       installerLanguages: ['zh_CN', 'en_US'],
       differentialPackage: false,
-      shortcutName: 'ZeoKeel Harness',
+      shortcutName: 'SanyunBuddy',
       useZip: true,
-      artifactName: 'ZeoKeel-Harness-${version}-${arch}-Setup.${ext}',
+      artifactName: 'SanyunBuddy-${version}-${arch}-Setup.${ext}',
     })
     expect(manifest.build?.linux?.icon).toBe('build/app-icon.png')
     expect(manifest.build?.linux?.target).toEqual([{
@@ -405,7 +405,7 @@ describe('published package surface', () => {
       hardenedRuntime: true,
       notarize: true,
       target: [{ target: 'dmg', arch: ['arm64'] }],
-      artifactName: 'ZeoKeel-Harness-${version}-mac.${ext}',
+      artifactName: 'SanyunBuddy-${version}-mac.${ext}',
       // 2026-09-29 语音输入默认开启 ⇒ macOS 必须有麦克风用途说明 + 签名 entitlement
       // （缺任一项，getUserMedia({audio}) 连系统弹窗都不会出现）。
       entitlements: 'scripts/macos-entitlements.plist',

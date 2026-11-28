@@ -1,4 +1,4 @@
-// Package router 集中声明 ZeoKeel 服务端全部 API 路由分组(工程化重构,
+// Package router 集中声明 SanyunBuddy 服务端全部 API 路由分组(工程化重构,
 // 审计 2026-09): 命名空间统一为两个根 ——
 //
 //	/api/server    → 服务端管理面(webadmin/运维: 用户/部门/网关/品牌/审计…)
@@ -80,7 +80,7 @@ type Deps struct {
 	// （`GET|POST /login`、`POST /logout`、`GET|POST /app-ticket`）已随 W4 删除：
 	// 员工浏览器会话的唯一用途是"给应用子域换票"，而应用不再有对外主机名，
 	// 身份一律由桌面客户端持员工 bearer 注入（总纲 §8.4）。
-	// SkillSeed 内置技能下发面（随服务端镜像发布：/opt/zeokeel/skills）。
+	// SkillSeed 内置技能下发面（随服务端镜像发布：/opt/sanyunbuddy/skills）。
 	// 见 internal/skillseed —— 与 ClientRelease 同一范式，只是下发的是
 	// 技能包而不是安装包；客户端按需安装，不自动装。
 	// 可选模块（skills）：技能面关闭时它是空类型（与 Market 同一条 build-tag 纪律）。

@@ -69,17 +69,17 @@ func refappModule(t *testing.T) []byte {
 	return refappWasm
 }
 
-// stubAssets 提供一份"存在 zeokeel.app.json"的包内资源面。
+// stubAssets 提供一份"存在 sanyunbuddy.app.json"的包内资源面。
 type stubAssets struct{}
 
 func (stubAssets) Read(p string) (string, []byte, error) {
-	if p != "zeokeel.app.json" {
+	if p != "sanyunbuddy.app.json" {
 		return "", nil, os.ErrNotExist
 	}
 	return "application/json", []byte(`{"login_required":true}`), nil
 }
 
-func (stubAssets) List() []string { return []string{"zeokeel.app.json"} }
+func (stubAssets) List() []string { return []string{"sanyunbuddy.app.json"} }
 
 type stubSink struct{ lines []string }
 

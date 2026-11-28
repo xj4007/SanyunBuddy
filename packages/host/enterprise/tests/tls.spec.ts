@@ -40,12 +40,12 @@ describe('installCertificateVerification (TOFU hardening, P1-3)', () => {
       onUnknownFingerprint: (host, fp) => { unknown.push(`${host}:${fp.slice(0, 8)}`) },
     })
     let result: number | null = null
-    session.invoke({ hostname: 'zeokeel.example.com', port: 443, certificate: fakeCert() }, (r) => { result = r })
+    session.invoke({ hostname: 'sanyunbuddy.example.com', port: 443, certificate: fakeCert() }, (r) => { result = r })
     expect(result).toBe(-2) // rejected
     expect(unknown.length).toBe(1) // surfaced for human approval
     // nothing persisted: a second connect is still unknown → still rejected
     let second: number | null = null
-    session.invoke({ hostname: 'zeokeel.example.com', port: 443, certificate: fakeCert() }, (r) => { second = r })
+    session.invoke({ hostname: 'sanyunbuddy.example.com', port: 443, certificate: fakeCert() }, (r) => { second = r })
     expect(second).toBe(-2)
   })
 
@@ -54,18 +54,18 @@ describe('installCertificateVerification (TOFU hardening, P1-3)', () => {
     const cert = fakeCert()
     const fp = sha256Fingerprint(Buffer.from(cert.data, 'base64'))
     // Seed the store as if previously approved.
-    writeFileSync(store, JSON.stringify({ fingerprints: { 'zeokeel.example.com:443': fp } }, null, 2), { mode: 0o600 })
+    writeFileSync(store, JSON.stringify({ fingerprints: { 'sanyunbuddy.example.com:443': fp } }, null, 2), { mode: 0o600 })
     const session = mockSession()
     await installCertificateVerification(store, { getSession: () => session })
     let result: number | null = null
-    session.invoke({ hostname: 'zeokeel.example.com', port: 443, certificate: cert }, (r) => { result = r })
+    session.invoke({ hostname: 'sanyunbuddy.example.com', port: 443, certificate: cert }, (r) => { result = r })
     expect(result).toBe(0)
   })
 
   it('rejects a MISMATCHED fingerprint (pinned cert changed)', async () => {
     const store = tmpStore()
     const oldFp = sha256Fingerprint(Buffer.from([1, 2, 3]))
-    writeFileSync(store, JSON.stringify({ fingerprints: { 'zeokeel.example.com:443': oldFp } }, null, 2), { mode: 0o600 })
+    writeFileSync(store, JSON.stringify({ fingerprints: { 'sanyunbuddy.example.com:443': oldFp } }, null, 2), { mode: 0o600 })
     const session = mockSession()
     const mismatches: string[] = []
     await installCertificateVerification(store, {
@@ -74,7 +74,7 @@ describe('installCertificateVerification (TOFU hardening, P1-3)', () => {
     })
     let result: number | null = null
     // A different certificate than the pinned one.
-    session.invoke({ hostname: 'zeokeel.example.com', port: 443, certificate: fakeCert([9, 9, 9]) }, (r) => { result = r })
+    session.invoke({ hostname: 'sanyunbuddy.example.com', port: 443, certificate: fakeCert([9, 9, 9]) }, (r) => { result = r })
     expect(result).toBe(-2)
     expect(mismatches.length).toBe(1)
   })

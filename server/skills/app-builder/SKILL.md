@@ -200,12 +200,12 @@ x-abi-version: zeokeel-app/1
 ### 第 5 阶段：脚手架与实现
 
 1. **拷骨架**：把 `examples/go/` 整个目录拷到会话工作区（含 `web/`、`preview.mjs`、
-   `zeokeel.app.json`、`go.mod`），在它上面改。
+   `sanyunbuddy.app.json`、`go.mod`），在它上面改。
 2. **改 `web/`**：`index.html` 只放结构，`app.css` 放样式，`app.js` 放取数与渲染。
    页面里引用资源一律写**绝对路径**（`/static/app.css`），不要写相对路径。
 3. **改 `main.go`**：保留帧读写、宿主调用、`assets.read` 读配置这三块（它们容易写错），
    只改路由分支、表结构与业务 SQL。
-4. **改 `zeokeel.app.json`**：`access`（写侧只有 `login` / `whitelist`）、`whitelist`（名单）、
+4. **改 `sanyunbuddy.app.json`**：`access`（写侧只有 `login` / `whitelist`）、`whitelist`（名单）、
    `purpose`（一句话用途）、`data_sensitivity`、`owner`。**字段名与取值只在生成物
    `references/app-config.md` 里维护**，不要凭记忆写。
 5. **数据表设计规则**（细节见 `references/abi.md` §3.1）：
@@ -262,7 +262,7 @@ node scripts/pack-assets.mjs --in shared-notes.wasm --out dist/shared-notes-pack
 
 `scripts/pack-assets.mjs` 就在技能目录里（与 `references/` 同级）；若当前目录不是技能目录，
 把 `scripts/pack-assets.mjs` 换成技能目录下的绝对路径。规则：
-`--out` **不得与 `--in` 同路径**；`zeokeel.app.json` 与工具链元数据段名会被直接拒；
+`--out` **不得与 `--in` 同路径**；`sanyunbuddy.app.json` 与工具链元数据段名会被直接拒；
 路径不超过 256 字节、单段不超过 255 字节；自定义段总量不超过 4 MiB。
 
 > 打包器与演示应用用的是**同一份实现**：唯一源在平台仓库的中性位置
@@ -347,7 +347,7 @@ wasm_app_publish({appId:"shared-notes", version:"1.0.0", title:"共享便签",
    绝不转发平台），结果再 POST 回应用自己的路由落库。老写法 `ai.chat` 不存在。
 6. **不能主动发起网络请求、不能读文件、不能开线程**（**不要对外说成"不能联网"**：
    CSP 不约束顶层导航与弹窗）；HTML/CSS/JS/图片都必须编进 wasm（外链与对外 `fetch` 一律失败）。
-7. **准入由你自己判**：入口第一件事就是 `assets.read("zeokeel.app.json")` 读 `whitelist`
+7. **准入由你自己判**：入口第一件事就是 `assets.read("sanyunbuddy.app.json")` 读 `whitelist`
    并比对 `user.username` / `user.id`；无权限页**必须显示本人账号**，这是作者发现名单
    拼错的唯一途径。平台只把 `auth.mode` 注入帧，**不比对名单**。
 8. **平台不提供员工名录**：名单只能手填已知账号；**改名单 = 发一个新版本**，运行期改不了。
@@ -396,7 +396,7 @@ wasm_app_publish({appId:"shared-notes", version:"1.0.0", title:"共享便签",
   这个入口）。未授权/已撤销 ⇒ 403 `app_ai_denied`，且**不消耗任何 token**。
 - **计费与归因**：走**使用者本人**既有的 LLM 链路（扣他自己的余额）、用平台统一默认模型。
   ✅ **应用维度归因已接通**（2026-09-24 起）：网关读隐藏会话 id 的 `app:` 前缀派生
-  `usage.app_id`；自报头 `X-ZeoKeel-App-Id` **被显式忽略**。但标签**来自客户端、可被任何持
+  `usage.app_id`；自报头 `X-SanyunBuddy-App-Id` **被显式忽略**。但标签**来自客户端、可被任何持
   Bearer 的调用方污染** ⇒ 只作**参考口径**，**不得**用于对账 / 计费 / 授权判定
   （唯一可信的账是 `usage.user_id`）。
   **不要向用户承诺"能在应用详情页看到这个应用的 AI 用量"**：作者面不显示，只有管理端
@@ -440,12 +440,12 @@ wasm_app_publish({appId:"shared-notes", version:"1.0.0", title:"共享便签",
 
 ## 包内资源与保密（放机密之前必读）
 
-- **保留资源只有一个：`zeokeel.app.json`**（平台在发布期写入，**永不直出**）。
+- **保留资源只有一个：`sanyunbuddy.app.json`**（平台在发布期写入，**永不直出**）。
 - **其余包内文件会被宿主按路径直出给任何能打开应用的人** —— HTML/JS/CSS/图片/字体/数据文件
   都是如此，**与 `access` 无关**（登录只决定**谁**能打开应用）。
   ⇒ **不要把机密、账号名单、内部说明、口令、内网地址放进非保留资源**：
   `GET /data/users.json` 任何能打开应用的人都能拿到。
-- **名单放 `zeokeel.app.json`**（`whitelist` 字段）：它是保留资源，只有应用自己用
+- **名单放 `sanyunbuddy.app.json`**（`whitelist` 字段）：它是保留资源，只有应用自己用
   `assets.read` 读得到。用 `pack-assets.mjs` 加不进去（脚本直接拒）。
 - `assets.read` 的结果**必带判别字段 `encoding`**（`text` / `base64` / `empty`），
   按它决定读哪个字段，不要用 `size == 0` 猜。
@@ -472,7 +472,7 @@ wasm_app_publish({appId:"shared-notes", version:"1.0.0", title:"共享便签",
 
 ## 窗口尺寸（`window.*`，可选）
 
-`zeokeel.app.json` 的 `config` 里可以声明窗口：
+`sanyunbuddy.app.json` 的 `config` 里可以声明窗口：
 
 | 字段 | 取值 | 语义 |
 | --- | --- | --- |
@@ -496,7 +496,7 @@ wasm_app_publish({appId:"shared-notes", version:"1.0.0", title:"共享便签",
 - `references/publishing.md` —— 本地编译与预览、打包、validate、publish、上下架、诊断、自省、**数据查看（schema/rows）**
 - `references/diagnostics.md` —— 怎么读诊断、常见失败码怎么处理
 - `examples/go/` —— 一个能直接编译发布的前后端分离示例（`main.go` + `web/` + `preview.mjs`
-  + `zeokeel.app.json`）
+  + `sanyunbuddy.app.json`）
 - `scripts/pack-assets.mjs` —— 把 `web/` 打进 wasm 自定义段的官方打包器（用法见
   `scripts/README.md`；唯一源在平台仓库的 `server/demoapps/scripts/pack-assets.mjs`，
   镜像构建期注入到这里）

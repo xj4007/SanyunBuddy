@@ -4,7 +4,7 @@ import { readChannelSync, startChannelStore, subscribeChannel } from '../src/cli
 import type { ChannelConfig } from '../src/channel-content.ts'
 
 const CHANNEL: ChannelConfig = {
-  name: 'ZeoKeel',
+  name: 'SanyunBuddy',
   logoUrl: 'https://srv/logo.svg',
   faviconUrl: 'https://srv/favicon.svg',
   primaryColor: '#2563eb',

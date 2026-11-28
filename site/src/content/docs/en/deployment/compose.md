@@ -1,13 +1,14 @@
 ---
 title: Container deployment
-description: 'First-time deployment of the ZeoKeel Harness enterprise server: environment checks, importing the image, exporting deployment files, writing .env, starting up, and the criteria for each step.'
+description: 'First-time deployment of the SanyunBuddy enterprise server: environment checks, importing the image, exporting deployment files, writing .env, starting up, and the criteria for each step.'
 ---
 
 This page is the complete **first-time deployment** procedure, all executed on the target server
-(example directory `/opt/zeokeel`, called the **deployment directory** below). Every step comes with
+(example directory `/opt/sanyunbuddy`, called the **deployment directory** below). Every step comes with
 **criteria** (how you know that step succeeded) and with what to do when it fails.
-To upgrade an existing deployment, do not use this page — use
-[Upgrade, backup & rollback](/en/deployment/upgrade/).
+To upgrade an existing deployment, follow [Upgrade, backup & rollback](/en/deployment/upgrade/).
+For a deployment from before the rename, [stop the old stack and move its data](/en/deployment/upgrade/#moving-an-existing-deployment-to-sanyunbuddy)
+first. Check the old stack's directory and bind mounts even if the new deployment directory has no `.env`.
 
 ## What this page solves
 
@@ -38,8 +39,8 @@ already runs a reverse proxy you stack a `docker-compose.override.yml` on top (s
 [Operations & troubleshooting](/en/deployment/operations/)) instead of editing the main file.
 
 **Why container IPs are fixed in compose.** The trusted-proxy relationship between Caddy and the
-server, the client-IP attribution in audit records, and "an upgrade only recreates one container" all
-depend on knowing who is where. The fixed IPs live in the same compose file, and a subnet conflict is
+server and the client-IP attribution in audit records depend on known container addresses.
+The fixed IPs live in the same compose file, and a subnet conflict is
 resolved by changing all of them together (`NETWORK_SUBNET` plus `CADDY_IP` / `SERVER_IP` / `PG_IP`).
 Changing only half of them silently breaks `X-Forwarded-For` and collapses the login rate-limit
 buckets into one bucket for the whole organisation.
@@ -60,7 +61,7 @@ default.
 The deployment directory ends up looking like this:
 
 ```
-/opt/zeokeel/                 ← deployment directory (DEPLOY_DIR below)
+/opt/sanyunbuddy/                 ← deployment directory (DEPLOY_DIR below)
   docker-compose.yml           ┐
   Caddyfile.internal           │ exported from the image (replace semantics)
   Caddyfile.autocert           │
@@ -68,7 +69,7 @@ The deployment directory ends up looking like this:
   .env.example                 ┘
   .env                         ← you create it, mode 600
   certs/server.crt|server.key  ← needed in manual mode
-  zeokeel-data/               ← application data + master.key (must be backed up)
+  sanyunbuddy-data/               ← application data + master.key (must be backed up)
   pg-data/                     ← PostgreSQL data
   caddy-data/ caddy-config/    ← Caddy state (must be backed up in auto mode)
   deploy-backup/               ← backup output
@@ -134,16 +135,16 @@ The only source is the update server (no image registry is involved):
 
 ```bash
 # Read the version from the manifest first (authoritative fields: server.version / server.image_tag)
-curl -fsS https://release.zeokeel.com/official/latest.json | grep -E '"(version|image_tag)"'
+curl -fsS https://download.sanyunbuddy.sycjlht.com/official/latest.json | grep -E '"(version|image_tag)"'
 VER=<version>         # ← use server.version from the manifest (without v)
 curl -fL -o /tmp/pa.zip \
-  "https://release.zeokeel.com/official/releases/${VER}/zeokeel-server-${VER}-amd64.zip"
-curl -fL -O "https://release.zeokeel.com/official/releases/${VER}/SHA256SUMS"
+  "https://download.sanyunbuddy.sycjlht.com/official/releases/${VER}/sanyunbuddy-server-${VER}-amd64.zip"
+curl -fL -O "https://download.sanyunbuddy.sycjlht.com/official/releases/${VER}/SHA256SUMS"
 sha256sum -c SHA256SUMS          # must pass before importing
 unzip -p /tmp/pa.zip image.tar | docker load
 ```
 
-- After import the image is `zeokeel-harness-server:<version>`, and the equivalent `v`-prefixed tag
+- After import the image is `sanyunbuddy-server:<version>`, and the equivalent `v`-prefixed tag
   `v<version>` exists as well;
 - Replace `official` in the URL with this deployment's channel id to fetch that channel's package
   (for branded channels this is the only distribution surface);
@@ -154,19 +155,19 @@ unzip -p /tmp/pa.zip image.tar | docker load
   75–260 KB/s, eight parallel streams about 2 MB/s. Some Range requests are ignored by the CDN and
   return the whole file — **the checksum remains the final criterion**.
 
-**Criteria**: `sha256sum -c SHA256SUMS` prints `OK`, and `docker image ls zeokeel-harness-server`
+**Criteria**: `sha256sum -c SHA256SUMS` prints `OK`, and `docker image ls sanyunbuddy-server`
 shows the target version tag. If verification fails, **do not** continue — inside the intranet there is
 no second source to fall back on.
 
 ### 2. Export the deployment files
 
 ```bash
-IMAGE=zeokeel-harness-server
+IMAGE=sanyunbuddy-server
 VER=<version>
-mkdir -p /opt/zeokeel
-docker run --rm -v /opt/zeokeel:/out -e ZEOKEEL_UNPACK_STACK=/out ${IMAGE}:${VER}
-ls -1 /opt/zeokeel        # docker-compose.yml / Caddyfile.* / .env.example / VERSION / client/
-ls -1 /opt/zeokeel/client # CLIENT-RELEASE.json + installers for the three platforms
+mkdir -p /opt/sanyunbuddy
+docker run --rm -v /opt/sanyunbuddy:/out -e ZEOKEEL_UNPACK_STACK=/out ${IMAGE}:${VER}
+ls -1 /opt/sanyunbuddy        # docker-compose.yml / Caddyfile.* / .env.example / VERSION / client/
+ls -1 /opt/sanyunbuddy/client # CLIENT-RELEASE.json + installers for the three platforms
 ```
 
 `client/` holds the client installers released with this version (Windows `.exe`, macOS `.dmg`,
@@ -176,18 +177,18 @@ replace semantics: `client/` and `VERSION` are cleared before being written.
 Record the version (both upgrades and troubleshooting compare against it):
 
 ```bash
-cat /opt/zeokeel/VERSION
-docker run --rm --entrypoint /app/zeokeel-server ${IMAGE}:${VER} --version
+cat /opt/sanyunbuddy/VERSION
+docker run --rm --entrypoint /app/sanyunbuddy-server ${IMAGE}:${VER} --version
 ```
 
-**Criteria**: `ls -1 /opt/zeokeel` shows the files listed above, and **both** the `VERSION` file and
+**Criteria**: `ls -1 /opt/sanyunbuddy` shows the files listed above, and **both** the `VERSION` file and
 the `--version` output equal the target version. Do not judge the version from `docker images` —
 digests and version numbers mean different things.
 
 ### 3. Generate secrets and write `.env`
 
 ```bash
-cd /opt/zeokeel
+cd /opt/sanyunbuddy
 openssl rand -base64 24 | tr -dc 'A-Za-z0-9' | head -c 20   # → PG_PASSWORD
 openssl rand -base64 24 | tr -dc 'A-Za-z0-9' | head -c 20   # → ZEOKEEL_ADMIN_PASSWORD
 ```
@@ -195,7 +196,7 @@ openssl rand -base64 24 | tr -dc 'A-Za-z0-9' | head -c 20   # → ZEOKEEL_ADMIN_
 **Record the generated passwords for the user as well** (do not leave them only in the terminal). Then:
 
 ```bash
-cd /opt/zeokeel
+cd /opt/sanyunbuddy
 cat > .env <<'EOF'
 DOMAIN=<confirmed domain or IP>
 TLS_MODE=<internal|auto|manual>
@@ -227,7 +228,7 @@ go into `.env` — for the rows that name a console page, new deployments should
 
 | Variable | Default | Notes |
 |---|---|---|
-| `SERVER_IMAGE` | `zeokeel-harness-server:latest` | **Always write an explicit version tag**; `latest` is not reproducible and cannot anchor a rollback |
+| `SERVER_IMAGE` | `sanyunbuddy-server:latest` | **Always write an explicit version tag**; `latest` is not reproducible and cannot anchor a rollback |
 | `ZEOKEEL_PUBLIC_BASE_URL` | derived from the request | Override port: the main entry is the public base URL on the console's **Operations → Gateway** page (setting `server.base_url`); client download URLs must be absolute https, and when set the env value is the **only authority** |
 | `ZEOKEEL_TRUSTED_PROXIES` | derived from `CADDY_IP` | Trusted proxy addresses; login/MFA/OIDC rate limits resolve the real client IP from them. Only set explicitly when the proxy changes |
 | `ZEOKEEL_CHANNEL` | empty (use the image's channel) | **Leave it empty**; if set it must match the channel inside the image or the server refuses to start |
@@ -248,7 +249,7 @@ failing to create.
 #### Only needed in `manual` mode: place the certificates
 
 ```bash
-cd /opt/zeokeel && mkdir -p certs
+cd /opt/sanyunbuddy && mkdir -p certs
 # With no proper certificate yet, generate a self-signed placeholder (10 years, SAN = your domain/IP)
 openssl req -x509 -newkey rsa:2048 -sha256 -nodes -days 3650 \
   -keyout certs/server.key -out certs/server.crt \
@@ -263,9 +264,9 @@ certificates).
 ### 4. Start up and health check
 
 ```bash
-cd /opt/zeokeel
+cd /opt/sanyunbuddy
 docker compose up -d
-docker compose ps        # expect zeokeel-caddy / zeokeel-server / zeokeel-postgres all Up
+docker compose ps        # expect zeokeel-caddy / sanyunbuddy-server / zeokeel-postgres all Up
 ```
 
 The first start runs every database migration (currently `0001–0091`) and creates the usage
@@ -293,11 +294,11 @@ If `CADDY_HTTPS_PORT` is not 443, replace both `443` occurrences with the real p
 **One mandatory step on a first deployment**: sign in to the console (`https://$DOMAIN/admin/`) → **Operations → Gateway** → fill in the public base URL as this deployment's public https address (for example `https://<domain>`; setting `server.base_url`, **effective on save**). If it is empty or not https, the update manifest refuses to emit the `client` section by design (`client_unavailable`) and employees see "the update check always says it is already up to date". `.env`'s `ZEOKEEL_PUBLIC_BASE_URL` is the **override port** for that item (a non-empty value wins; writing it requires `docker compose up -d server`) — it is not the main entry.
 
 ```bash
-cd /opt/zeokeel
+cd /opt/sanyunbuddy
 docker compose ps                                   # three containers Up
-docker exec zeokeel-server /app/zeokeel-server --version   # == target version
-ls -1 /opt/zeokeel/zeokeel-data/master.key        # master.key exists (keep it forever)
-docker exec zeokeel-server cat /opt/zeokeel/CHANNEL        # this stack's channel
+docker exec sanyunbuddy-server /app/sanyunbuddy-server --version   # == target version
+ls -1 /opt/sanyunbuddy/sanyunbuddy-data/master.key        # master.key exists (keep it forever)
+docker exec sanyunbuddy-server cat /opt/sanyunbuddy/CHANNEL        # this stack's channel
 curl -sk --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/api/client/v2/updates/manifest"
 curl -sk --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/api/client/v2/channel"
 ```
@@ -305,7 +306,7 @@ curl -sk --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/api/client/v2/channe
 The last two must show `client.assets` with **absolute https** URLs; `client_unavailable` means the
 public base URL is not set (console **Operations → Gateway** page, or `.env`'s
 `ZEOKEEL_PUBLIC_BASE_URL` — env is the override port for that setting). The `channel_id` from
-`/api/client/v2/channel` must equal `/opt/zeokeel/CHANNEL`.
+`/api/client/v2/channel` must equal `/opt/sanyunbuddy/CHANNEL`.
 
 ### 6. Hand over to employees
 
@@ -313,26 +314,26 @@ public base URL is not set (console **Operations → Gateway** page, or `.env`'s
 2. They can also open the portal (`/` or `/portal`) and download the installers for the three platforms;
 3. Administrators sign in to `/admin/` and configure upstream providers, the default model, pricing and
    sign-in methods on the **gateway** page — see [Admin console](/en/admin/);
-4. Tell operations explicitly: `zeokeel-data/master.key` must be kept forever and backed up separately.
+4. Tell operations explicitly: `sanyunbuddy-data/master.key` must be kept forever and backed up separately.
 
 ## Criteria summary
 
 | # | Criterion | How |
 |---|---|---|
-| 1 | Image available and version correct | `docker run --rm --entrypoint /app/zeokeel-server <image> --version` == target version |
-| 2 | Deployment files complete | `/opt/zeokeel` holds compose, the three Caddyfiles, `.env.example`, `VERSION`, `client/` |
+| 1 | Image available and version correct | `docker run --rm --entrypoint /app/sanyunbuddy-server <image> --version` == target version |
+| 2 | Deployment files complete | `/opt/sanyunbuddy` holds compose, the three Caddyfiles, `.env.example`, `VERSION`, `client/` |
 | 3 | `.env` in place and not world-readable | mode `600`, `TLS_MODE` is one of the three values, `SERVER_IMAGE` is a concrete version |
 | 4 | Three containers Up | `docker compose ps` |
 | 5 | Probe returns 200 | `/healthz` returns 200 |
-| 6 | Data directories in place | `zeokeel-data/master.key` exists; `pg-data/` is non-empty |
+| 6 | Data directories in place | `sanyunbuddy-data/master.key` exists; `pg-data/` is non-empty |
 | 7 | Client distribution consistent | the manifest has `client.assets` with absolute https URLs |
-| 8 | Channel consistent | `/opt/zeokeel/CHANNEL` == `channel_id` from `/api/client/v2/channel` |
+| 8 | Channel consistent | `/opt/sanyunbuddy/CHANNEL` == `channel_id` from `/api/client/v2/channel` |
 
 ## Boundaries and failure behaviour
 
 | Symptom | Criterion | Recovery |
 |---|---|---|
-| `.env` already exists | `ls /opt/zeokeel/.env` | **Stop** and go to [Upgrade, backup & rollback](/en/deployment/upgrade/); overwriting `.env` discards on-site settings |
+| `.env` already exists | `ls /opt/sanyunbuddy/.env` | **Stop** and go to [Upgrade, backup & rollback](/en/deployment/upgrade/); overwriting `.env` discards on-site settings |
 | `docker compose up` reports a port in use | the error names 80 or 443 | Change `CADDY_HTTP_PORT`/`CADDY_HTTPS_PORT` **and the Caddyfile**; or join a shared reverse proxy |
 | Subnet conflict | `docker network ls` already shows the same subnet | Change `NETWORK_SUBNET` and the three fixed IPs; if `zeokeel-net` exists with a different subnet, confirm before touching it |
 | caddy fails to create: `not a directory` | `docker compose ps` shows no caddy | `TLS_MODE` is misspelled (the mount source `Caddyfile.<mode>` does not exist) |
@@ -341,7 +342,7 @@ public base URL is not set (console **Operations → Gateway** page, or `.env`'s
 | healthz still non-200 after 2 minutes | `docker compose ps` shows postgres not healthy | Read `docker compose logs --tail=100 postgres` first (password not matching `pg-data` is the most common), then the server log |
 | `client_unavailable` in the manifest | that field is present | Fill in the public base URL on the console's **Operations → Gateway** page (effective on save); `.env`'s `ZEOKEEL_PUBLIC_BASE_URL=https://<domain>` is the override port — write it and run `docker compose up -d server` |
 | First client connection reports an untrusted certificate | `internal` mode only | Distribute Caddy's local CA to employee machines, or switch to `manual` |
-| Channel mismatch | `/opt/zeokeel/CHANNEL` ≠ `channel_id` from `/api/client/v2/channel` | The container refuses to start: check whether `.env` still carries `ZEOKEEL_CHANNEL=official` (branded deployments must delete that line) |
+| Channel mismatch | `/opt/sanyunbuddy/CHANNEL` ≠ `channel_id` from `/api/client/v2/channel` | The container refuses to start: check whether `.env` still carries `ZEOKEEL_CHANNEL=official` (branded deployments must delete that line) |
 
 ## Related
 

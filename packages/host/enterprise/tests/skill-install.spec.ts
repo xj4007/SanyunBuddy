@@ -252,7 +252,7 @@ describe('installSkillArchive', () => {
 
   it('resolves the skill root from DSH_HOME with a product fallback', () => {
     expect(resolveSkillsDir({ DSH_HOME: '/tmp/home' })).toBe('/tmp/home/skills')
-    expect(resolveSkillsDir({ DSH_HOME: '  ' })).toContain('.zeokeel-harness')
+    expect(resolveSkillsDir({ DSH_HOME: '  ' })).toContain('.sanyunbuddy')
   })
 })
 
@@ -454,7 +454,7 @@ describe('溯源标记与本地改动检测', () => {
     return zip.toBuffer()
   }
 
-  it('安装后写入 .zeokeel/release.json,可回答「来自哪个应用哪个版本」', async () => {
+  it('安装后写入 .sanyunbuddy/release.json,可回答「来自哪个应用哪个版本」', async () => {
     const root = await mkdtemp(join(tmpdir(), 'zeokeel-prov-'))
     try {
       await installSkillArchive({
@@ -487,13 +487,13 @@ describe('溯源标记与本地改动检测', () => {
     }
   })
 
-  it('打包时排除 .zeokeel/,避免重新上传被服务端判为伪造归属', async () => {
+  it('打包时排除 .sanyunbuddy/,避免重新上传被服务端判为伪造归属', async () => {
     const root = await mkdtemp(join(tmpdir(), 'zeokeel-prov-'))
     try {
       await installSkillArchive({ name: 'demo-skill', archive: makeArchive('demo-skill'), skillsDir: root, version: '1.2.0' })
       const packed = await packSkill(root, 'demo-skill')
       const names = new AdmZip(packed.archive).getEntries().map((e) => e.entryName)
-      expect(names.some((n) => n.startsWith('.zeokeel'))).toBe(false)
+      expect(names.some((n) => n.startsWith('.sanyunbuddy'))).toBe(false)
       expect(names).toContain('SKILL.md')
       // 版本仍取自包内 frontmatter。
       expect(packed.version).toBe('1.2.0')
@@ -630,7 +630,7 @@ describe('A2/A3 覆盖与删除按 provenance 判定（本机自制内容必须�
   it('跨渠道覆盖（市场 × 随包插件技能）无 overwrite 一律拒绝，内容与溯源一字不动', async () => {
     const dir = await makeStoreSkill(root, 'memory-consolidate', 'plugin')
     const skillBefore = await readFile(join(dir, 'SKILL.md'), 'utf8')
-    const provenanceBefore = await readFile(join(dir, '.zeokeel', 'release.json'), 'utf8')
+    const provenanceBefore = await readFile(join(dir, '.sanyunbuddy', 'release.json'), 'utf8')
     await writeFile(join(dir, 'extra-notes.md'), 'vendor-owned extra\n')
 
     const archive = await makeArchive({ 'SKILL.md': skillMdWith('memory-consolidate', 'version: 3.0.0\n') })
@@ -638,7 +638,7 @@ describe('A2/A3 覆盖与删除按 provenance 判定（本机自制内容必须�
       installSkillArchive({ name: 'memory-consolidate', archive, skillsDir: root, version: '3.0.0' }),
     ).rejects.toThrow(/another channel/u)
     expect(await readFile(join(dir, 'SKILL.md'), 'utf8')).toBe(skillBefore)
-    expect(await readFile(join(dir, '.zeokeel', 'release.json'), 'utf8')).toBe(provenanceBefore)
+    expect(await readFile(join(dir, '.sanyunbuddy', 'release.json'), 'utf8')).toBe(provenanceBefore)
     expect(await readFile(join(dir, 'extra-notes.md'), 'utf8')).toBe('vendor-owned extra\n')
 
     // 用户确认后才真的换渠道：内容换成市场版，溯源也必须跟着变成 market（内容与归属一致）。
@@ -822,7 +822,7 @@ describe('A8 tar 通道与 zip 通道权限口径一致（剥掉 setuid/setgid/s
 
 describe('A12 失败文案脱敏 + 陈旧 staging 清扫', () => {
   it('sanitizeArchiveErrorText 去掉本机路径、保留 errno 与原因', () => {
-    const raw = "ENOTEMPTY: directory not empty, rename '/home/user/.zeokeel-harness/skills/.install-x/unpacked' -> '/home/user/.zeokeel-harness/skills/zeta'"
+    const raw = "ENOTEMPTY: directory not empty, rename '/home/user/.sanyunbuddy/skills/.install-x/unpacked' -> '/home/user/.sanyunbuddy/skills/zeta'"
     const clean = sanitizeArchiveErrorText(raw)
     expect(clean).toBe('ENOTEMPTY: target directory not empty (a concurrent install/uninstall may be running)')
     expect(clean).not.toContain('/home')
@@ -842,7 +842,7 @@ describe('A12 失败文案脱敏 + 陈旧 staging 清扫', () => {
     expect(describeArchiveFailure(new ArchiveInstallRefusal('CHECKSUM_MISMATCH', 'archive checksum mismatch; refused'))).toMatchObject({ status: 422 })
     // archive-util 的普通 Error 也是拒绝（关键词兜底），不是上游 502。
     expect(describeArchiveFailure(new Error('parent traversal in archive: ../evil'))).toMatchObject({ status: 422, refusal: true })
-    const system = describeArchiveFailure(new Error("EACCES: permission denied, mkdir '/home/u/.zeokeel-harness/skills'"))
+    const system = describeArchiveFailure(new Error("EACCES: permission denied, mkdir '/home/u/.sanyunbuddy/skills'"))
     expect(system).toMatchObject({ status: 502, refusal: false })
     expect(system.message).not.toContain('/home/u')
   })
@@ -908,14 +908,14 @@ describe('A13 安装器自有标记文件净化（打包与安装两端）', () 
     const names = new AdmZip(packed.archive).getEntries().map(e => e.entryName)
     expect(names).toContain('SKILL.md')
     expect(names).not.toContain('.install-version')
-    expect(names.some(n => n.startsWith('.zeokeel'))).toBe(false)
+    expect(names.some(n => n.startsWith('.sanyunbuddy'))).toBe(false)
   })
 
-  it('归档自带的 .install-version / .zeokeel 会被安装器丢弃（不能伪造版本与来源）', async () => {
+  it('归档自带的 .install-version / .sanyunbuddy 会被安装器丢弃（不能伪造版本与来源）', async () => {
     const archive = await makeArchive({
       'SKILL.md': skillMdWith('forged-skill', 'version: 1.0.0\n'),
       '.install-version': '9.9.9',
-      '.zeokeel/release.json': JSON.stringify({ appId: 'forged-skill', version: '9.9.9', channel: 'builtin', installedAt: '' }),
+      '.sanyunbuddy/release.json': JSON.stringify({ appId: 'forged-skill', version: '9.9.9', channel: 'builtin', installedAt: '' }),
     })
     // 服务端没给版本头（x-skill-version 缺失是可能状态，见 A11 调查）。
     await installSkillArchive({ name: 'forged-skill', archive, skillsDir: root, channel: 'market' })

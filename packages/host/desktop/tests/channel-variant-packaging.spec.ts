@@ -232,7 +232,7 @@ describe('缺席判据（承重）：关闭的模块整包不在产物里 + 全�
     const context = {
       appOutDir: root,
       electronPlatformName: 'linux',
-      packager: { appInfo: { productFilename: 'fixture', id: 'com.zeokeel.harness' } },
+      packager: { appInfo: { productFilename: 'fixture', id: 'com.sanyunbuddy.app' } },
     } as unknown as PackagedRuntimeContext
     // 用真实清单文件驱动：写进 `temp/`（`packagedRuntimeVariantView()` 的缺省读取点）。
     const { applyChannelVariant } = await import('../scripts/channel-variant.ts')
@@ -292,7 +292,7 @@ describe('缺席判据在两套布局上都成立（物理布局 = 目录形态�
         const context = {
           appOutDir: root,
           electronPlatformName: 'linux',
-          packager: { appInfo: { productFilename: 'fixture', id: 'com.zeokeel.harness' } },
+          packager: { appInfo: { productFilename: 'fixture', id: 'com.sanyunbuddy.app' } },
         } as unknown as PackagedRuntimeContext
         // 探针一律说"在"：前面几条断言全过，唯一能红的就只剩缺席判据。
         expect(() => verifyPackagedRuntime(context, () => [], () => true, () => ''))

@@ -59,7 +59,7 @@ const SYSTEM_ROWS: readonly GateRow[] = [
   { target: 'C:/Windows', why: 'Windows 系统根的正斜杠形态' },
   { target: 'c:\\windows', why: '小写盘符' },
   { target: 'C:\\Windows\\', why: '尾随分隔符' },
-  { target: 'C:\\Program Files\\ZeoKeel', why: '内置默认 Program Files' },
+  { target: 'C:\\Program Files\\SanyunBuddy', why: '内置默认 Program Files' },
   { target: 'C:\\ProgramData\\x', why: '内置默认 ProgramData' },
   { target: 'C:\\', why: '盘符根' },
   { target: 'C:/', why: '盘符根（正斜杠形态）' },
@@ -79,7 +79,7 @@ const SYSTEM_ROWS: readonly GateRow[] = [
 
 /** 必须被判成"普通路径"的取值。 */
 const SAFE_ROWS: readonly GateRow[] = [
-  { target: '/home/user/.zeokeel-harness', why: '产品默认数据根' },
+  { target: '/home/user/.sanyunbuddy', why: '产品默认数据根' },
   { target: '/tmp', why: '/tmp 本身（e2e/沙箱用）' },
   { target: '/tmp/x', why: '/tmp 子目录' },
   { target: '/tmp/dsh-desktop-profile-abc', why: 'e2e 用的 /tmp 数据根' },
@@ -88,7 +88,7 @@ const SAFE_ROWS: readonly GateRow[] = [
   { target: '/tmp/a/../b', why: '.. 段仍落在 /tmp 内' },
   { target: '/home/user/projects/app', why: '普通项目目录' },
   { target: 'relative/project', why: '相对路径' },
-  { target: 'C:\\Users\\me\\.zeokeel-harness', why: 'Windows 用户目录' },
+  { target: 'C:\\Users\\me\\.sanyunbuddy', why: 'Windows 用户目录' },
   { target: 'D:\\projects\\app', why: '非系统盘上的项目目录（env 只声明 C 盘系统根）', env: { SystemRoot: 'C:\\Windows' } },
 ]
 

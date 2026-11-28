@@ -3,7 +3,7 @@ title: Plugin Ecosystem
 description: How the upstream ecosystem relates to this product, the bundled plugin inventory, the four extension paths, and what plugins cannot do.
 ---
 
-ZeoKeel Harness's plugin ecosystem is not a marketplace — it is **a set of composition conventions plus one bundled inventory**: upstream provides the framework and the module table, this product composes its capabilities in as plugins, and third-party authors take the same path. This page answers three questions: which plugins are installed right now, which of the four extension paths a new capability should take, and what plugins cannot do.
+SanyunBuddy's plugin ecosystem is not a marketplace — it is **a set of composition conventions plus one bundled inventory**: upstream provides the framework and the module table, this product composes its capabilities in as plugins, and third-party authors take the same path. This page answers three questions: which plugins are installed right now, which of the four extension paths a new capability should take, and what plugins cannot do.
 
 ## How the upstream ecosystem relates to this product
 
@@ -60,7 +60,7 @@ Before adding a capability, decide which class it belongs to. The four paths do 
 
 | | Plugin | Connector (MCP) | Skill (SKILL.md) | App (WASM) |
 |---|---|---|---|---|
-| **What you write** | An npm package: `dsh.bundle.patch` plus an optional `dsh.client` browser bundle | One standard MCP config (`type` + `url`, or `command`/`args`/`env`) with a title, and no code | A directory with a `SKILL.md` carrying frontmatter | A static front end, a `wasm32-wasip1` module, and `zeokeel.app.json` |
+| **What you write** | An npm package: `dsh.bundle.patch` plus an optional `dsh.client` browser bundle | One standard MCP config (`type` + `url`, or `command`/`args`/`env`) with a title, and no code | A directory with a `SKILL.md` carrying frontmatter | A static front end, a `wasm32-wasip1` module, and `sanyunbuddy.app.json` |
 | **Where it runs** | The employee machine: the DSH Host inside the Electron main process plus the sandboxed renderer | The MCP server's own machine; the client connects as an MCP client | Nowhere; the model reads the file and then calls **existing** tools | The server's wazero sandbox; the employee opens it in a separate client window |
 | **What it can do** | Register model tools and system-prompt text, add same-origin HTTP routes, add interface panels and slots, reach local capabilities (subprocess / files / tray), and provide Cordis services other plugins reuse | Give the model an external system's capabilities as tools; authentication is decided automatically (tokenFields → static token, streamable-http → OAuth with dynamic registration, otherwise credential-free) with automatic renewal | Fix processes, conventions, wording, and checklists into reusable guidance; project-level and user-level skill roots are all scanned; upload, review, and per-department authorization via the capability hub | Give a business colleague a self-built tool: one app database, one bundled static asset tree, host calls (read assets / log / SQL), plus the client AI loop |
 | **What it cannot do** | Cross-package client value imports; widening its own privileges; bypassing server authentication or metering; shipping an unregistered native dependency | Only offer what the MCP server already implements; the client applies hard policy to its outbound traffic and credentials (denied environment-variable keys, governed address ranges) | A skill adds no capability by itself: no new tools, no permission changes, no dependency installs | No outbound network requests, no file access, no threads or timers; data inside one app is shared by every user; changing the access list means publishing a new release |
@@ -89,4 +89,4 @@ This list is deliberate — do not expect a plugin to work around any of these s
 - [Plugin Development](/en/plugin-development/) — write a plugin from scratch, debug it locally, ship it into the client or the server
 - [System architecture](/en/architecture/) — the three-layer topology and the boot sequence
 - [Desktop client](/en/desktop/) — plugin management, bundled runtimes, and outbound policy from the user's side
-- [Community Fabric (RFC drafts, repo)](https://github.com/zeokeel/ZeoKeel-Harness/tree/master/community/fabric) — draft plugin Manifest, Capability, Host Descriptor, and events
+- [Community Fabric (RFC drafts, repo)](https://github.com/xj4007/SanyunBuddy/tree/master/community/fabric) — draft plugin Manifest, Capability, Host Descriptor, and events

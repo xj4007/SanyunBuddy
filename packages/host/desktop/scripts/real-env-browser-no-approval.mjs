@@ -242,7 +242,7 @@ try {
 
 const failed = results.filter(r => !r.ok)
 const lines = [
-  '# ZeoKeel Harness 真实环境-浏览器无审批验证报告',
+  '# SanyunBuddy 真实环境-浏览器无审批验证报告',
   '',
   `- 服务器: ${SERVER}`,
   `- 账号: ${USER}`,

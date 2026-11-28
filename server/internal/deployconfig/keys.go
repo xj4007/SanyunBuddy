@@ -120,7 +120,7 @@ var registry = []Key{
 		Kind:        KindString,
 		Default:     "",
 		AppliesAt:   AppliesHot,
-		Description: "服务端检查新版本用的清单地址。留空 = 按本部署渠道取默认目录（release.zeokeel.com/<渠道>/latest.json）；填 off / none / disabled 关闭更新检查（留空不等于关闭）。",
+		Description: "服务端检查新版本用的清单地址。留空 = 按本部署渠道取默认目录（download.sanyunbuddy.sycjlht.com/<渠道>/latest.json）；填 off / none / disabled 关闭更新检查（留空不等于关闭）。",
 	},
 	{
 		Setting:     "deploy.trusted_hosts",

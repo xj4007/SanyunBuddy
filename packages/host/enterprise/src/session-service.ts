@@ -20,7 +20,7 @@ const TOKEN_FILE_MODE = 0o600
  * bearer token 不得落到攻击者可读位置)。
  *
  * 2026-09-11:缺省值走共享的 `dshHomeSafe()`(数据目录唯一权威),不再自己拼
- * `~/.zeokeel-harness` —— 数据根随渠道(渠道客户端由主进程写 DSH_HOME),
+ * `~/.sanyunbuddy` —— 数据根随渠道(渠道客户端由主进程写 DSH_HOME),
  * 这里抄一份常量就会在改渠道目录时漏掉,于是 token 落回官方目录。
  */
 export function defaultTokenFile(env: NodeJS.ProcessEnv = process.env): string {
@@ -107,7 +107,7 @@ export default class SessionService extends Service {
   constructor(ctx: Context, config: Config) {
     super(ctx, 'zeokeelSession')
     this.tokenFile = config.tokenFile ?? defaultTokenFile()
-    // zeokeel:// deep-link auth (OIDC/OpenID callback): store the session
+    // sanyunbuddy:// deep-link auth (OIDC/OpenID callback): store the session
     // when a valid link arrives. Emits zeokeel/session-changed → auth-gate
     // reloads into the app (login page poll sees loggedIn).
     // scheme 用桌面壳注入的本安装值（渠道构建是自己的），见 installDeepLinkListener。

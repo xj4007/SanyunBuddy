@@ -1,4 +1,4 @@
-/** ZeoKeel Harness executable: minimal Electron bootstrap around the Host Cordis root. */
+/** SanyunBuddy executable: minimal Electron bootstrap around the Host Cordis root. */
 
 import { app, crashReporter, dialog, nativeTheme, safeStorage, shell } from 'electron'
 import type { Context } from '@deepseek-ai/cordis'
@@ -133,7 +133,7 @@ const PRODUCT_NAME = CHANNEL_PROFILE?.productName ?? OFFICIAL_PRODUCT_NAME
  * 本安装的深链 scheme(OIDC/OpenID 浏览器回调把 token 交回客户端用的那个)。
  *
  * 由渠道包决定:浏览器在跳回客户端时会弹"打开 <scheme>?"的确认框,渠道客户
- * 不该在这里看到厂商名。官方构建未配置时回落 `zeokeel` —— 行为不变。
+ * 不该在这里看到厂商名。官方构建未配置时回落 `sanyunbuddy` —— 行为不变。
  * **必须与 electron-builder 的 `protocols`(scripts/channel-build.ts)以及
  * 服务端 OIDC 回调拼出的 scheme 三者一致**,否则浏览器回调打不开客户端。
  */
@@ -526,7 +526,7 @@ async function start(): Promise<void> {
 
   try {
     removeChildProcessLogging = installDesktopChildProcessLogging(app, electronLogger)
-    // 客户端专属 WASM 应用 origin（`zeokeel-app://`）：协议特权注册是**启动期**
+    // 客户端专属 WASM 应用 origin（`sanyunbuddy-app://`）：协议特权注册是**启动期**
     // API，必须在 `app.whenReady()` 之前执行（晚于 ready 会静默无效/抛错），所以
     // 它在装配层接线，而不是由插件自己在 apply 里做。权限位与实测约束见契约
     // `docs/decisions/2026-09-19-wasm-client-internal-origin.md` §2/§3。
@@ -584,7 +584,7 @@ async function start(): Promise<void> {
   // Windows 的 AppUserModelId 决定通知身份(不弹/不归组多半是这里对不上快捷方式)。
   // 渠道构建必须用渠道自己的 app_id —— electron-builder 写进快捷方式的就是它,
   // 硬编码厂商值会让渠道客户端的通知在 Windows 上认不出自己。
-  if (process.platform === 'win32') app.setAppUserModelId(CHANNEL_PROFILE?.appId ?? 'com.zeokeel.harness')
+  if (process.platform === 'win32') app.setAppUserModelId(CHANNEL_PROFILE?.appId ?? 'com.sanyunbuddy.app')
   // P2-34: a packaged app must never keep a filesystem root or a system
   // directory as its working directory (desktop-entry `Path=`, a shortcut with
   // a wrong "start in", a service manager). The old `=== '/'` check only saw
@@ -598,7 +598,7 @@ async function start(): Promise<void> {
     platform: process.platform,
   })
   for (const [name, value] of Object.entries(shellEnvironmentResolution.updates)) process.env[name] = value
-  // Product-owned home — 官方 `~/.zeokeel-harness`，渠道客户端用**自己的**
+  // Product-owned home — 官方 `~/.sanyunbuddy`，渠道客户端用**自己的**
   // 目录（渠道包 `desktop.home_dir`，见 desktop-home.ts 的 channelDshHomeDir）。
   // **不继承 ambient `DSH_HOME`**：官方 DeepSeek Harness 会把它注入子进程，继承会让
   // 两个应用共用同一个数据根（会话/settings/凭据/企业登录 token 串台，且可能并写）。

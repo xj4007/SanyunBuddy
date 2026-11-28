@@ -82,7 +82,7 @@ function createHarness(platform: DesktopRuntime['platform'] = 'darwin'): PluginH
     microphone: undefined,
     locale: 'en',
     // native 文案(托盘/通知)的产品名:渠道构建下由 profile 组装成渠道名。
-    productName: 'ZeoKeel Harness',
+    productName: 'SanyunBuddy',
     updates: {
       isPackaged: false,
       canDownload: platform === 'darwin' || platform === 'win32',
@@ -202,8 +202,8 @@ describe('desktop Host plugin', () => {
       port: validated.port.get(),
       logLevel: validated.logLevel.get(),
     }).toEqual({
-      productName: 'ZeoKeel Harness',
-      windowTitle: 'ZeoKeel Harness',
+      productName: 'SanyunBuddy',
+      windowTitle: 'SanyunBuddy',
       port: 0,
       width: 1280,
       height: 840,
@@ -272,8 +272,8 @@ describe('desktop Host plugin', () => {
     expect(loaderAwait).not.toHaveBeenCalled()
     expect(harness.shell()).toEqual(expect.objectContaining({
       url: 'http://127.0.0.1:43120/?dsh-desktop-mode=advanced&dsh-desktop-platform=darwin',
-      productName: 'ZeoKeel Harness',
-      windowTitle: 'ZeoKeel Harness',
+      productName: 'SanyunBuddy',
+      windowTitle: 'SanyunBuddy',
       iconPath: expect.stringMatching(/\/build\/app-icon-mac\.png$/u),
       trayIcons: {
         templatePath: expect.stringMatching(/\/build\/tray-iconTemplate\.png$/u),

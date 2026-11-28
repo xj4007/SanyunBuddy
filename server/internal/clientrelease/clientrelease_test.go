@@ -38,7 +38,7 @@ func testInfo(t *testing.T, version string, assets map[string]any) map[string]an
 func withReleaseDir(t *testing.T, info map[string]any, files map[string]string) {
 	t.Helper()
 	Dir = t.TempDir()
-	t.Cleanup(func() { Dir = "/opt/zeokeel/client" })
+	t.Cleanup(func() { Dir = "/opt/sanyunbuddy/client" })
 	if info != nil {
 		raw, err := json.Marshal(info)
 		if err != nil {
@@ -374,16 +374,16 @@ func TestResolveOrigin(t *testing.T) {
 
 func TestFileServesOnlyWhitelistedRegularFiles(t *testing.T) {
 	withReleaseDir(t, testInfo(t, "2.7.0", nil), map[string]string{
-		"ZeoKeel-2.7.0.dmg": "dmg",
-		"ZeoKeel-2.7.0.DMG": "DMG",
-		"Setup-2.7.0.exe":   "exe",
-		"ZeoKeel-2.7.0.msi": "msi",
-		"app.AppImage":      "appimage",
-		"pkg.tar.gz":        "targz",
-		"zeokeel.deb":       "deb",
-		"mac.pkg":           "pkg",
-		"win.zip":           "zip",
-		"notes.txt":         "txt",
+		"SanyunBuddy-2.7.0.dmg": "dmg",
+		"SanyunBuddy-2.7.0.DMG": "DMG",
+		"Setup-2.7.0.exe":       "exe",
+		"SanyunBuddy-2.7.0.msi": "msi",
+		"app.AppImage":          "appimage",
+		"pkg.tar.gz":            "targz",
+		"zeokeel.deb":           "deb",
+		"mac.pkg":               "pkg",
+		"win.zip":               "zip",
+		"notes.txt":             "txt",
 	})
 	// 资产目录里的子目录(目录探测的目标)。
 	if err := os.Mkdir(filepath.Join(Dir, "downloads"), 0o755); err != nil {
@@ -406,10 +406,10 @@ func TestFileServesOnlyWhitelistedRegularFiles(t *testing.T) {
 		{"清单文件", "/updates/client/CLIENT-RELEASE.json", http.StatusNotFound},
 		{"目录名", "/updates/client/downloads", http.StatusNotFound},
 		{"不存在", "/updates/client/nope.dmg", http.StatusNotFound},
-		{"合法 dmg", "/updates/client/ZeoKeel-2.7.0.dmg", http.StatusOK},
-		{"扩展名大小写不敏感", "/updates/client/ZeoKeel-2.7.0.DMG", http.StatusOK},
+		{"合法 dmg", "/updates/client/SanyunBuddy-2.7.0.dmg", http.StatusOK},
+		{"扩展名大小写不敏感", "/updates/client/SanyunBuddy-2.7.0.DMG", http.StatusOK},
 		{"合法 exe", "/updates/client/Setup-2.7.0.exe", http.StatusOK},
-		{"合法 msi", "/updates/client/ZeoKeel-2.7.0.msi", http.StatusOK},
+		{"合法 msi", "/updates/client/SanyunBuddy-2.7.0.msi", http.StatusOK},
 		{"合法 AppImage", "/updates/client/app.AppImage", http.StatusOK},
 		{"合法 tar.gz", "/updates/client/pkg.tar.gz", http.StatusOK},
 		{"合法 deb", "/updates/client/zeokeel.deb", http.StatusOK},

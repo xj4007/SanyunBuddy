@@ -3,9 +3,9 @@
  *
  * ## 为什么必须有这一层（CHN-2 / R2I-15 / UX-2）
  *
- * 应用 origin 的 scheme 是**渠道变量**（设计总纲 F15/§10）：官方是 `zeokeel-app`，
+ * 应用 origin 的 scheme 是**渠道变量**（设计总纲 F15/§10）：官方是 `sanyunbuddy-app`，
  * 品牌渠道随 `channel.json` 的 `desktop.app_origin_scheme` 各不同。客户端 bundle 是
- * **一份代码多份渠道**构建，读不到渠道包，所以任何写死的 `zeokeel-app:` 都会让品牌渠道
+ * **一份代码多份渠道**构建，读不到渠道包，所以任何写死的 `sanyunbuddy-app:` 都会让品牌渠道
  * 全线失配：拿到的 URL 认不出来（打开失败）、分享出去的链接指向别的安装（打不开）。
  *
  * 真源 = 宿主的**本机只读路由** `GET /api/zeokeel/wasm-apps/channel`
@@ -52,7 +52,7 @@ export const APP_CHANNEL_PATH = '/api/zeokeel/wasm-apps/channel'
  * `app-center.spec.tsx` 会把它与 `packages/host/desktop/src/desktop-channel.ts` 的
  * `DEFAULT_APP_ORIGIN_SCHEME` 逐字对拍（两处都声明官方值 ⇒ 必须一致）。
  */
-export const OFFICIAL_APP_ORIGIN_SCHEME = 'zeokeel-app'
+export const OFFICIAL_APP_ORIGIN_SCHEME = 'sanyunbuddy-app'
 
 /**
  * scheme 形状（与设计总纲 §8.3 冻结的正则**逐字一致**：`^[a-z][a-z0-9+.-]{1,31}$`）。
@@ -215,7 +215,7 @@ export interface AppChannelResult {
 export function loadAppChannel(deps: AppChannelDeps = {}): Promise<AppChannelResult> {
   if (inFlight !== null) return inFlight
   const task = (async (): Promise<AppChannelResult> => {
-    // 证明走请求头（`X-ZeoKeel-Host-Proof`，宿主 seam 冻结）：拿不到令牌就**不发**业务
+    // 证明走请求头（`X-SanyunBuddy-Host-Proof`，宿主 seam 冻结）：拿不到令牌就**不发**业务
     // 请求（发出去必然 401，还会把"证明没拿到"掩盖成"渠道接口拒绝"）。
     let response: Response | null
     try {

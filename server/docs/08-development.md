@@ -40,7 +40,7 @@ make test              # 服务端全量测试(不依赖数据库;无 PG 时 DB 
 make test-server       # 服务端各业务域(显式枚举全部包)
 make check             # gofmt + go vet + test-server + webadmin 测试与构建(提交前跑)
 make build-server / webadmin / docker-image / release-export
-ZEOKEEL_ADMIN_PASSWORD=x bin/zeokeel-server -addr :8080 -data ./data -db-driver pg -pg-dsn <DSN> --bootstrap-admin admin
+ZEOKEEL_ADMIN_PASSWORD=x bin/sanyunbuddy-server -addr :8080 -data ./data -db-driver pg -pg-dsn <DSN> --bootstrap-admin admin
 go run scripts/mock-upstream.go    # 假上游(无外网验证网关)
 # 桌面客户端(Yarn workspace,见仓库根 README):
 corepack yarn workspace dsh-plugin-desktop dev   # 开发

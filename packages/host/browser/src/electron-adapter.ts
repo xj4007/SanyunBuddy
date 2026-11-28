@@ -306,7 +306,7 @@ export const BROWSER_PARTITION = browserPartitionFor(null)
 /** Height (DIP) of the control-shell toolbar area overlaid by tab views. */
 export const BROWSER_SHELL_TOOLBAR_HEIGHT = 66
 
-/** Default browser window size (DIP) — matches the ZeoKeel main window
+/** Default browser window size (DIP) — matches the SanyunBuddy main window
  * defaults so the browser opens at the same footprint (2026-09-07 用户反馈). */
 const BROWSER_WINDOW_DEFAULT = { width: 1280, height: 840 }
 /** Browser window minimums (mirror the main window 900×640). */

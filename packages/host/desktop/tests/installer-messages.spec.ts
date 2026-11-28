@@ -8,7 +8,7 @@ describe('Windows assisted installer messages', () => {
       installing?: Record<string, string>
     }
 
-    expect(messages.installing?.zh_CN).toBe('ZeoKeel Harness 正在安装，可能需要几分钟；请保持此窗口打开。')
+    expect(messages.installing?.zh_CN).toMatch(/^(?:SanyunBuddy|三云Buddy) 正在安装，可能需要几分钟；请保持此窗口打开。$/u)
     expect(messages.installing?.en).toContain('This may take several minutes')
   })
 })

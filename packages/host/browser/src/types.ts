@@ -145,7 +145,7 @@ export interface BrowserToolOptions {
   screenshotMaxWidth?: number
   /** Screenshot JPEG quality 0-100 (default 70). */
   screenshotQuality?: number
-  /** Directory for programmatic downloads (default '.zeokeel-downloads'). */
+  /** Directory for programmatic downloads (default '.sanyunbuddy-downloads'). */
   downloadDir?: string
   /**
    * Upper bound (ms) on the ORIGIN-scoped credential-activity window created by

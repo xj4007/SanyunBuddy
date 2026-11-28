@@ -538,7 +538,7 @@ export async function reportErrorReportingStatus(
   // 已成功或已在飞 ⇒ 不重复发。
   if (reportedStatusKeys.has(key) || pendingStatusKeys.has(key)) return false
   pendingStatusKeys.add(key)
-  const body: Record<string, string> = { state: value.state, release: `zeokeel-desktop@${DESKTOP_VERSION}` }
+  const body: Record<string, string> = { state: value.state, release: `sanyunbuddy-desktop@${DESKTOP_VERSION}` }
   if ('reason' in value && value.reason !== '') body.reason = value.reason.slice(0, 200)
   if ('dsnHost' in value && value.dsnHost !== undefined && value.dsnHost !== '') body.dsn_host = value.dsnHost
   if ('level' in value && value.level !== '') body.level = value.level
@@ -566,7 +566,7 @@ export function apply(ctx: Context): void {
   ctx.logger?.debug('error-reporting: plugin applied')
   // release 用桌面客户端包版本(粗粒度够用;sourcemap 可按需细化)。
   // 编译期由 tsdown define 注入;缺省回退 "0.1.0"(与 enterprise package.json 一致)。
-  const release = `zeokeel-desktop@${DESKTOP_VERSION}`
+  const release = `sanyunbuddy-desktop@${DESKTOP_VERSION}`
   // Z2-01：会话代际守卫（唯一实现见 session-epoch.ts）。本插件的 await 面最深
   // （bootstrap 缺省 15s + initSentry 最长 1.5s 冲刷），而它落地的是"错误往哪台
   // 采集端发"：迟到的旧响应会把 Sentry DSN 改回上一台服务端（栈/URL/用户名外泄），

@@ -1,7 +1,7 @@
 {
   "name": "@zeokeel/dsh-capability-center",
   "version": "0.1.0",
-  "description": "Capability Hub (skill/agent marketplace): host-side local API plus its client surface for ZeoKeel Harness",
+  "description": "Capability Hub (skill/agent marketplace): host-side local API plus its client surface for SanyunBuddy",
   "license": "MIT",
   "type": "module",
   "main": "lib/index.js",

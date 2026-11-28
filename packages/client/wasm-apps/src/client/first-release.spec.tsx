@@ -41,8 +41,8 @@ import { HOST_PROOF_PATH, setHostProofToken } from './host-proof.ts'
 import { PUBLISH_PATH } from './publish-app.ts'
 import { setActiveLocale } from './locales.ts'
 
-const APP_SCHEME = 'zeokeel-app'
-const OFFICIAL_CHANNEL: AppChannel = { appOriginScheme: APP_SCHEME, deepLinkScheme: 'zeokeel', productName: 'ZeoKeel' }
+const APP_SCHEME = 'sanyunbuddy-app'
+const OFFICIAL_CHANNEL: AppChannel = { appOriginScheme: APP_SCHEME, deepLinkScheme: 'sanyunbuddy', productName: 'SanyunBuddy' }
 
 ;(globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -402,7 +402,7 @@ describe('U-02：发布成功块（首版待审不承诺旧版本、不给分享
     expect(success.textContent).not.toContain('旧版本')
     // 分享深链：一条同事必然打不开的链接，一节都不渲染。
     expect(success.querySelector('[data-role="published-share"]')).toBeNull()
-    expect(success.textContent).not.toContain('zeokeel://app/u02-first')
+    expect(success.textContent).not.toContain('sanyunbuddy://app/u02-first')
     // 出路：回列表在「我发布的」里看状态/理由/撤回。
     expect(success.querySelector('[data-role="published-first-release-hint"]')!.textContent).toContain('我发布的')
   })
@@ -412,7 +412,7 @@ describe('U-02：发布成功块（首版待审不承诺旧版本、不给分享
     const status = success.querySelector('[data-role="published-status"]')!
     expect(status.getAttribute('data-first-release')).toBe('false')
     expect(status.textContent).toContain('旧版本')
-    expect(success.querySelector('[data-role="published-share"]')!.textContent).toContain('zeokeel://app/u02-first')
+    expect(success.querySelector('[data-role="published-share"]')!.textContent).toContain('sanyunbuddy://app/u02-first')
     expect(success.querySelector('[data-role="published-first-release-hint"]')).toBeNull()
   })
 
@@ -431,6 +431,6 @@ describe('U-02：发布成功块（首版待审不承诺旧版本、不给分享
     const status = success.querySelector('[data-role="published-status"]')!
     expect(status.textContent).toContain('已生效')
     expect(status.getAttribute('data-first-release')).toBe('false')
-    expect(success.querySelector('[data-role="published-share"]')!.textContent).toContain('zeokeel://app/u02-first')
+    expect(success.querySelector('[data-role="published-share"]')!.textContent).toContain('sanyunbuddy://app/u02-first')
   })
 })

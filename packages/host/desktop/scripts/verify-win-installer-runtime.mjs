@@ -26,16 +26,16 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { isDirectInvocation } from './direct-invocation.mjs'
 
-/** NSIS GUID of the current product (`com.zeokeel.harness`). */
+/** NSIS GUID of the current product (`com.sanyunbuddy.app`). */
 export const CURRENT_APP_GUID = '32e9e1af-301a-5c43-9c00-ff00f8ecd7ff'
 /** NSIS GUID of the pre-rebrand product (`ai.deepseek.dsh.desktop`, PicoAide). */
 export const LEGACY_APP_GUID = '85820364-4c28-594e-b046-8896b3669248'
 /** Installer exit code the migration shim uses for a legacy installation. */
 export const LEGACY_ABORT_EXIT_CODE = 2
 /** Diagnostic file the migration shim always writes before aborting. */
-export const LEGACY_DIAGNOSTIC_FILE = 'zeokeel-harness-legacy-install.txt'
+export const LEGACY_DIAGNOSTIC_FILE = 'sanyunbuddy-legacy-install.txt'
 /** Product executable name inside the install directory. */
-export const APPLICATION_FILE = 'ZeoKeel Harness.exe'
+export const APPLICATION_FILE = 'SanyunBuddy.exe'
 /** Notices delivered through `extraResources` (one-click installers have no EULA page). */
 export const REQUIRED_RESOURCE_FILES = ['LICENSE', 'THIRD_PARTY_NOTICES.md']
 

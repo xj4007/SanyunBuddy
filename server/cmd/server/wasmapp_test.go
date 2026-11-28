@@ -308,7 +308,7 @@ func ensureCompileChildNextToTestBinary(t *testing.T) {
 	if err != nil {
 		t.Fatalf("定位模块根失败（需要 go 工具链）: %v", err)
 	}
-	cmd := exec.Command("go", "build", "-o", out, "./cmd/zeokeel-app-compile")
+	cmd := exec.Command("go", "build", "-o", out, "./cmd/sanyunbuddy-app-compile")
 	cmd.Dir = strings.TrimSpace(string(rootOut))
 	cmd.Env = append(os.Environ(), "CGO_ENABLED=0")
 	if b, berr := cmd.CombinedOutput(); berr != nil {

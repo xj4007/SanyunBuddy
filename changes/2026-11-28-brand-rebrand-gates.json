@@ -1,0 +1,79 @@
+{
+  "id": "2026-11-28-brand-rebrand-gates",
+  "status": "implemented",
+  "intent": {
+    "zh": "方案第 2 节把 ZeoKeel Harness 整体改名为 SanyunBuddy / 三云Buddy，但品牌事实源、门禁脚本、CI 工作流与 patches 里仍是旧标识：brands/official 是渠道品牌唯一事实源，check-channel-json 把官方数据目录写死成 .zeokeel-harness，域名守卫白名单、工作流产物名、patch 兜底产品名也都指向旧值；只改产品代码会让改名后的产物与判据对不上。",
+    "en": "The rebrand plan renames ZeoKeel Harness to SanyunBuddy / 三云Buddy, but the brand fact source, gate scripts, CI workflows and patches still carry the old identity: the official channel data dir is hard-coded, and the domain whitelist, workflow artifact names and patch fallback product name all point at the old value, so the renamed artifacts and the gates would disagree."
+  },
+  "modules": [
+    "brands/official",
+    "scripts/brand-residue.mjs",
+    "scripts/lib/check-channel-json.mjs",
+    "scripts/check-no-real-domains.mjs",
+    "scripts/check-doc-claims.mjs",
+    "scripts/check-workflows.mjs",
+    "scripts/check-integration-tests.mjs",
+    "scripts/check-workspaces.mjs",
+    "scripts/check-root-guards.mjs",
+    "scripts/verify-ci-scripts.mjs",
+    "scripts/verify-wasm-channels.mjs",
+    "scripts/ci-build-channel-images.sh",
+    "scripts/ci-publish-update-server.sh",
+    "scripts/ci-channels.sh",
+    "scripts/ci-channel-transfer.sh",
+    "scripts/glitchtip-ops-check.mjs",
+    "scripts/upgrade-upstream.mjs",
+    "scripts/wasm/probes",
+    ".github/workflows/ci.yml",
+    ".github/ISSUE_TEMPLATE",
+    "patches",
+    "package.json",
+    "yarn.lock"
+  ],
+  "acceptance": [
+    {
+      "criterion": "F 写域（brands、scripts、.github、patches、根配置）旧品牌必须改的字面量零残留：scoped 品牌残留判据打印 `OK …：0 条残留` 且 exit 0。",
+      "evidence": "guard",
+      "command": "node scripts/brand-residue.mjs --scope brands --scope scripts --scope .github --scope patches --scope package.json --scope module-contract.json --scope upstream.json --scope Makefile.agent --scope tsconfig.scripts.json"
+    },
+    {
+      "criterion": "官方渠道品牌事实源合法且 identity/copy/updates 全部换成新品牌；官方数据目录常量与宿主 host-home 的 PRODUCT_DSH_HOME_DIR 同为 .sanyunbuddy。",
+      "evidence": "guard",
+      "command": "node -e \"JSON.parse(require('node:fs').readFileSync('brands/official/brand.json','utf8'));const s=require('node:fs').readFileSync('scripts/lib/check-channel-json.mjs','utf8');if(!s.includes('.sanyunbuddy'))process.exit(1);console.log('brand.json OK')\""
+    },
+    {
+      "criterion": "域名守卫按分组登记新官网域与下载域，且全仓零命中；旧品牌注册域以“仅历史文档”分组登记（历史目录不改写，删掉即 43 处历史命中）。",
+      "evidence": "guard",
+      "command": "node scripts/check-no-real-domains.mjs"
+    },
+    {
+      "criterion": "改了判据执行体后，根守卫登记的内容摘要与之自洽：check-guard-parser-integrity --print-digests 输出的 20 条守卫摘要与 scripts/check-root-guards.mjs 的 REGISTERED_GUARD_ENTRIES 一致。",
+      "evidence": "guard",
+      "command": "node scripts/check-guard-parser-integrity.mjs --print-digests"
+    }
+  ],
+  "risk": "产物名（sanyunbuddy-server-linux-amd64 / sanyunbuddy-server-<ver>-amd64.zip）、下载域与镜像名同时改，旧客户端的更新链会断代——方案 §6 已列为一次性既定代价；域名守卫把旧品牌注册域登记成“仅历史文档”，活面若误引用它不会被该守卫拦下，仍有品牌残留判据兜底；yarn.lock 里 7 个 patch 的 hash/checksum 由 yarn 重算，手工改动 patch 文件后必须再跑一次 install --mode=update-lockfile，否则 patches 判据与锁文件对不上。",
+  "rollback": "整体回退本次提交即可：品牌字面量与 yarn.lock 的 locator/patch hash 由同一提交携带，回退后锁文件与 patch 内容自动一致；无需数据迁移。若只回退脚本侧，需同时把白名单登记与摘要登记值改回，否则 check:no-real-domains / check:guard-parser-integrity 会判红。",
+  "verification": [
+    {
+      "command": "node scripts/brand-residue.mjs --scope brands --scope scripts --scope .github --scope patches --scope package.json --scope module-contract.json --scope upstream.json --scope Makefile.agent --scope tsconfig.scripts.json",
+      "result": "OK brands, scripts, .github, patches, package.json, module-contract.json, upstream.json, Makefile.agent, tsconfig.scripts.json：0 条残留（扫描 95 个文件；逐行豁免 1 条登记行），exit 0"
+    },
+    {
+      "command": "node -e \"JSON.parse(require('node:fs').readFileSync('brands/official/brand.json','utf8'));console.log('brand.json OK')\"",
+      "result": "brand.json OK（exit 0，JSON 合法；identity/copy/updates 已换新品牌，accent 与 assets 未动）"
+    },
+    {
+      "command": "node scripts/check-no-real-domains.mjs",
+      "result": "零命中 ✅，exit 0；扫描 3455 个文件。注意：本机 TEMP 是 8.3 短路径时该守卫的仓库根自检会 fail-loud，需先设长路径 TEMP 再跑（与本次改动无关）"
+    },
+    {
+      "command": "node scripts/check-guard-parser-integrity.mjs --print-digests",
+      "result": "20 条守卫摘要与 check-root-guards.mjs 一致（已更新 check:workflows / check:ci-scripts / check:doc-claims / check:no-real-domains / check:integration-tests 五条）；另有 8 项自证因本机缺 node_modules（yaml 解析器缺失）与 Windows ESM 解析失败而红——环境限制，不是摘要不一致"
+    },
+    {
+      "command": "node C:/Users/Administrator/AppData/Local/node/corepack/v1/yarn/4.18.0/yarn.js install --mode=update-lockfile",
+      "result": "exit 0；yarn.lock 变更 = 28 处 workspace locator 改名 + 7 个被改 patch 的 hash/checksum 重算（brand-official、badge-skill-bundle、fs-local、tool-ralph 未改故 hash 不变）+ 根 workspace 条目按新名重排，无版本漂移"
+    }
+  ]
+}

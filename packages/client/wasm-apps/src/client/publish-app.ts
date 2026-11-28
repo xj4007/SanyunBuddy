@@ -40,7 +40,7 @@ import {
 /** 本地发布入口（宿主路由；唯一的发布链路）。 */
 export const PUBLISH_PATH = '/api/zeokeel/apps/wasm/publish'
 
-/** 应用配置草稿（字段名与 `zeokeel.app.json` 一一对应）。 */
+/** 应用配置草稿（字段名与 `sanyunbuddy.app.json` 一一对应）。 */
 export interface PublishConfigDraft {
   /**
    * 访问模式（**写侧只有两值**：`login | whitelist`；缺省 `login`）。
@@ -541,7 +541,7 @@ export interface PublishSuccess {
   enabled: boolean
   /**
    * 2026-09-19（冻结契约 §4.5）：发布响应里**不再有** `entry_url` —— 应用只在客户端
-   * 内以 `zeokeel-app://<app_id>/` 打开，可分享形态是深链
+   * 内以 `sanyunbuddy-app://<app_id>/` 打开，可分享形态是深链
    * `<渠道 scheme>://app/<app_id>`（客户端按 `app_id` 自己拼，见 `deep-link.ts`）。
    */
   checksum: string

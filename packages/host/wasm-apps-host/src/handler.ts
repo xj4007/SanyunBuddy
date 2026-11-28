@@ -1,5 +1,5 @@
 /**
- * 协议 handler：`zeokeel-app://<app_id>/<path>?<query>` → 平台 JSON 信封 →
+ * 协议 handler：`sanyunbuddy-app://<app_id>/<path>?<query>` → 平台 JSON 信封 →
  * Chromium `Response`（契约 §2 的五步，逐字实现）。
  *
  * 这一层**只做传输与身份注入**：
@@ -62,7 +62,7 @@ export interface AppSchemeHandlerDeps {
   /**
    * 本安装的应用源 scheme（渠道包 `desktop.app_origin_scheme`，组装期注入）。
    *
-   * §7.8 冻结：**不在这里写死** `zeokeel-app`。它是 Origin 合成与 URL 校验的
+   * §7.8 冻结：**不在这里写死** `sanyunbuddy-app`。它是 Origin 合成与 URL 校验的
    * 唯一依据，也是"别的渠道的链接进不来"的隔离面。
    */
   appOriginScheme: string
@@ -88,7 +88,7 @@ export interface AppSchemeHandlerDeps {
   hostLocale: (acceptLanguage: string | null) => HostLocale
   /**
    * 客户端持有性证明（§20.1/§23.1）：`request` 与 `open` 都必须带
-   * `X-ZeoKeel-App-Proof`。缺席（异常宿主/单测）⇒ 不带该头，平台会拒（fail-closed）。
+   * `X-SanyunBuddy-App-Proof`。缺席（异常宿主/单测）⇒ 不带该头，平台会拒（fail-closed）。
    */
   appProof?: { get(appId: string, force?: boolean): Promise<string | null>, invalidate(): void } | undefined
   /** 应用 AI 桥（§21；本地处理 `/__zeokeel/ai/chat`，绝不转发平台）。缺席 ⇒ 503。 */
@@ -104,7 +104,7 @@ export interface AppSchemeHandlerDeps {
   cacheScope?: (() => CacheScope | undefined) | undefined
   /**
    * 某应用**当前已知的生效版本**（缓存键的第三段；唯一来源是平台响应头
-   * `X-ZeoKeel-App-Version`，由打开校验记下）。未知 ⇒ 不读不写缓存
+   * `X-SanyunBuddy-App-Version`，由打开校验记下）。未知 ⇒ 不读不写缓存
    * （拿一个猜出来的版本号当键 = 改版后继续发旧内容）。
    */
   cacheVersion?: ((appId: string) => string | undefined) | undefined
@@ -399,7 +399,7 @@ export function createAppSchemeHandler(
     })
 
     /**
-     * 一次出站尝试：带 `X-ZeoKeel-App-Proof`（§20.1/§23.1：`request` 与 `open` 都带）。
+     * 一次出站尝试：带 `X-SanyunBuddy-App-Proof`（§20.1/§23.1：`request` 与 `open` 都带）。
      * @param forceProof - true 时强制重新签发（401 重签一次再重试）。
      * @returns 平台响应。
      */

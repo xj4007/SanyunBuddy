@@ -461,7 +461,7 @@ func (c *Capabilities) callAssetsRead(ctx context.Context, raw json.RawMessage) 
 		return nil, apperr.New(apperr.CodeValidation, "assets.read 的 path 不能为空").
 			WithDetail("method", abi.MethodAssetsRead).
 			WithDetail("field", "path").
-			WithHint("path 是包内逻辑路径，如 zeokeel.app.json / index.html / static/app.css")
+			WithHint("path 是包内逻辑路径，如 sanyunbuddy.app.json / index.html / static/app.css")
 	}
 	if c.Assets == nil {
 		return nil, capabilityUnavailable(abi.MethodAssetsRead)

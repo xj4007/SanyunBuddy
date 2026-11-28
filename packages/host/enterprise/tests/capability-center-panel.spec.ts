@@ -284,7 +284,7 @@ describe('nameTakenError（上传预检撞同名，2026-09-16 i18n）', () => {
 describe('R2-SK-6 内置卡与本机卡去重（数量断言）', () => {
   const localSkill = (name: string, version: string, originChannel?: string): CapabilityItem => ({
     kind: 'skill', source: 'local', name, displayName: name, version, description: '',
-    author: 'ZeoKeel', versions: [version], installed: true, installedVersion: version,
+    author: 'SanyunBuddy', versions: [version], installed: true, installedVersion: version,
     ...(originChannel === undefined ? {} : { originChannel }),
   })
   /** 与面板真实输入同形：清单 1.1.0 + 本机 1.0.0 ⇒ 出「更新到 v1.1.0」卡。 */

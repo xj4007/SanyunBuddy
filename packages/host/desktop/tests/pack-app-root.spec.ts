@@ -367,7 +367,7 @@ describe('五个打包脚本的缺省路径就是真暂存（能力级接线判�
           platform: 'darwin',
           desktopRoot,
           outputDir: join(desktopRoot, 'dist', 'mac-release'),
-          productName: 'ZeoKeel Harness',
+          productName: 'SanyunBuddy',
           channelConfigArgs: () => [],
           resetOutput: () => undefined,
           listCodeSigningIdentities: () => '  1) 0123456789ABCDEF "Developer ID Application: Release Signer (TEAM123456)"\n',

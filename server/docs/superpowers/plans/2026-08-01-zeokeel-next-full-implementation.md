@@ -1,4 +1,4 @@
-# ZeoKeel-Next 全量实施计划
+# SanyunBuddy-Next 全量实施计划
 
 > **2026-08-19 注记**:自研 Electron 客户端(desktop/)与浏览器插件已下线删除,仓库仅保留服务端接口与 webadmin 管理端。本文档为历史设计与计划,服务端相关部分仍有效,客户端相关部分不再适用。
 
@@ -41,9 +41,9 @@ webadmin/ docs/ scripts/ data/
 | `make test-client` | `cd desktop && npm test && npm run typecheck`(客户端 Vitest) |
 | `make build-client` | `cd desktop && npm run build`(electron-vite 产出 `desktop/out/`;`dist/` 为 electron-builder 打包输出) |
 | `make webadmin` | `cd webadmin && npm run build` |
-| `make build-server` | 编译 `bin/zeokeel-server` |
+| `make build-server` | 编译 `bin/sanyunbuddy-server` |
 | `make build-desktop` | `cd desktop && npm run build && npx electron-builder --dir`(本地调试包,产出 `desktop/dist/`) |
-| `make docker-image` | `docker buildx build --platform linux/amd64 -t ghcr.io/zeokeel/zeokeel-harness-server .`(amd64 镜像,阶段 4) |
+| `make docker-image` | `docker buildx build --platform linux/amd64 -t ghcr.io/xj4007/sanyunbuddy-server .`(amd64 镜像,阶段 4) |
 | `make check` | format + lint(go vet + tsc)+ test |
 | `make pkg-linux` / `pkg-windows` / `pkg-macos` | 阶段 4 打包(Linux 本机;Windows/macOS 走 CI 矩阵) |
 
@@ -125,7 +125,7 @@ Expected: PASS
 
 Create: `Makefile`(§0.3 全部目标,先给 `test`/`build-server` 真实实现,其余占位 `@echo "not yet"`)、`.gitignore`(bin/ build/ node_modules/ dist/ data/ *.db)
 Run: `make test && make build-server`
-Expected: 测试通过,`bin/zeokeel-server` 产出
+Expected: 测试通过,`bin/sanyunbuddy-server` 产出
 
 - [ ] **Step 5: 写 util/safe.go 及测试**
 
@@ -341,7 +341,7 @@ type BrowserProvider interface {
   HandleCallback(code, state string) (UserInfo, error)
 }
 ```
-端点:`GET /api/auth/oidc/login`(返回 authURL)、`GET /api/auth/oidc/callback`(code 兑换 → 建/取用户 → **颁发正式 api_token(90 天,与登录 token 同构)** → 重定向 `zeokeel://auth?token=...` 给客户端 scheme;**URL 日志风险由 OS 协议拉起确认缓解,不缩短 token 时效**)
+端点:`GET /api/auth/oidc/login`(返回 authURL)、`GET /api/auth/oidc/callback`(code 兑换 → 建/取用户 → **颁发正式 api_token(90 天,与登录 token 同构)** → 重定向 `sanyunbuddy://auth?token=...` 给客户端 scheme;**URL 日志风险由 OS 协议拉起确认缓解,不缩短 token 时效**)
 配置键:issuer/client_id/client_secret/redirect_url
 **状态管理**:state + PKCE verifier 服务端存内存/session(重启失效,注明);校验 nonce;state 不匹配拒绝
 Run: 同上
@@ -773,7 +773,7 @@ Expected: 全部 PASS
 Run(依次,每步断言):
 ```bash
 # 1. 建超管(密码必须经 env 提供;缺失则启动失败)
-ZEOKEEL_ADMIN_PASSWORD='Admin@123456' bin/zeokeel-server -addr :8080 -data ./data --bootstrap-admin admin &
+ZEOKEEL_ADMIN_PASSWORD='Admin@123456' bin/sanyunbuddy-server -addr :8080 -data ./data --bootstrap-admin admin &
 TOKEN=$(curl -s -XPOST localhost:8080/api/auth/login -H 'Content-Type: application/json' \
   -d '{"username":"admin","password":"Admin@123456"}' | jq -r .token)
 # 1.5 启动配置(零配置核心:模型+默认模型+建议清单)
@@ -829,7 +829,7 @@ Run: `cd /data/zeokeel-next && mkdir -p desktop/src/{main,preload,renderer}`
 Create: `desktop/package.json`:
 ```json
 {
-  "name": "zeokeel-desktop",
+  "name": "sanyunbuddy-desktop",
   "version": "0.2.0",
   "main": "out/main/index.js",
   "scripts": {
@@ -858,7 +858,7 @@ Create: `desktop/electron.vite.config.ts` — main/preload 用 esbuild(外置 `e
 Create: `desktop/src/main/index.ts` — 创建 `BrowserWindow`(900x680,`webPreferences: { preload, contextIsolation: true, nodeIntegration: false, sandbox: true }`),开发环境加载 `process.env['ELECTRON_RENDERER_URL']`(electron-vite 注入),生产加载 `out/renderer/index.html`;`app.whenReady` → 创建窗口
 Create: `desktop/src/main/ipc.ts` — `registerIpcHandlers()` 纯函数:`ipcMain.handle('zeokeel:version', () => '0.2.0')`(handler 抽成纯函数、不依赖 Electron API,便于 Vitest 单测)
 Create: `desktop/src/preload/index.ts` — `contextBridge.exposeInMainWorld('zeokeel', { version: () => ipcRenderer.invoke('zeokeel:version') })`
-Create: `desktop/src/renderer/main.tsx` — React 渲染 `App.tsx`,`App.tsx` 显示 `window.zeokeel.version()`
+Create: `desktop/src/renderer/main.tsx` — React 渲染 `App.tsx`,`App.tsx` 显示 `window.sanyunbuddy.version()`
 Run: `cd desktop && npm run build`
 Expected: `desktop/out/main/index.js` 与 `desktop/out/renderer/index.html` 产出
 
@@ -1090,7 +1090,7 @@ Expected: 安装成功,Tailwind + shadcn 组件就绪(`components/ui/` 生成)
 
 - [ ] **Step 2: 状态层 + API 封装**
 
-Create: `desktop/src/renderer/src/api/zeokeel.ts` — 封装 `window.zeokeel.*`(chatAsk/onEvent/loadConversations/…),事件订阅 `window.zeokeel.onAgentEvent(cb)`(preload 的 ipcRenderer.on 包装,返回取消函数)
+Create: `desktop/src/renderer/src/api/zeokeel.ts` — 封装 `window.sanyunbuddy.*`(chatAsk/onEvent/loadConversations/…),事件订阅 `window.sanyunbuddy.onAgentEvent(cb)`(preload 的 ipcRenderer.on 包装,返回取消函数)
 Create: `desktop/src/renderer/src/stores/chat.ts`(Zustand):`conversations/messages/streaming/mode`,actions:`newConversation/loadConversation/sendMessage/onAgentEvent/appendDelta/selectConversation`
 Create: `desktop/src/renderer/src/stores/auth.ts`:`status/login/logout`
 Run: `cd desktop && npm run build`
@@ -1129,7 +1129,7 @@ Expected: 类型通过
 
 - [ ] **Step 2: Login 页 + OIDC 深链**
 
-Form:服务端 URL + 用户名 + 密码 + 登录按钮 + **"企业账号登录"(OIDC)入口**(打开系统浏览器走 `/api/auth/oidc/login`)+ 错误提示(401 → "用户名或密码错误";网络错误 → "无法连接服务器");**登录成功后自动拉取 bootstrap(模型/默认模型/建议清单)再进主界面——员工登录即用,无任何配置步骤**;**OIDC 深链处理**(`main/index.ts` 注册 `open-url`/`second-instance` 事件):`zeokeel://auth?token=...` → 解析 token → saveSession → 通知 renderer 进入主界面;**token 为正式 api_token,直接作为会话 token 使用**;`App.tsx` 用 `loadSession()` 判断初始路由
+Form:服务端 URL + 用户名 + 密码 + 登录按钮 + **"企业账号登录"(OIDC)入口**(打开系统浏览器走 `/api/auth/oidc/login`)+ 错误提示(401 → "用户名或密码错误";网络错误 → "无法连接服务器");**登录成功后自动拉取 bootstrap(模型/默认模型/建议清单)再进主界面——员工登录即用,无任何配置步骤**;**OIDC 深链处理**(`main/index.ts` 注册 `open-url`/`second-instance` 事件):`sanyunbuddy://auth?token=...` → 解析 token → saveSession → 通知 renderer 进入主界面;**token 为正式 api_token,直接作为会话 token 使用**;`App.tsx` 用 `loadSession()` 判断初始路由
 Run: `cd desktop && npm run build && npx electron .`,连本机服务端验证成功/失败分支
 Expected: 正常
 
@@ -1714,12 +1714,12 @@ git checkout master && git merge dev && git tag -a v0.3.0 -m "local capabilities
 
 `desktop/electron-builder.yml`:
 ```yaml
-appId: com.zeokeel.harness
-productName: ZeoKeel
+appId: com.sanyunbuddy.app
+productName: SanyunBuddy
 directories: { output: dist, buildResources: resources }
 files: [out/**, resources/**]        # resources 随包:OCR 语言包/图标
-protocols:                               # OIDC 回调 zeokeel://auth?token=... 需要
-  - name: ZeoKeel
+protocols:                               # OIDC 回调 sanyunbuddy://auth?token=... 需要
+  - name: SanyunBuddy
     schemes: [zeokeel]
 asarUnpack:                              # 原生模块与 wasm/模型必须解包
   - "**/*.node"
@@ -1859,7 +1859,7 @@ bash scripts/pkg-linux.sh
 #   windows-latest → npm test + electron-builder --win → zeokeel-setup.exe
 #   macos-14(arm64)→ npm test + electron-builder --mac(arm64/x64)→ zeokeel-arm64.dmg + zeokeel-x64.dmg
 #   ubuntu         → docker buildx build --platform linux/amd64 \
-#                      -t ghcr.io/zeokeel/zeokeel-harness-server:<tag> --push(amd64 镜像)
+#                      -t ghcr.io/xj4007/sanyunbuddy-server:<tag> --push(amd64 镜像)
 #                    + bash scripts/pkg-extension.sh → zeokeel-extension.zip
 #  全部产物上传 artifact/Release)
 git checkout master && git merge dev && git tag -a v0.4.0 -m "zeokeel desktop 0.4.0"
@@ -1870,7 +1870,7 @@ Expected: Linux 安装包在本机 `desktop/dist/`;win/mac(含 M 系列 arm64)�
 
 `Dockerfile`:多阶段——`golang:1.24` 构建(`CGO_ENABLED=0 GOOS=linux GOARCH=$TARGETARCH` + `go:embed webadmin/dist` 预构建传入)→ 运行镜像 `distroless` 或 `alpine`(含 `-data` 目录挂载卷、0700 权限说明);CI 用 `docker/build-push-action` + buildx QEMU 交叉构建双平台
 Run: `make docker-image` 本地验证单平台 + CI 验证双平台
-Expected: `ghcr.io/zeokeel/zeokeel-harness-server` 出现 `linux/amd64` 与 `linux/arm64` 两个平台标签
+Expected: `ghcr.io/xj4007/sanyunbuddy-server` 出现 `linux/amd64` 与 `linux/arm64` 两个平台标签
 
 - [ ] **Step 3: 浏览器插件包**
 
@@ -1978,7 +1978,7 @@ git commit -m "docs: changelog for 0.4.0"
 - 期间修复:用户组 JSON 数组拆分、mock 渠道缺失致 gateway 校验失败吞错
 
 ### UI 组件测试(Vitest + Testing Library + jsdom,`make test-ui`)
-- desktop renderer:ChatInput(9)/ArtifactsPanel(4)/Main(3)/Settings(3),window.zeokeel 桥统一 stub
+- desktop renderer:ChatInput(9)/ArtifactsPanel(4)/Main(3)/Settings(3),window.sanyunbuddy 桥统一 stub
 - webadmin:Gateway(4)/Knowledge(4)/Marketplace(3)/Users(3),request API mock
 - 经验:Radix Select item 选择在 jsdom 不可用 → 由浏览器 E2E 覆盖(组件测试断言选项渲染)
 

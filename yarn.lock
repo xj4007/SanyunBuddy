@@ -1263,9 +1263,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@deepseek-ai/dsh-client-ui-brand-official@patch:@deepseek-ai/dsh-client-ui-brand-official@npm%3A0.2.1-rc.2#./patches/dsh-client-ui-brand-official@0.2.1-rc.2.patch::locator=zeokeel-harness%40workspace%3A.":
+"@deepseek-ai/dsh-client-ui-brand-official@patch:@deepseek-ai/dsh-client-ui-brand-official@npm%3A0.2.1-rc.2#./patches/dsh-client-ui-brand-official@0.2.1-rc.2.patch::locator=sanyunbuddy%40workspace%3A.":
   version: 0.2.1-rc.2
-  resolution: "@deepseek-ai/dsh-client-ui-brand-official@patch:@deepseek-ai/dsh-client-ui-brand-official@npm%3A0.2.1-rc.2#./patches/dsh-client-ui-brand-official@0.2.1-rc.2.patch::version=0.2.1-rc.2&hash=f35417&locator=zeokeel-harness%40workspace%3A."
+  resolution: "@deepseek-ai/dsh-client-ui-brand-official@patch:@deepseek-ai/dsh-client-ui-brand-official@npm%3A0.2.1-rc.2#./patches/dsh-client-ui-brand-official@0.2.1-rc.2.patch::version=0.2.1-rc.2&hash=f35417&locator=sanyunbuddy%40workspace%3A."
   peerDependencies:
     "@deepseek-ai/cordis": ~4.0.5
   checksum: 10c0/b58a92b6f36e8c8d02f44f72bb968ae4333facdc35bca900c7fc945e85f67305a77ead42c68be0a72f6a38fc20f5b0df4e0ac4f9d9aad3d384520206c36be228
@@ -1644,14 +1644,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@deepseek-ai/dsh-client-ui-sidebar-documentpreview@patch:@deepseek-ai/dsh-client-ui-sidebar-documentpreview@npm%3A0.2.1-rc.2#./patches/dsh-client-ui-sidebar-documentpreview@0.2.1-rc.2.patch::locator=zeokeel-harness%40workspace%3A.":
+"@deepseek-ai/dsh-client-ui-sidebar-documentpreview@patch:@deepseek-ai/dsh-client-ui-sidebar-documentpreview@npm%3A0.2.1-rc.2#./patches/dsh-client-ui-sidebar-documentpreview@0.2.1-rc.2.patch::locator=sanyunbuddy%40workspace%3A.":
   version: 0.2.1-rc.2
-  resolution: "@deepseek-ai/dsh-client-ui-sidebar-documentpreview@patch:@deepseek-ai/dsh-client-ui-sidebar-documentpreview@npm%3A0.2.1-rc.2#./patches/dsh-client-ui-sidebar-documentpreview@0.2.1-rc.2.patch::version=0.2.1-rc.2&hash=ae7122&locator=zeokeel-harness%40workspace%3A."
+  resolution: "@deepseek-ai/dsh-client-ui-sidebar-documentpreview@patch:@deepseek-ai/dsh-client-ui-sidebar-documentpreview@npm%3A0.2.1-rc.2#./patches/dsh-client-ui-sidebar-documentpreview@0.2.1-rc.2.patch::version=0.2.1-rc.2&hash=68aeec&locator=sanyunbuddy%40workspace%3A."
   dependencies:
     "@deepseek-ai/schemastery": "npm:~3.18.5"
   peerDependencies:
     "@deepseek-ai/cordis": ~4.0.5
-  checksum: 10c0/5a643bcaec2d2f330ef65ec5cae05db80d1f8d297d34fbbbb9a242bbcb24c0325228533326825eb8b5f0f17941883c20c2c4767d7b61a89c267e7116d4d5fbea
+  checksum: 10c0/e4cb4dc37bc8018bfff4a4d147e6ecff254d99b62cd9ee9c70657357829d8ef32496056eebf993f2b714afb1d213412bb54b97c919ab1f489c2849d63bd14861
   languageName: node
   linkType: hard
 
@@ -2093,9 +2093,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@deepseek-ai/dsh-experimental-badge-skill-bundle@patch:@deepseek-ai/dsh-experimental-badge-skill-bundle@npm%3A0.2.1-rc.2#./patches/dsh-experimental-badge-skill-bundle@0.2.1-rc.2.patch::locator=zeokeel-harness%40workspace%3A.":
+"@deepseek-ai/dsh-experimental-badge-skill-bundle@patch:@deepseek-ai/dsh-experimental-badge-skill-bundle@npm%3A0.2.1-rc.2#./patches/dsh-experimental-badge-skill-bundle@0.2.1-rc.2.patch::locator=sanyunbuddy%40workspace%3A.":
   version: 0.2.1-rc.2
-  resolution: "@deepseek-ai/dsh-experimental-badge-skill-bundle@patch:@deepseek-ai/dsh-experimental-badge-skill-bundle@npm%3A0.2.1-rc.2#./patches/dsh-experimental-badge-skill-bundle@0.2.1-rc.2.patch::version=0.2.1-rc.2&hash=6a19a7&locator=zeokeel-harness%40workspace%3A."
+  resolution: "@deepseek-ai/dsh-experimental-badge-skill-bundle@patch:@deepseek-ai/dsh-experimental-badge-skill-bundle@npm%3A0.2.1-rc.2#./patches/dsh-experimental-badge-skill-bundle@0.2.1-rc.2.patch::version=0.2.1-rc.2&hash=6a19a7&locator=sanyunbuddy%40workspace%3A."
   dependencies:
     "@deepseek-ai/dsh-skill-badge": "npm:0.2.1-rc.2"
   peerDependencies:
@@ -2398,9 +2398,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@deepseek-ai/dsh-fs-local@patch:@deepseek-ai/dsh-fs-local@npm%3A0.2.1-rc.2#./patches/dsh-fs-local@0.2.1-rc.2.patch::locator=zeokeel-harness%40workspace%3A.":
+"@deepseek-ai/dsh-fs-local@patch:@deepseek-ai/dsh-fs-local@npm%3A0.2.1-rc.2#./patches/dsh-fs-local@0.2.1-rc.2.patch::locator=sanyunbuddy%40workspace%3A.":
   version: 0.2.1-rc.2
-  resolution: "@deepseek-ai/dsh-fs-local@patch:@deepseek-ai/dsh-fs-local@npm%3A0.2.1-rc.2#./patches/dsh-fs-local@0.2.1-rc.2.patch::version=0.2.1-rc.2&hash=7f4ac1&locator=zeokeel-harness%40workspace%3A."
+  resolution: "@deepseek-ai/dsh-fs-local@patch:@deepseek-ai/dsh-fs-local@npm%3A0.2.1-rc.2#./patches/dsh-fs-local@0.2.1-rc.2.patch::version=0.2.1-rc.2&hash=7f4ac1&locator=sanyunbuddy%40workspace%3A."
   dependencies:
     "@deepseek-ai/schemastery": "npm:~3.18.5"
     chokidar: "npm:5.0.0"
@@ -2945,9 +2945,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@deepseek-ai/dsh-mcp-client@patch:@deepseek-ai/dsh-mcp-client@npm%3A0.2.1-rc.2#./patches/dsh-mcp-client@0.2.1-rc.2.patch::locator=zeokeel-harness%40workspace%3A.":
+"@deepseek-ai/dsh-mcp-client@patch:@deepseek-ai/dsh-mcp-client@npm%3A0.2.1-rc.2#./patches/dsh-mcp-client@0.2.1-rc.2.patch::locator=sanyunbuddy%40workspace%3A.":
   version: 0.2.1-rc.2
-  resolution: "@deepseek-ai/dsh-mcp-client@patch:@deepseek-ai/dsh-mcp-client@npm%3A0.2.1-rc.2#./patches/dsh-mcp-client@0.2.1-rc.2.patch::version=0.2.1-rc.2&hash=444f23&locator=zeokeel-harness%40workspace%3A."
+  resolution: "@deepseek-ai/dsh-mcp-client@patch:@deepseek-ai/dsh-mcp-client@npm%3A0.2.1-rc.2#./patches/dsh-mcp-client@0.2.1-rc.2.patch::version=0.2.1-rc.2&hash=21d35f&locator=sanyunbuddy%40workspace%3A."
   dependencies:
     "@deepseek-ai/dsh-util-values": "npm:0.2.1-rc.2"
     "@deepseek-ai/schemastery": "npm:~3.18.5"
@@ -2967,7 +2967,7 @@ __metadata:
       optional: true
     "@deepseek-ai/dsh-system-prompt":
       optional: true
-  checksum: 10c0/bcc66b13158ce7ec0d94492f89d0b09237429614cea3132d3fee471778984bcf6944268f7098122b90320b8e0835e87d15c34265aadf9d2d1d4c7af259e7fbbe
+  checksum: 10c0/90e436860523d706ba513b7682414d50399e379c4396a3006928a328dc33fd9f5e43c397e1e3a192059bad5391eb819f575d1fb97672a08e5eff238a47299b21
   languageName: node
   linkType: hard
 
@@ -3333,9 +3333,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@deepseek-ai/dsh-sandbox-windows-acl@patch:@deepseek-ai/dsh-sandbox-windows-acl@npm%3A0.2.1-rc.2#./patches/dsh-sandbox-windows-acl@0.2.1-rc.2.patch::locator=zeokeel-harness%40workspace%3A.":
+"@deepseek-ai/dsh-sandbox-windows-acl@patch:@deepseek-ai/dsh-sandbox-windows-acl@npm%3A0.2.1-rc.2#./patches/dsh-sandbox-windows-acl@0.2.1-rc.2.patch::locator=sanyunbuddy%40workspace%3A.":
   version: 0.2.1-rc.2
-  resolution: "@deepseek-ai/dsh-sandbox-windows-acl@patch:@deepseek-ai/dsh-sandbox-windows-acl@npm%3A0.2.1-rc.2#./patches/dsh-sandbox-windows-acl@0.2.1-rc.2.patch::version=0.2.1-rc.2&hash=7f0f71&locator=zeokeel-harness%40workspace%3A."
+  resolution: "@deepseek-ai/dsh-sandbox-windows-acl@patch:@deepseek-ai/dsh-sandbox-windows-acl@npm%3A0.2.1-rc.2#./patches/dsh-sandbox-windows-acl@0.2.1-rc.2.patch::version=0.2.1-rc.2&hash=1526db&locator=sanyunbuddy%40workspace%3A."
   dependencies:
     "@deepseek-ai/dsh-lazy-require": "npm:0.2.1-rc.2"
     "@deepseek-ai/dsh-win32-process": "npm:0.2.1-rc.2"
@@ -3345,7 +3345,7 @@ __metadata:
     "@deepseek-ai/cordis": ~4.0.5
     "@deepseek-ai/dsh-skill": 0.2.1-rc.2
     "@deepseek-ai/dsh-subprocess": 0.2.1-rc.2
-  checksum: 10c0/a6af041688f762d1ebb3be7e992ffa33edbce6a000a4b693d1274f9077ac99d4f9c85da98412b19d242fa91f83731cc5b5e9da96040ad9f7066e58bd8ea02843
+  checksum: 10c0/7e92b9f72c06845b9b536ec6889b61f995f3938846719802b66f920bd16e103e2638b2f483fbfc6cd6d97ec8c0c23c3d20b8c451bf764ad7eda93ce1f5a43695
   languageName: node
   linkType: hard
 
@@ -3387,9 +3387,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@deepseek-ai/dsh-schedule@patch:@deepseek-ai/dsh-schedule@npm%3A0.2.1-rc.2#./patches/dsh-schedule@0.2.1-rc.2.patch::locator=zeokeel-harness%40workspace%3A.":
+"@deepseek-ai/dsh-schedule@patch:@deepseek-ai/dsh-schedule@npm%3A0.2.1-rc.2#./patches/dsh-schedule@0.2.1-rc.2.patch::locator=sanyunbuddy%40workspace%3A.":
   version: 0.2.1-rc.2
-  resolution: "@deepseek-ai/dsh-schedule@patch:@deepseek-ai/dsh-schedule@npm%3A0.2.1-rc.2#./patches/dsh-schedule@0.2.1-rc.2.patch::version=0.2.1-rc.2&hash=942c86&locator=zeokeel-harness%40workspace%3A."
+  resolution: "@deepseek-ai/dsh-schedule@patch:@deepseek-ai/dsh-schedule@npm%3A0.2.1-rc.2#./patches/dsh-schedule@0.2.1-rc.2.patch::version=0.2.1-rc.2&hash=cec9d4&locator=sanyunbuddy%40workspace%3A."
   dependencies:
     "@deepseek-ai/schemastery": "npm:~3.18.5"
     "@js-temporal/polyfill": "npm:0.5.1"
@@ -3408,7 +3408,7 @@ __metadata:
     "@deepseek-ai/dsh-tools": 0.2.1-rc.2
     "@deepseek-ai/dsh-typert-protocol": 0.2.1-rc.2
     "@deepseek-ai/dsh-workspace": 0.2.1-rc.2
-  checksum: 10c0/ef88cb4fd7c5439978a4d16b7069dc2f95b3bfc55cc9d83c7009fde355f361cbdb0abea62b3cda021a4842e5751f4fb8adf9dd1036f6ed0b323909591eb9a224
+  checksum: 10c0/aef03e83f8c5c34320fc791404602b7dcda963dce78ad89cad8e4bb3e07edf76c63d631b8d44edae71d5917d2b19eecacbd000337b45cf15b249fbbaf8ead779
   languageName: node
   linkType: hard
 
@@ -3967,13 +3967,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@deepseek-ai/dsh-skill-badge@patch:@deepseek-ai/dsh-skill-badge@npm%3A0.2.1-rc.2#./patches/dsh-skill-badge@0.2.1-rc.2.patch::locator=zeokeel-harness%40workspace%3A.":
+"@deepseek-ai/dsh-skill-badge@patch:@deepseek-ai/dsh-skill-badge@npm%3A0.2.1-rc.2#./patches/dsh-skill-badge@0.2.1-rc.2.patch::locator=sanyunbuddy%40workspace%3A.":
   version: 0.2.1-rc.2
-  resolution: "@deepseek-ai/dsh-skill-badge@patch:@deepseek-ai/dsh-skill-badge@npm%3A0.2.1-rc.2#./patches/dsh-skill-badge@0.2.1-rc.2.patch::version=0.2.1-rc.2&hash=10e4b6&locator=zeokeel-harness%40workspace%3A."
+  resolution: "@deepseek-ai/dsh-skill-badge@patch:@deepseek-ai/dsh-skill-badge@npm%3A0.2.1-rc.2#./patches/dsh-skill-badge@0.2.1-rc.2.patch::version=0.2.1-rc.2&hash=6c5a14&locator=sanyunbuddy%40workspace%3A."
   peerDependencies:
     "@deepseek-ai/cordis": ~4.0.5
     "@deepseek-ai/dsh-skill": 0.2.1-rc.2
-  checksum: 10c0/877b1a14ffb6d04db62e8e0743f95fdb8ecc0aae266c4e6a6ec0742f10889ce8de39535081d77faaf03d9931f7ab56c4f451125ef78a5b5930ddcb71f9ea1cec
+  checksum: 10c0/3af64eadd683e788ab39e7d3c3493f521a03e22452df3e165f147c18a6efb854a50ab28fcd39f221052caa27e3eb27ec14505f525946d4cd8ce4921052ee170d
   languageName: node
   linkType: hard
 
@@ -4193,9 +4193,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@deepseek-ai/dsh-subprocess-local@patch:@deepseek-ai/dsh-subprocess-local@npm%3A0.2.1-rc.2#./patches/dsh-subprocess-local@0.2.1-rc.2.patch::locator=zeokeel-harness%40workspace%3A.":
+"@deepseek-ai/dsh-subprocess-local@patch:@deepseek-ai/dsh-subprocess-local@npm%3A0.2.1-rc.2#./patches/dsh-subprocess-local@0.2.1-rc.2.patch::locator=sanyunbuddy%40workspace%3A.":
   version: 0.2.1-rc.2
-  resolution: "@deepseek-ai/dsh-subprocess-local@patch:@deepseek-ai/dsh-subprocess-local@npm%3A0.2.1-rc.2#./patches/dsh-subprocess-local@0.2.1-rc.2.patch::version=0.2.1-rc.2&hash=222aa5&locator=zeokeel-harness%40workspace%3A."
+  resolution: "@deepseek-ai/dsh-subprocess-local@patch:@deepseek-ai/dsh-subprocess-local@npm%3A0.2.1-rc.2#./patches/dsh-subprocess-local@0.2.1-rc.2.patch::version=0.2.1-rc.2&hash=385257&locator=sanyunbuddy%40workspace%3A."
   dependencies:
     "@deepseek-ai/dsh-lazy-require": "npm:0.2.1-rc.2"
     "@deepseek-ai/dsh-win32-process": "npm:0.2.1-rc.2"
@@ -4205,7 +4205,7 @@ __metadata:
     "@deepseek-ai/cordis": ~4.0.5
     "@deepseek-ai/dsh-subprocess": 0.2.1-rc.2
     "@deepseek-ai/dsh-timeout": 0.2.1-rc.2
-  checksum: 10c0/c980025c9726e67aca2904ca118e9f6d7dec5f2d0c86e6dec92ac2d6ff1f2449c5d72c5e1924ed6faa144af9e9097b8eeb98b3c45be07d1d1bbd6e25af11ccbf
+  checksum: 10c0/ef7804ed2209e49affc4e7a04beda609bfac41a14d16e59b7d545f0422c43918971e5c29033fe62872ce663b4de22bf984eee0c033eb399f7f2ee370ef9ba76d
   languageName: node
   linkType: hard
 
@@ -4558,9 +4558,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@deepseek-ai/dsh-tool-ralph@patch:@deepseek-ai/dsh-tool-ralph@npm%3A0.2.1-rc.2#./patches/dsh-tool-ralph@0.2.1-rc.2.patch::locator=zeokeel-harness%40workspace%3A.":
+"@deepseek-ai/dsh-tool-ralph@patch:@deepseek-ai/dsh-tool-ralph@npm%3A0.2.1-rc.2#./patches/dsh-tool-ralph@0.2.1-rc.2.patch::locator=sanyunbuddy%40workspace%3A.":
   version: 0.2.1-rc.2
-  resolution: "@deepseek-ai/dsh-tool-ralph@patch:@deepseek-ai/dsh-tool-ralph@npm%3A0.2.1-rc.2#./patches/dsh-tool-ralph@0.2.1-rc.2.patch::version=0.2.1-rc.2&hash=bc2ed8&locator=zeokeel-harness%40workspace%3A."
+  resolution: "@deepseek-ai/dsh-tool-ralph@patch:@deepseek-ai/dsh-tool-ralph@npm%3A0.2.1-rc.2#./patches/dsh-tool-ralph@0.2.1-rc.2.patch::version=0.2.1-rc.2&hash=bc2ed8&locator=sanyunbuddy%40workspace%3A."
   dependencies:
     "@deepseek-ai/schemastery": "npm:~3.18.5"
   peerDependencies:
@@ -4751,9 +4751,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@deepseek-ai/dsh-tool-workflow@patch:@deepseek-ai/dsh-tool-workflow@npm%3A0.2.1-rc.2#./patches/dsh-tool-workflow@0.2.1-rc.2.patch::locator=zeokeel-harness%40workspace%3A.":
+"@deepseek-ai/dsh-tool-workflow@patch:@deepseek-ai/dsh-tool-workflow@npm%3A0.2.1-rc.2#./patches/dsh-tool-workflow@0.2.1-rc.2.patch::locator=sanyunbuddy%40workspace%3A.":
   version: 0.2.1-rc.2
-  resolution: "@deepseek-ai/dsh-tool-workflow@patch:@deepseek-ai/dsh-tool-workflow@npm%3A0.2.1-rc.2#./patches/dsh-tool-workflow@0.2.1-rc.2.patch::version=0.2.1-rc.2&hash=55ef01&locator=zeokeel-harness%40workspace%3A."
+  resolution: "@deepseek-ai/dsh-tool-workflow@patch:@deepseek-ai/dsh-tool-workflow@npm%3A0.2.1-rc.2#./patches/dsh-tool-workflow@0.2.1-rc.2.patch::version=0.2.1-rc.2&hash=55ef01&locator=sanyunbuddy%40workspace%3A."
   dependencies:
     "@deepseek-ai/schemastery": "npm:~3.18.5"
   peerDependencies:
@@ -5077,9 +5077,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@deepseek-ai/dsh-web-app@patch:@deepseek-ai/dsh-web-app@npm%3A0.2.1-rc.2#./patches/dsh-web-app@0.2.1-rc.2.patch::locator=zeokeel-harness%40workspace%3A.":
+"@deepseek-ai/dsh-web-app@patch:@deepseek-ai/dsh-web-app@npm%3A0.2.1-rc.2#./patches/dsh-web-app@0.2.1-rc.2.patch::locator=sanyunbuddy%40workspace%3A.":
   version: 0.2.1-rc.2
-  resolution: "@deepseek-ai/dsh-web-app@patch:@deepseek-ai/dsh-web-app@npm%3A0.2.1-rc.2#./patches/dsh-web-app@0.2.1-rc.2.patch::version=0.2.1-rc.2&hash=89e4b8&locator=zeokeel-harness%40workspace%3A."
+  resolution: "@deepseek-ai/dsh-web-app@patch:@deepseek-ai/dsh-web-app@npm%3A0.2.1-rc.2#./patches/dsh-web-app@0.2.1-rc.2.patch::version=0.2.1-rc.2&hash=89e4b8&locator=sanyunbuddy%40workspace%3A."
   dependencies:
     "@deepseek-ai/dsh-agent-instructions": "npm:0.2.1-rc.2"
     "@deepseek-ai/dsh-agent-preset": "npm:0.2.1-rc.2"
@@ -5259,9 +5259,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@deepseek-ai/dsh-web-fetch-http@patch:@deepseek-ai/dsh-web-fetch-http@npm%3A0.2.1-rc.2#./patches/dsh-web-fetch-http@0.2.1-rc.2.patch::locator=zeokeel-harness%40workspace%3A.":
+"@deepseek-ai/dsh-web-fetch-http@patch:@deepseek-ai/dsh-web-fetch-http@npm%3A0.2.1-rc.2#./patches/dsh-web-fetch-http@0.2.1-rc.2.patch::locator=sanyunbuddy%40workspace%3A.":
   version: 0.2.1-rc.2
-  resolution: "@deepseek-ai/dsh-web-fetch-http@patch:@deepseek-ai/dsh-web-fetch-http@npm%3A0.2.1-rc.2#./patches/dsh-web-fetch-http@0.2.1-rc.2.patch::version=0.2.1-rc.2&hash=9649e1&locator=zeokeel-harness%40workspace%3A."
+  resolution: "@deepseek-ai/dsh-web-fetch-http@patch:@deepseek-ai/dsh-web-fetch-http@npm%3A0.2.1-rc.2#./patches/dsh-web-fetch-http@0.2.1-rc.2.patch::version=0.2.1-rc.2&hash=fc6a4b&locator=sanyunbuddy%40workspace%3A."
   dependencies:
     "@deepseek-ai/schemastery": "npm:~3.18.5"
     ipaddr.js: "npm:^2.5.0"
@@ -5271,7 +5271,7 @@ __metadata:
     "@deepseek-ai/dsh-http-proxy": 0.2.1-rc.2
     "@deepseek-ai/dsh-timeout": 0.2.1-rc.2
     "@deepseek-ai/dsh-web": 0.2.1-rc.2
-  checksum: 10c0/535e14091b32c8dd33c4c0dd7c34aacdf96f1469fe9df708ff16411c28635f8b952f2a1cb3eb49912761dab9d03c755c95bcca5c9ce81994df8dbb8a8bd7d612
+  checksum: 10c0/8cf7b703deec48f5b097586b7e0d9a3d069a0699632764dd0aeadb1b69dc8ccd34ee5561284b472d69220f40fbeed44cf4337bff78ab75e33aa4284592da27a1
   languageName: node
   linkType: hard
 
@@ -8905,9 +8905,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"app-builder-lib@patch:app-builder-lib@npm%3A26.15.3#./patches/app-builder-lib@26.15.3.patch::locator=zeokeel-harness%40workspace%3A.":
+"app-builder-lib@patch:app-builder-lib@npm%3A26.15.3#./patches/app-builder-lib@26.15.3.patch::locator=sanyunbuddy%40workspace%3A.":
   version: 26.15.3
-  resolution: "app-builder-lib@patch:app-builder-lib@npm%3A26.15.3#./patches/app-builder-lib@26.15.3.patch::version=26.15.3&hash=17e0f0&locator=zeokeel-harness%40workspace%3A."
+  resolution: "app-builder-lib@patch:app-builder-lib@npm%3A26.15.3#./patches/app-builder-lib@26.15.3.patch::version=26.15.3&hash=17e0f0&locator=sanyunbuddy%40workspace%3A."
   dependencies:
     "@electron/asar": "npm:3.4.1"
     "@electron/fuses": "npm:^1.8.0"
@@ -13470,6 +13470,35 @@ __metadata:
   languageName: node
   linkType: hard
 
+"sanyunbuddy@workspace:.":
+  version: 0.0.0-use.local
+  resolution: "sanyunbuddy@workspace:."
+  dependencies:
+    "@swc/core": "npm:1.16.20"
+    "@types/node": "npm:^22.20.0"
+    dependency-cruiser: "npm:18.7.0"
+    typescript: "npm:7.0.2"
+    yaml: "npm:^2.9.0"
+  dependenciesMeta:
+    "@deepseek-ai/dsh-subprocess-local":
+      built: true
+    "@google/genai":
+      built: false
+    electron:
+      built: true
+    electron-winstaller:
+      built: false
+    esbuild:
+      built: true
+    koffi:
+      built: true
+    node-pty:
+      built: true
+    protobufjs:
+      built: false
+  languageName: unknown
+  linkType: soft
+
 "sax@npm:^1.2.4":
   version: 1.6.1
   resolution: "sax@npm:1.6.1"
@@ -15151,35 +15180,6 @@ __metadata:
   checksum: 10c0/ca179aa83401aa0711f268fda38145a44c828e612a5f5265439efb5796cd63c46ca6b786bae3b74c75440a48518c36b5b23cba7fbb76ea8af5a9f85f830a5754
   languageName: node
   linkType: hard
-
-"zeokeel-harness@workspace:.":
-  version: 0.0.0-use.local
-  resolution: "zeokeel-harness@workspace:."
-  dependencies:
-    "@swc/core": "npm:1.16.20"
-    "@types/node": "npm:^22.20.0"
-    dependency-cruiser: "npm:18.7.0"
-    typescript: "npm:7.0.2"
-    yaml: "npm:^2.9.0"
-  dependenciesMeta:
-    "@deepseek-ai/dsh-subprocess-local":
-      built: true
-    "@google/genai":
-      built: false
-    electron:
-      built: true
-    electron-winstaller:
-      built: false
-    esbuild:
-      built: true
-    koffi:
-      built: true
-    node-pty:
-      built: true
-    protobufjs:
-      built: false
-  languageName: unknown
-  linkType: soft
 
 "zod-to-json-schema@npm:^3.25.1":
   version: 3.25.2

@@ -22,12 +22,12 @@ import {
   ZEOKEEL_SESSION_SERVICE,
   SESSION_CHANGED_EVENT,
   subscribeSessionChanges,
-  type ZeoKeelSessionProbe,
+  type SanyunBuddySessionProbe,
   type SessionEventContext,
 } from '../src/session-events.ts'
 
 /** 最小假上下文：记录订阅顺序、可注入服务。 */
-function contextOf(service?: ZeoKeelSessionProbe | undefined): SessionEventContext & {
+function contextOf(service?: SanyunBuddySessionProbe | undefined): SessionEventContext & {
   listeners: Array<(session: unknown) => void>
   subscribed: boolean
   emit(session: unknown): void

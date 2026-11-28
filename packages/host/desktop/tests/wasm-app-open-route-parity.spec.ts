@@ -80,7 +80,7 @@ describe('wasm 应用本机打开路由：跨包一致性', () => {
 describe('应用源 scheme 参数化：三个终点同源（§10/§16.1）', () => {
   it('客户端渲染层不再硬编码应用 scheme（只有渠道注入的运行期取值）', () => {
     const source = read('packages/client/wasm-apps/src/client/open-app.ts')
-    expect(source).not.toMatch(/['"`]zeokeel-app:['"`]/u)
+    expect(source).not.toMatch(/['"`]sanyunbuddy-app:['"`]/u)
     expect(source).not.toMatch(/APP_PROTOCOL = ['"`]/u)
   })
 
@@ -99,7 +99,7 @@ describe('应用源 scheme 参数化：三个终点同源（§10/§16.1）', () 
     expect(readyAt, 'main.ts 必须有 await app.whenReady()').toBeGreaterThan(-1)
     expect(registerAt).toBeLessThan(readyAt)
     // ③ 不得写死官方 scheme 字面量（缺省值只允许来自 desktop-channel.ts 的常量）。
-    expect(source).not.toMatch(/['"`]zeokeel-app['"`]/u)
+    expect(source).not.toMatch(/['"`]sanyunbuddy-app['"`]/u)
   })
 
   it('profile 注入的 config.appOriginScheme 与 main.ts / 渠道字段同源', () => {
@@ -110,7 +110,7 @@ describe('应用源 scheme 参数化：三个终点同源（§10/§16.1）', () 
     // 字段名逐字（渠道仓写的是 desktop.app_origin_scheme）。
     expect(channel).toContain('desktopRecord.app_origin_scheme')
     // 缺省值只有一个来源：DEFAULT_APP_ORIGIN_SCHEME（官方构建），且渠道包字段缺失时 fail-loud。
-    expect(channel).toMatch(/export const DEFAULT_APP_ORIGIN_SCHEME = 'zeokeel-app'/u)
+    expect(channel).toMatch(/export const DEFAULT_APP_ORIGIN_SCHEME = 'sanyunbuddy-app'/u)
     expect(channel).toContain('resolveAppOriginScheme')
     const host = read('packages/host/wasm-apps-host/src/index.ts')
     // 宿主只读路由把同一个 config 值回给渲染层（不是自己重新推导）。
@@ -124,7 +124,7 @@ describe('应用源 scheme 参数化：三个终点同源（§10/§16.1）', () 
   it('浏览器面按 surface 分流，且不含任何写死的渠道 scheme（CHN-3）', () => {
     for (const file of ['guard.ts', 'tools.ts', 'shell-pages.ts', 'credential-site.ts']) {
       const source = read(`packages/host/browser/src/${file}`)
-      expect(source, `${file} 不得写死渠道 scheme`).not.toMatch(/zeokeel-app/u)
+      expect(source, `${file} 不得写死渠道 scheme`).not.toMatch(/sanyunbuddy-app/u)
     }
     const guard = read('packages/host/browser/src/guard.ts')
     // 浏览器标签不得导航到应用 scheme（R2-P0-2）：默认 surface 是 browser-tab。

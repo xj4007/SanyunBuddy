@@ -59,7 +59,7 @@ func TestBuildAndReadRoundTrip(t *testing.T) {
 	if set.Has("nope.css") {
 		t.Fatalf("Has(nope.css) 必须为假：%v", set.List())
 	}
-	want := []string{"index.html", "static/app.css", "static/app.js", "static/logo.png", "zeokeel.app.json"}
+	want := []string{"index.html", "static/app.css", "static/app.js", "static/logo.png", "sanyunbuddy.app.json"}
 	if got := set.List(); strings.Join(got, ",") != strings.Join(want, ",") {
 		t.Fatalf("List = %v，期望 %v（必须按字典序）", got, want)
 	}
@@ -265,7 +265,7 @@ func TestBuildInjectsConfigAsReservedAsset(t *testing.T) {
 		t.Fatalf("Build: %v", err)
 	}
 	if bare.Has(limits.AppConfigFileName) {
-		t.Fatal("没有传入配置时不得注入 zeokeel.app.json")
+		t.Fatal("没有传入配置时不得注入 sanyunbuddy.app.json")
 	}
 }
 

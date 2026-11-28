@@ -3,7 +3,7 @@
  *
  * 两条纪律：
  *  1. **scheme 由桌面壳注入**（`channelProfilePatches` → 本行 config 的
- *     `deepLinkScheme`），本模块从不硬编码 `zeokeel://`，也从不自己读随包
+ *     `deepLinkScheme`），本模块从不硬编码 `sanyunbuddy://`，也从不自己读随包
  *     `channel.json`（tsdown 内联后那个路径会指向不存在的目录）。
  *  2. **严格校验**：未知 scheme / 非 `app` host / 多余的路径段 / 非法 app_id
  *     一律返回 null —— 调用方**丢弃**（记一条日志），绝不回落到"登录页"或
@@ -36,7 +36,7 @@ export interface AppDeepLink {
   /**
    * 规范化后的内部 URL（该应用的独立窗口加载的地址）。
    *
-   * **scheme 是参数**（§7.8/CHN-3）：这里曾经写死 `zeokeel-app://`，渠道客户端
+   * **scheme 是参数**（§7.8/CHN-3）：这里曾经写死 `sanyunbuddy-app://`，渠道客户端
    * 会打开一个自己都不认识的 origin。
    */
   readonly url: string
@@ -87,7 +87,7 @@ export function parseForeignAppDeepLink(raw: unknown): { scheme: string, appId: 
  * 接受 `//app/<id>` 与 `:/app/<id>` / `:///app/<id>` 三种书写（与桌面壳的
  * `parseDesktopDeepLink` 一致：`hostname` 为空时退回第一个路径段），但**只**
  * 接受恰好一段 path：`<scheme>://app/<id>/extra` 是畸形，不是"更深的应用路径"
- * （应用内部路由走 `zeokeel-app://` 协议，不走深链）。
+ * （应用内部路由走 `sanyunbuddy-app://` 协议，不走深链）。
  * @param raw - 候选串（来自 `zeokeel/deep-link` 事件）。
  * @param scheme - 本安装的深链 scheme（渠道包决定）。
  * @param appOriginScheme - 本安装的应用源 scheme（渠道包决定；用于构造内部 URL）。

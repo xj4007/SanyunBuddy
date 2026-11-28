@@ -139,7 +139,7 @@ func r25CompileChild(t *testing.T) string {
 			return
 		}
 		bin := filepath.Join(dir, compile.ChildBinaryName)
-		cmd := exec.Command("go", "build", "-o", bin, "./cmd/zeokeel-app-compile")
+		cmd := exec.Command("go", "build", "-o", bin, "./cmd/sanyunbuddy-app-compile")
 		cmd.Dir = root
 		cmd.Env = append(os.Environ(), "CGO_ENABLED=0")
 		if b, err := cmd.CombinedOutput(); err != nil {

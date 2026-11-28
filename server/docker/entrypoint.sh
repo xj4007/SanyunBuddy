@@ -28,29 +28,29 @@ fi
 
 # ---- 部署栈文件导出(交付面无外网/无仓库时的唯一来源) ----
 # 用法:
-#   docker run --rm -v /opt/zeokeel:/out -e ZEOKEEL_UNPACK_STACK=/out <image>
+#   docker run --rm -v /opt/sanyunbuddy:/out -e ZEOKEEL_UNPACK_STACK=/out <image>
 # 把镜像内的 compose + Caddyfile + .env.example + VERSION 落到宿主目录,
 # 使「一个镜像」自包含整套部署所需文件——部署说明(AI 文档)只需引用它们。
 UNPACK="${ZEOKEEL_UNPACK_STACK:-}"
 if [ -n "$UNPACK" ]; then
-  if [ ! -d /opt/zeokeel/deploy ]; then
-    echo "错误: 镜像内缺少 /opt/zeokeel/deploy" >&2; exit 1
+  if [ ! -d /opt/sanyunbuddy/deploy ]; then
+    echo "错误: 镜像内缺少 /opt/sanyunbuddy/deploy" >&2; exit 1
   fi
   mkdir -p "$UNPACK" 2>/dev/null || true
   # 先清掉**上一次导出**的生成物:cp -a 是合并语义,不清就会把旧版本一起留下——
   # 2026-09-10 升级实测:client/ 里同时存在两个版本的 dmg/exe/AppImage 与已下架的
   # deb(服务端会把它们当普通文件对外提供,虽然不在清单里)。
   # 只清本产品导出的**固定名字**,绝不碰用户数据与证书:
-  #   .env / zeokeel-data / pg-data / caddy-data / caddy-config / certs
+  #   .env / sanyunbuddy-data / pg-data / caddy-data / caddy-config / certs
   rm -rf "$UNPACK/client" 2>/dev/null || true
   rm -f "$UNPACK/VERSION" "$UNPACK/docker-compose.yml" "$UNPACK/.env.example" 2>/dev/null || true
   rm -f "$UNPACK"/Caddyfile.* 2>/dev/null || true
-  cp -a /opt/zeokeel/deploy/. "$UNPACK"/ 2>/dev/null || true
-  cp -a /opt/zeokeel/VERSION "$UNPACK"/VERSION 2>/dev/null || true
+  cp -a /opt/sanyunbuddy/deploy/. "$UNPACK"/ 2>/dev/null || true
+  cp -a /opt/sanyunbuddy/VERSION "$UNPACK"/VERSION 2>/dev/null || true
   # 客户端资产(镜像内已含,服务端直接对外提供;这里只是给离线部署顺手导出)
-  if [ -d /opt/zeokeel/client ]; then
+  if [ -d /opt/sanyunbuddy/client ]; then
     mkdir -p "$UNPACK/client" 2>/dev/null || true
-    cp -a /opt/zeokeel/client/. "$UNPACK"/client/ 2>/dev/null || true
+    cp -a /opt/sanyunbuddy/client/. "$UNPACK"/client/ 2>/dev/null || true
   fi
   # 导出目录可能由 root 拥有(宿主挂载),显式放开读权限便于后续 compose 读取
   chmod -R a+rX "$UNPACK" 2>/dev/null || true
@@ -60,6 +60,6 @@ if [ -n "$UNPACK" ]; then
 fi
 
 if [ "$(id -u)" = "0" ]; then
-  exec su-exec zeokeel /app/zeokeel-server "$@"
+  exec su-exec zeokeel /app/sanyunbuddy-server "$@"
 fi
-exec /app/zeokeel-server "$@"
+exec /app/sanyunbuddy-server "$@"

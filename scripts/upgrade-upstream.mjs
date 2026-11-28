@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * One-command upstream pin upgrade for the ZeoKeel Harness workspace.
+ * One-command upstream pin upgrade for the SanyunBuddy workspace.
  *
  * Replaces the manual rc.x dance: fetch tag -> checkout submodule -> rewrite
  * upstream.json -> bump every @deepseek-ai/dsh* dependency family -> migrate

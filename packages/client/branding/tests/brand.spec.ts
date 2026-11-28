@@ -58,7 +58,7 @@ describe('branding BrandName version label', () => {
   it('renders the v-prefixed version pill with the inverted brand tokens', () => {
     process.env[VERSION_KEY] = '1.2.3'
     const tree = BrandName()
-    expect(textOf(tree)).toBe('ZeoKeelv1.2.3')
+    expect(textOf(tree)).toBe('SanyunBuddyv1.2.3')
     const pill = elementsOf(tree).find(element => element.props.children === 'v1.2.3')
     expect(pill, 'the version pill must be rendered next to the product name').toBeDefined()
     // 胶囊取反色墨：`--dsw-alias-label-primary` / `-inverted` 是上游成对存在的
@@ -72,10 +72,10 @@ describe('branding BrandName version label', () => {
 
   it('omits the version pill when ZEOKEEL_PRODUCT_VERSION is unset or empty', () => {
     delete process.env[VERSION_KEY]
-    expect(textOf(BrandName())).toBe('ZeoKeel')
+    expect(textOf(BrandName())).toBe('SanyunBuddy')
     // 构建期 define 也可能注入空串：空版本号不得渲染出一个孤零零的 "v"。
     process.env[VERSION_KEY] = ''
-    expect(textOf(BrandName())).toBe('ZeoKeel')
+    expect(textOf(BrandName())).toBe('SanyunBuddy')
     expect(elementsOf(BrandName()).filter(element => element.props.children === 'v')).toEqual([])
   })
 
@@ -107,13 +107,13 @@ describe('branding brand shell surfaces (merged from @zeokeel/dsh-shell)', () =>
   it('OverlayBadge renders the product name', () => {
     const node = OverlayBadge()
     const texts = JSON.stringify(node.props.children)
-    expect(texts).toContain('ZeoKeel Harness')
+    expect(texts).toContain('SanyunBuddy')
   })
 
   it('AboutSection renders the product name and package identity', () => {
     const node = AboutSection()
     const texts = JSON.stringify(node.props.children)
-    expect(texts).toContain('ZeoKeel Harness')
+    expect(texts).toContain('SanyunBuddy')
     expect(texts).toContain('@zeokeel/dsh-branding')
   })
 

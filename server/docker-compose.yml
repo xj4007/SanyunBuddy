@@ -1,7 +1,7 @@
 # ============================================================
-# ZeoKeel Harness 服务端 Docker Compose 部署(单文件)
+# 三云Buddy 服务端 Docker Compose 部署(单文件)
 # ============================================================
-# 本文件是完整 compose:caddy(反代+TLS) + server(ZeoKeel 服务端)
+# 本文件是完整 compose:caddy(反代+TLS) + server(三云Buddy 服务端)
 # + postgres(内置 PostgreSQL 18),一个文件直接部署:
 #
 #   cp .env.example .env && docker compose up -d
@@ -30,11 +30,11 @@
 #
 # 服务与固定 IP(容器重建后不变):
 #   caddy(172.28.0.2)  唯一对外入口,HTTPS 反代 + TLS 终结
-#   server(172.28.0.3) ZeoKeel 服务端,仅 expose 8080 内网可达
+#   server(172.28.0.3) 三云Buddy 服务端,仅 expose 8080 内网可达
 #   postgres(172.28.0.4) 内置 PostgreSQL 18,不发布宿主机端口
 #
 # 数据目录(全部 ./ 当前目录 bind mount,升级不丢):
-#   ./zeokeel-data  master.key + 应用数据(0700)
+#   ./sanyunbuddy-data  master.key + 应用数据(0700)
 #   ./pg-data        PostgreSQL 数据(PG18 起容器内落 18/docker/ 子目录)
 #   ./caddy-data     Caddy 自动证书库(auto 模式)
 #   ./caddy-config   Caddy 配置
@@ -57,7 +57,7 @@ services:
       - ./caddy-data:/data
       - ./caddy-config:/config
     environment:
-      DOMAIN: ${DOMAIN:-zeokeel.example.com}
+      DOMAIN: ${DOMAIN:-sanyunbuddy.example.com}
     networks:
       zeokeel-net:
         ipv4_address: ${CADDY_IP:-172.28.0.2}
@@ -75,8 +75,8 @@ services:
         max-file: "3"
 
   server:
-    image: ${SERVER_IMAGE:-zeokeel-harness-server:latest}
-    container_name: zeokeel-server
+    image: ${SERVER_IMAGE:-sanyunbuddy-server:latest}
+    container_name: sanyunbuddy-server
     restart: unless-stopped
     # 仅内网可达(经 Caddy),不发布宿主机端口
     expose:
@@ -104,7 +104,7 @@ services:
       # 本部署所属渠道(beta / official / 品牌渠道 id)。
       #
       # **默认不设置**(`:-` 后面为空):渠道由**镜像自带的**声明决定
-      # (Dockerfile 的 ARG CHANNEL → ENV ZEOKEEL_CHANNEL + /opt/zeokeel/CHANNEL)。
+      # (Dockerfile 的 ARG CHANNEL → ENV ZEOKEEL_CHANNEL + /opt/sanyunbuddy/CHANNEL)。
       # 这里若写死 `:-official`,就会覆盖镜像里的渠道 —— 渠道化镜像会被当成
       # 官方部署,进而接受官方清单把自己的品牌洗掉(最严重的一类错)。
       # 只有确实要覆盖镜像声明时才在 .env 里显式设置,且服务端会校验它与
@@ -190,11 +190,11 @@ services:
       ZEOKEEL_MIGRATION_SLOW_MS: ${ZEOKEEL_MIGRATION_SLOW_MS:-}
       # 内置技能资产目录(随镜像发布,缺省就是镜像内位置;换成宿主机目录时
       # 同时解开下面注释掉的 ./skills 挂载)。
-      ZEOKEEL_SKILL_SEED_DIR: ${ZEOKEEL_SKILL_SEED_DIR:-/opt/zeokeel/skills}
+      ZEOKEEL_SKILL_SEED_DIR: ${ZEOKEEL_SKILL_SEED_DIR:-/opt/sanyunbuddy/skills}
       # 时区(日志与"按本地日"的账本口径)
       TZ: ${TZ:-Asia/Shanghai}
     volumes:
-      - ./zeokeel-data:/data
+      - ./sanyunbuddy-data:/data
     # DSN 由 PG_PASSWORD 派生(compose 对 command 是整组替换,必须写全——
     # 含 bootstrap-admin);PG_PASSWORD 用 :? 强制必填,缺失时 compose 直接报错
     command: ["--bootstrap-admin", "${ADMIN_USER:-admin}", "-db-driver", "pg", "-pg-dsn", "postgres://zeokeel:${PG_PASSWORD:?PG_PASSWORD must be set in .env}@postgres:5432/zeokeel"]

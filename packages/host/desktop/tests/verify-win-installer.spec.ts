@@ -27,8 +27,8 @@ function fixture(version = '2.0.0'): {
   const dist = join(root, 'dist')
   const unpacked = join(dist, 'win-unpacked')
   mkdirSync(unpacked, { recursive: true })
-  const installer = join(dist, `ZeoKeel-Harness-${version}-x64-Setup.exe`)
-  const application = join(unpacked, 'ZeoKeel Harness.exe')
+  const installer = join(dist, `SanyunBuddy-${version}-x64-Setup.exe`)
+  const application = join(unpacked, 'SanyunBuddy.exe')
   writeFileSync(installer, portableExecutable())
   writeFileSync(application, portableExecutable())
   // 许可证声明经 extraResources 落在 resources/（一键安装器不再有 license 页）。
@@ -52,8 +52,8 @@ function OFFICIAL_OPTIONS(desktopRoot: string): WindowsInstallerVerificationOpti
   return {
     desktopRoot,
     version: '2.0.0',
-    installerName: 'ZeoKeel-Harness-2.0.0-x64-Setup.exe',
-    applicationName: 'ZeoKeel Harness.exe',
+    installerName: 'SanyunBuddy-2.0.0-x64-Setup.exe',
+    applicationName: 'SanyunBuddy.exe',
   }
 }
 
@@ -71,7 +71,7 @@ describe('Windows installer artifact verification', () => {
     const value = fixture('1.9.0')
 
     expect(() => verifyWindowsInstaller(OFFICIAL_OPTIONS(value.root)))
-      .toThrow('ZeoKeel-Harness-2.0.0-x64-Setup.exe')
+      .toThrow('SanyunBuddy-2.0.0-x64-Setup.exe')
   })
 
   it('rejects an artifact without a Windows PE header', () => {
@@ -103,8 +103,8 @@ describe('许可证声明随包（一键安装器无 license 页）', () => {
     const options: WindowsInstallerVerificationOptions = {
       desktopRoot: root,
       version: '2.0.0',
-      installerName: `ZeoKeel-Harness-2.0.0-x64-Setup.exe`,
-      applicationName: 'ZeoKeel Harness.exe',
+      installerName: `SanyunBuddy-2.0.0-x64-Setup.exe`,
+      applicationName: 'SanyunBuddy.exe',
     }
     // 基线通过
     expect(verifyWindowsInstaller(options)).toEqual({ installerPath: installer, applicationPath: application })
@@ -120,8 +120,8 @@ describe('许可证声明的空/非文件形态（反证审查 D 的 K7/K9）', 
     const options: WindowsInstallerVerificationOptions = {
       desktopRoot: root,
       version: '2.0.0',
-      installerName: 'ZeoKeel-Harness-2.0.0-x64-Setup.exe',
-      applicationName: 'ZeoKeel Harness.exe',
+      installerName: 'SanyunBuddy-2.0.0-x64-Setup.exe',
+      applicationName: 'SanyunBuddy.exe',
     }
     const notice = join(root, 'dist', 'win-unpacked', 'resources', 'LICENSE')
     writeFileSync(notice, '')

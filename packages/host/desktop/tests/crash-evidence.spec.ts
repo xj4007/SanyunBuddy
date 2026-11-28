@@ -9,14 +9,14 @@ describe('desktop crash evidence', () => {
     const reporter = { start: vi.fn() }
 
     startDesktopCrashReporting(reporter, {
-      productName: 'ZeoKeel Harness',
+      productName: 'SanyunBuddy',
       version: '2.0.1',
       platform: 'win32',
       arch: 'x64',
     })
 
     expect(reporter.start).toHaveBeenCalledWith({
-      productName: 'ZeoKeel Harness',
+      productName: 'SanyunBuddy',
       uploadToServer: false,
       globalExtra: {
         appVersion: '2.0.1',

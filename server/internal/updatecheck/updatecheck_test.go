@@ -16,7 +16,7 @@ const manifestBody = `{
   "schema": 1,
   "channel_id": "official",
   "server": {"version": "2.6.0", "image_tag": "v2.6.0",
-             "image_ref": "ghcr.io/zeokeel/zeokeel-harness-server:v2.6.0"},
+             "image_ref": "ghcr.io/xj4007/sanyunbuddy-server:v2.6.0"},
   "client": {"version": "2.6.0"},
   "published_at": "2026-09-10T00:00:00Z"
 }`
@@ -190,7 +190,7 @@ func TestResolveEndpoint(t *testing.T) {
 	}{
 		{"default when unset", false, "", DefaultEndpointFor("example-brand")},
 		{"default follows the resolved channel", false, "", DefaultEndpointFor("example-brand")},
-		{"channel override", true, "https://release.zeokeel.com/example-brand/latest.json", "https://release.zeokeel.com/example-brand/latest.json"},
+		{"channel override", true, "https://download.sanyunbuddy.sycjlht.com/example-brand/latest.json", "https://download.sanyunbuddy.sycjlht.com/example-brand/latest.json"},
 		{"empty means unset, not disabled", true, "", DefaultEndpointFor("example-brand")},
 		{"off disables", true, "off", ""},
 		{"dash disables", true, "-", ""},
@@ -221,7 +221,7 @@ func TestDefaultEndpointFor(t *testing.T) {
 	if got := DefaultEndpointFor(OfficialChannel); got != DefaultEndpoint {
 		t.Fatalf("DefaultEndpointFor(official) = %q, want %q", got, DefaultEndpoint)
 	}
-	if got := DefaultEndpointFor(BetaChannel); got != "https://release.zeokeel.com/beta/latest.json" {
+	if got := DefaultEndpointFor(BetaChannel); got != "https://download.sanyunbuddy.sycjlht.com/beta/latest.json" {
 		t.Fatalf("DefaultEndpointFor(beta) = %q", got)
 	}
 }
@@ -410,9 +410,9 @@ func TestResolveChannel(t *testing.T) {
 		want     string
 		wantOK   bool
 	}{
-		{"explicit channel wins", "example-brand", "https://release.zeokeel.com/official/latest.json", "", "example-brand", true},
-		{"derive from endpoint path", "", "https://release.zeokeel.com/example-brand/latest.json", "", "example-brand", true},
-		{"derive beta from path", "", "https://release.zeokeel.com/beta/latest.json", "", "beta", true},
+		{"explicit channel wins", "example-brand", "https://download.sanyunbuddy.sycjlht.com/official/latest.json", "", "example-brand", true},
+		{"derive from endpoint path", "", "https://download.sanyunbuddy.sycjlht.com/example-brand/latest.json", "", "example-brand", true},
+		{"derive beta from path", "", "https://download.sanyunbuddy.sycjlht.com/beta/latest.json", "", "beta", true},
 		{"no config defaults official", "", "", "", OfficialChannel, true},
 		{"endpoint without channel segment", "", "https://example.test/latest.json", "", OfficialChannel, true},
 		// 2026-09-10:显式设了非法值不再静默变官方 —— 那是"渠道部署被官方清单
@@ -423,7 +423,7 @@ func TestResolveChannel(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Setenv(ChannelEnv, tc.channel)
 			t.Setenv(EndpointEnv, tc.endpoint)
-			// 标记文件走临时目录:测试机上不存在 /opt/zeokeel/CHANNEL。
+			// 标记文件走临时目录:测试机上不存在 /opt/sanyunbuddy/CHANNEL。
 			marker := filepath.Join(t.TempDir(), "CHANNEL")
 			if tc.marker != "" {
 				if err := os.WriteFile(marker, []byte(tc.marker), 0o644); err != nil {
@@ -451,7 +451,7 @@ func TestResolveChannel(t *testing.T) {
 // 隔离校验就形同虚设。
 func TestResolveChannelPrefersImageMarker(t *testing.T) {
 	t.Setenv(ChannelEnv, "")
-	t.Setenv(EndpointEnv, "https://release.zeokeel.com/official/latest.json")
+	t.Setenv(EndpointEnv, "https://download.sanyunbuddy.sycjlht.com/official/latest.json")
 	marker := filepath.Join(t.TempDir(), "CHANNEL")
 	if err := os.WriteFile(marker, []byte("example-brand\n"), 0o644); err != nil {
 		t.Fatalf("write marker: %v", err)

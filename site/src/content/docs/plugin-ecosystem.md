@@ -3,7 +3,7 @@ title: 插件生态
 description: 上游生态与本项目的关系、随包分发的插件清单、四条扩展路径的对比与选择，以及插件解决不了什么。
 ---
 
-ZeoKeel Harness 的插件生态不是一个市场，而是**一套组合约定 + 一份随包分发的清单**：上游提供框架与模块表，本项目把产品能力作为插件组合进去，第三方作者走同一条路径。这一页回答三个问题：现在到底装了哪些插件、要加一个能力该走四条路径里的哪条、哪些事插件做不到。
+三云Buddy 的插件生态不是一个市场，而是**一套组合约定 + 一份随包分发的清单**：上游提供框架与模块表，本项目把产品能力作为插件组合进去，第三方作者走同一条路径。这一页回答三个问题：现在到底装了哪些插件、要加一个能力该走四条路径里的哪条、哪些事插件做不到。
 
 ## 官方上游与本项目的关系
 
@@ -70,7 +70,7 @@ ZeoKeel Harness 的插件生态不是一个市场，而是**一套组合约定 +
 
 | | 插件 | 连接器（MCP） | 技能（SKILL.md） | 应用（WASM） |
 |---|---|---|---|---|
-| **你要写什么** | 一个 npm 包：`dsh.bundle.patch` + 可选的 `dsh.client` 浏览器 bundle | 一条标准 MCP 配置（`type` + `url`，或 `command`/`args`/`env`）+ 标题说明，不写代码 | 一个目录 + 带 frontmatter 的 `SKILL.md` | 一份静态前端 + 一个 `wasm32-wasip1` 模块 + `zeokeel.app.json` |
+| **你要写什么** | 一个 npm 包：`dsh.bundle.patch` + 可选的 `dsh.client` 浏览器 bundle | 一条标准 MCP 配置（`type` + `url`，或 `command`/`args`/`env`）+ 标题说明，不写代码 | 一个目录 + 带 frontmatter 的 `SKILL.md` | 一份静态前端 + 一个 `wasm32-wasip1` 模块 + `sanyunbuddy.app.json` |
 | **运行在哪** | 员工机器：Electron main 里的 DSH Host + 沙箱渲染进程 | MCP 服务自己那台机器；客户端作为 MCP 客户端连接 | 不运行；模型读文件后按它调用**已有**工具 | 服务端 wazero 沙箱执行；员工在客户端独立窗口打开 |
 | **能做到什么** | 注册模型工具与系统提示词、加同源 HTTP 路由、加界面面板与槽位、接本地能力（子进程 / 文件 / 托盘）、提供 Cordis 服务供别的插件复用 | 把外部系统的能力以工具形式交给模型；认证自动判定（有 tokenFields → 静态 token，streamable-http → OAuth + 动态注册，否则免凭据），令牌自动续期 | 把流程、口径、话术、检查清单固化成可复用的指引；项目级与用户级多个技能根都会被扫描；可经能力中心上传、审核、按部门授权 | 给业务同事一个自建小工具：一个应用库、一份随包静态资源、宿主调用（读资源 / 日志 / SQL），外加客户端 AI loop |
 | **做不到什么** | 跨包客户端值 import；给自己扩权；绕过服务端鉴权与计费；把未登记的原生依赖带进包 | 只能提供 MCP 服务已实现的能力；客户端对它的出站与凭据有硬策略（拒绝的环境变量键、地址段管控） | 技能本身不新增任何能力：不加工具、不改权限、不装依赖 | 不能主动发起网络请求、不能读写文件、不能开线程或定时器；同一应用内数据对所有用户共享；名单改动 = 发新版 |
@@ -99,4 +99,4 @@ ZeoKeel Harness 的插件生态不是一个市场，而是**一套组合约定 +
 - [插件开发](/plugin-development/) — 从零写一个插件、本地调试、打进客户端或装到服务端
 - [系统架构](/architecture/) — 三层拓扑与启动顺序
 - [桌面客户端](/desktop/) — 用户侧的插件管理、随包运行时与出站策略
-- [Community Fabric (RFC 草案，仓库)](https://github.com/zeokeel/ZeoKeel-Harness/tree/master/community/fabric) — 插件 Manifest、Capability、Host Descriptor 与事件草案
+- [Community Fabric (RFC 草案，仓库)](https://github.com/xj4007/SanyunBuddy/tree/master/community/fabric) — 插件 Manifest、Capability、Host Descriptor 与事件草案

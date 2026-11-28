@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "packageManager": "yarn@4.18.0",
-  "description": "ZeoKeel Harness official website, blog, and wiki",
+  "description": "SanyunBuddy official website, blog, and wiki",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",

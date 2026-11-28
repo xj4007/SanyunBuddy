@@ -140,9 +140,9 @@ afterEach(async () => {
 /** 造一份本机已装技能（能力中心聚合面据它以磁盘事实补 installed/origin）。 */
 async function seedInstalled(name: string): Promise<void> {
   const dir = join(home, 'skills', name)
-  await mkdir(join(dir, '.zeokeel'), { recursive: true })
+  await mkdir(join(dir, '.sanyunbuddy'), { recursive: true })
   await writeFile(join(dir, 'SKILL.md'), `---\nname: ${name}\ndescription: mine\n---\n\nbody\n`)
-  await writeFile(join(dir, '.zeokeel', 'release.json'), `${JSON.stringify({
+  await writeFile(join(dir, '.sanyunbuddy', 'release.json'), `${JSON.stringify({
     appId: name, version: '1.0.0', channel: 'org', installedAt: '2026-09-01T00:00:00.000Z',
   }, null, 2)}\n`)
 }

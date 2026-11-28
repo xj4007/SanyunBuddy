@@ -73,7 +73,7 @@ describe('manifest-precheck 预检文案（能力中心面板可见）', () => {
       [precheckSkillPackage(skillMd({ name: 'other-skill' }), 'demo-skill', [], 'en'), PrecheckCode.IdentityMismatch],
       [precheckSkillPackage(skillMd({ version: '"1.0"' }), 'demo-skill', [], 'en'), PrecheckCode.InvalidVersion],
       [precheckSkillPackage(skillMd({ title: 'x'.repeat(101) }), 'demo-skill', [], 'en'), PrecheckCode.FieldTooLong],
-      [precheckSkillPackage(skillMd(), 'demo-skill', ['.zeokeel/release.json'], 'en'), PrecheckCode.ProvenanceForbidden],
+      [precheckSkillPackage(skillMd(), 'demo-skill', ['.sanyunbuddy/release.json'], 'en'), PrecheckCode.ProvenanceForbidden],
     ]
     for (const [issues, code] of cases) {
       const hit = issues.find((i) => i.code === code)

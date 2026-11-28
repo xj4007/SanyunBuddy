@@ -1,14 +1,14 @@
 {
   "name": "dsh-plugin-desktop",
   "version": "2.11.5",
-  "description": "ZeoKeel Harness: an Electron shell composed as a DeepSeek Harness Cordis plugin",
+  "description": "SanyunBuddy: an Electron shell composed as a DeepSeek Harness Cordis plugin",
   "license": "MIT",
   "publishConfig": {
     "registry": "https://registry.npmjs.org"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/zeokeel/ZeoKeel-Harness.git",
+    "url": "git+https://github.com/xj4007/SanyunBuddy.git",
     "directory": "packages/host/desktop"
   },
   "type": "module",
@@ -362,8 +362,8 @@
     "ws": "^8.21.3"
   },
   "build": {
-    "appId": "com.zeokeel.harness",
-    "productName": "ZeoKeel Harness",
+    "appId": "com.sanyunbuddy.app",
+    "productName": "SanyunBuddy",
     "electronLanguages": [
       "zh-CN",
       "zh_CN",
@@ -371,9 +371,9 @@
     ],
     "protocols": [
       {
-        "name": "ZeoKeel Harness Deep Link",
+        "name": "SanyunBuddy Deep Link",
         "schemes": [
-          "zeokeel"
+          "sanyunbuddy"
         ]
       }
     ],
@@ -524,12 +524,12 @@
       "category": "public.app-category.developer-tools",
       "hardenedRuntime": true,
       "icon": "build/app-icon-mac.png",
-      "artifactName": "ZeoKeel-Harness-${version}-mac.${ext}",
+      "artifactName": "SanyunBuddy-${version}-mac.${ext}",
       "notarize": true,
       "entitlements": "scripts/macos-entitlements.plist",
       "entitlementsInherit": "scripts/macos-entitlements.plist",
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "ZeoKeel Harness 使用麦克风把你的语音转写为输入框里的文字；录音只在本机识别，不会上传。"
+        "NSMicrophoneUsageDescription": "SanyunBuddy 使用麦克风把你的语音转写为输入框里的文字；录音只在本机识别，不会上传。"
       }
     },
     "win": {
@@ -541,7 +541,7 @@
           ]
         }
       ],
-      "artifactName": "ZeoKeel-Harness-${version}-${arch}-Portable.${ext}",
+      "artifactName": "SanyunBuddy-${version}-${arch}-Portable.${ext}",
       "icon": "build/app-icon.png"
     },
     "nsis": {
@@ -558,8 +558,8 @@
       ],
       "differentialPackage": false,
       "useZip": true,
-      "shortcutName": "ZeoKeel Harness",
-      "artifactName": "ZeoKeel-Harness-${version}-${arch}-Setup.${ext}"
+      "shortcutName": "SanyunBuddy",
+      "artifactName": "SanyunBuddy-${version}-${arch}-Setup.${ext}"
     },
     "linux": {
       "target": [
@@ -577,10 +577,10 @@
         }
       ],
       "icon": "build/app-icon.png",
-      "artifactName": "ZeoKeel-Harness-${version}-${arch}.${ext}",
+      "artifactName": "SanyunBuddy-${version}-${arch}.${ext}",
       "category": "Development",
-      "maintainer": "zeokeel",
-      "synopsis": "ZeoKeel Harness",
+      "maintainer": "sanyunbuddy",
+      "synopsis": "SanyunBuddy",
       "files": [
         "!**/node_modules/@img/sharp-linux-arm64/**",
         "!**/node_modules/@img/sharp-linux-arm/**",

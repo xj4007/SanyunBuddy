@@ -59,7 +59,7 @@ const (
 	// skillDirRelPath 是内置技能目录（仓库根相对）。源头只有这一个 ——
 	// 技能源就在服务端仓库内的 `server/skills/`（2026-09-19 从客户端 vendored 包
 	// packages/vendor/memory-evolve 搬来）：随服务端镜像分发
-	// （server/Dockerfile 直接 COPY 进 /opt/zeokeel/skills），由员工在客户端
+	// （server/Dockerfile 直接 COPY 进 /opt/sanyunbuddy/skills），由员工在客户端
 	// 能力中心按需安装。**不在客户端包里**，也不再由 COI 同步链路落盘。
 	skillDirRelPath     = "server/skills/app-builder"
 	skillLimitsRelPath  = skillDirRelPath + "/references/limits.md"
@@ -924,10 +924,10 @@ var placeholderHostRe = regexp.MustCompile(`\b[a-z0-9][a-z0-9.-]*\.(?:com|cn|net
 func checkHostnamesArePlaceholders(t *testing.T, rel, text string) {
 	t.Helper()
 	allowed := map[string]bool{
-		"harness.example.com": true,
-		"notes.example.com":   true,
-		"example.com":         true,
-		"zeokeel.app.json":    false, // 文件名，不是主机名（下面按后缀放过）
+		"harness.example.com":  true,
+		"notes.example.com":    true,
+		"example.com":          true,
+		"sanyunbuddy.app.json": false, // 文件名，不是主机名（下面按后缀放过）
 	}
 	for _, host := range placeholderHostRe.FindAllString(text, -1) {
 		if strings.HasSuffix(host, ".example.com") || host == "example.com" {
@@ -936,7 +936,7 @@ func checkHostnamesArePlaceholders(t *testing.T, rel, text string) {
 		if allowed[host] {
 			continue
 		}
-		// 形如 notes.example.com 之外的都拒；`zeokeel.app.json` 这类文件名由
+		// 形如 notes.example.com 之外的都拒；`sanyunbuddy.app.json` 这类文件名由
 		// 调用方在文本里以反引号包裹，正则可能命中 ⇒ 用扩展名白名单放过。
 		if strings.HasSuffix(host, ".json") || strings.HasSuffix(host, ".md") || strings.HasSuffix(host, ".go") {
 			continue

@@ -11,7 +11,7 @@ import type { Session } from '../src/server-connector/config.ts'
  * 缺陷:deep-link.ts 新增的「未登录时只接受本机登录页正在等待的那台服务端」
  * 守卫(`noteBrowserLoginStarted`)在真实构建里**没有任何生产调用方** ——
  * `loginPageReportsPending` 恒为 false、判定分支不可达,新 API 只有测试在
- * 调用。真实部署形态下(https 攻击者域名),伪造的 `zeokeel://auth?token=…&
+ * 调用。真实部署形态下(https 攻击者域名),伪造的 `sanyunbuddy://auth?token=…&
  * server=https://attacker.example` 仍把真 token 发给攻击者并采纳其会话,且零告警。
  *
  * 关键架构事实(决定了接线的形状):登录页 HTML 由**宿主进程**经本地 HTTP 服务
@@ -311,7 +311,7 @@ async function hostHarness(config: Partial<Config> = {}, current: Session | null
     },
     logger: { info: () => {}, warn: (m: string) => { warns.push(String(m)) }, error: () => {} },
   } as unknown as Context
-  link.installDeepLinkListener(linkCtx, (session) => { applied.push(session) }, () => current, 'zeokeel')
+  link.installDeepLinkListener(linkCtx, (session) => { applied.push(session) }, () => current, 'sanyunbuddy')
 
   vi.stubGlobal('fetch', vi.fn(async (input: unknown, init?: { headers?: Record<string, string> }) => {
     const headers = init?.headers ?? {}
@@ -344,7 +344,7 @@ async function hostHarness(config: Partial<Config> = {}, current: Session | null
 
 /** 触发一次伪造深链并等它跑完(预验证是 fire-and-forget)。 */
 async function fireAndSettle(fire: (url: string) => void, server: string): Promise<void> {
-  fire(`zeokeel://auth?token=REAL-EMPLOYEE-TOKEN&server=${encodeURIComponent(server)}&user=eve`)
+  fire(`sanyunbuddy://auth?token=REAL-EMPLOYEE-TOKEN&server=${encodeURIComponent(server)}&user=eve`)
   await new Promise((r) => setTimeout(r, 60))
 }
 
@@ -543,8 +543,8 @@ describe('宿主侧的待登录目标登记(srvcore-1 客户端一半接线)', (
     expect(h.gateway.every((c) => new URL(c.url).hostname === 'harness.example')).toBe(true)
 
     // 缺 server / server 为空:token 无处可挂,同样必须拒绝且零出站。
-    h.fire('zeokeel://auth?token=REAL-EMPLOYEE-TOKEN&user=eve')
-    h.fire('zeokeel://auth?token=REAL-EMPLOYEE-TOKEN&server=&user=eve')
+    h.fire('sanyunbuddy://auth?token=REAL-EMPLOYEE-TOKEN&user=eve')
+    h.fire('sanyunbuddy://auth?token=REAL-EMPLOYEE-TOKEN&server=&user=eve')
     await new Promise((r) => setTimeout(r, 60))
     expect(h.applied).toHaveLength(3)
     expect(h.warns.join(' ')).toContain('without server/user')

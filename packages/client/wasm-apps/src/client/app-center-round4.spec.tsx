@@ -35,8 +35,8 @@ import { setActiveLocale } from './locales.ts'
 // React 18.3 在非测试构建下要求这个全局标记才认 `act()`。
 ;(globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
-const APP_SCHEME = 'zeokeel-app'
-const CHANNEL: AppChannel = { appOriginScheme: APP_SCHEME, deepLinkScheme: 'zeokeel', productName: 'ZeoKeel' }
+const APP_SCHEME = 'sanyunbuddy-app'
+const CHANNEL: AppChannel = { appOriginScheme: APP_SCHEME, deepLinkScheme: 'sanyunbuddy', productName: 'SanyunBuddy' }
 const appURL = (appId: string, path = '/'): string => `${APP_SCHEME}://${appId}${path}`
 
 /** 额度/用量词表（R36：这一页一个都不许有，详情视图与 AI 面板一起查）。 */
@@ -85,7 +85,7 @@ let closing: number
  * 一个只答目录的本机 fetch（渠道/身份由面板注入的 loader 提供）。
  *
  * **持有性证明的引导端点默认答掉**（§22.2 R2）：`open` 与 `channel` 都要带
- * `X-ZeoKeel-Host-Proof`，没有令牌时客户端**不发业务请求**。用例仍可用 `reply` 覆盖它。
+ * `X-SanyunBuddy-Host-Proof`，没有令牌时客户端**不发业务请求**。用例仍可用 `reply` 覆盖它。
  */
 function stubCatalog(reply: (url: string, init: RequestInit) => Response | Promise<Response>): void {
   vi.stubGlobal('fetch', vi.fn(async (input: unknown, init?: RequestInit) => {
@@ -554,11 +554,11 @@ describe('分享/复制链接（F6 + §19 Q6 的 fail-closed）', () => {
     const buttons = container.querySelectorAll('.zeokeel-app-center-copy-link')
     expect(buttons).toHaveLength(3)
     await click('.zeokeel-app-center-copy-link')
-    expect(copied).toEqual(['zeokeel://app/shift-notes'])
+    expect(copied).toEqual(['sanyunbuddy://app/shift-notes'])
     const feedback = container.querySelector('[data-role="copy-feedback"]')
     expect(feedback).not.toBeNull()
     expect(feedback!.getAttribute('data-ok')).toBe('true')
-    expect(feedback!.textContent).toContain('zeokeel://app/shift-notes')
+    expect(feedback!.textContent).toContain('sanyunbuddy://app/shift-notes')
   })
 
   /**

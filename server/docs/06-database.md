@@ -374,7 +374,7 @@ idx_usage_user_cost`。写路径 `RecordUsage*` 先 ensure 当月分区。
 - `apps(kind, app_id, title, description, owner, channel, enabled, official, created_at, updated_at,
   purpose, data_sensitivity, config_json, current_release_id, frozen_at, deleted_at)`，
   `PRIMARY KEY (kind, app_id)`；`kind ∈ {skill, agent, wasm_app}`、`channel ∈ {market, org, wasm}`
-  （0069 放开 CHECK 并给 WASM 应用平台复用本表：`config_json` 存 `zeokeel.app.json`、
+  （0069 放开 CHECK 并给 WASM 应用平台复用本表：`config_json` 存 `sanyunbuddy.app.json`、
   `frozen_at`/`deleted_at` 承载冻结与软删；0071 删掉 `visible` 列 —— 访问模式只存
   `config_json.access`）。`owner` = **首个成功发布者**（0053 的 `COALESCE(NULLIF(owner,''),…)`
   语义：一经写入不被后续发布改写）；0059 起官方内容 `official=1` 且 `owner=''`。

@@ -111,7 +111,7 @@ describe('channel-sync built-in brand (未登录/服务端不可达时的显示�
     emitSession(null)
     await Promise.resolve()
     expect(emitted).toEqual([brandChannel(BRAND)])
-    expect(JSON.stringify(emitted)).not.toContain('ZeoKeel')
+    expect(JSON.stringify(emitted)).not.toContain('SanyunBuddy')
   })
 
   it('keeps the official built-in content when no channel brand is injected', async () => {

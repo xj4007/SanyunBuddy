@@ -1,6 +1,6 @@
 ---
 title: Air-gapped deployment
-description: 'Deploying and upgrading ZeoKeel Harness when the server or employee machines cannot reach the internet: bypass fetching, verification, internal mirrors and the semantics of the update check switch.'
+description: 'Deploying and upgrading SanyunBuddy when the server or employee machines cannot reach the internet: bypass fetching, verification, internal mirrors and the semantics of the update check switch.'
 ---
 
 The product's main form is enterprise intranet deployment, so "does it work offline" breaks down into
@@ -29,7 +29,7 @@ trust → criteria → failure behaviour.
 | Who | Needs internet? | Notes |
 |---|---|---|
 | **Employee machines** | **Not at all** | Client installers and update packages are delivered by the enterprise server (see [Client delivery & updates](/en/deployment/client-delivery/)) |
-| **The enterprise server** | Only for "checking for updates + downloading images" | Reaching `release.zeokeel.com` is enough; in a fully isolated environment use the bypass on this page |
+| **The enterprise server** | Only for "checking for updates + downloading images" | Reaching `download.sanyunbuddy.sycjlht.com` is enough; in a fully isolated environment use the bypass on this page |
 | The deployed runtime | No | The server depends on no external service; upstream models are configured by administrators on the gateway page |
 
 ## Design trade-offs
@@ -51,7 +51,7 @@ the semantics have to be explicit.
 the previous one) on the update server: image archives are large (GB-range, since they contain the
 installers for all three platforms) and the update server's free tier is 10 GB — the retained count times
 the channel count *is* the footprint. One previous version is enough for a rollback; older versions
-come from the [GitHub Releases](https://github.com/zeokeel/ZeoKeel-Harness/releases) page (the public
+come from the [GitHub Releases](https://github.com/xj4007/SanyunBuddy/releases) page (the public
 channels' complete archive).
 
 ## Procedure
@@ -60,13 +60,13 @@ channels' complete archive).
 
 ```bash
 # 1) Read the version (authoritative fields: server.version / server.image_tag)
-curl -fsS https://release.zeokeel.com/<channel>/latest.json
+curl -fsS https://download.sanyunbuddy.sycjlht.com/<channel>/latest.json
 
 # 2) Download the image archive and the checksum file
 VER=<version>         # ← use server.version from the manifest (without v)
-curl -fL -o zeokeel-server-${VER}-amd64.zip \
-  "https://release.zeokeel.com/<channel>/releases/${VER}/zeokeel-server-${VER}-amd64.zip"
-curl -fL -O "https://release.zeokeel.com/<channel>/releases/${VER}/SHA256SUMS"
+curl -fL -o sanyunbuddy-server-${VER}-amd64.zip \
+  "https://download.sanyunbuddy.sycjlht.com/<channel>/releases/${VER}/sanyunbuddy-server-${VER}-amd64.zip"
+curl -fL -O "https://download.sanyunbuddy.sycjlht.com/<channel>/releases/${VER}/SHA256SUMS"
 
 # 3) Verify (once here, and again after carrying it inside)
 sha256sum -c SHA256SUMS
@@ -85,19 +85,19 @@ download succeeded".
 
 ```bash
 # Copy to the target host (scp shown; a USB stick or jump host works the same way)
-scp zeokeel-server-${VER}-amd64.zip SHA256SUMS <user>@<target host>:/tmp/
+scp sanyunbuddy-server-${VER}-amd64.zip SHA256SUMS <user>@<target host>:/tmp/
 
 # On the target host: verify first, then import
 ssh <user>@<target host>
 cd /tmp && sha256sum -c SHA256SUMS
-unzip -p zeokeel-server-${VER}-amd64.zip image.tar | docker load
+unzip -p sanyunbuddy-server-${VER}-amd64.zip image.tar | docker load
 ```
 
 If the host has no `unzip`, the Python standard library replaces it:
 
 ```bash
 python3 -c 'import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extract("image.tar")' \
-  zeokeel-server-${VER}-amd64.zip
+  sanyunbuddy-server-${VER}-amd64.zip
 docker load -i image.tar
 ```
 
@@ -106,7 +106,7 @@ After import the deployment steps are identical to the online case: see
 [Upgrade, backup & rollback](/en/deployment/upgrade/); the only difference is that step 4's image comes
 from the archive carried in.
 
-**Criterion**: `docker run --rm --entrypoint /app/zeokeel-server zeokeel-harness-server:<version> --version`
+**Criterion**: `docker run --rm --entrypoint /app/sanyunbuddy-server sanyunbuddy-server:<version> --version`
 prints `<version>`. Do not judge the version from `docker images`.
 
 ### 3. Disable or rework the update check
@@ -139,8 +139,8 @@ A fully isolated deployment has no "new version available" hint, so version anch
 two places by hand:
 
 ```bash
-cat /opt/zeokeel/VERSION                                     # currently deployed version
-docker exec zeokeel-server /app/zeokeel-server --version    # running version
+cat /opt/sanyunbuddy/VERSION                                     # currently deployed version
+docker exec sanyunbuddy-server /app/sanyunbuddy-server --version    # running version
 ```
 
 Both should equal the target version written during the last upgrade. If they differ, the last upgrade

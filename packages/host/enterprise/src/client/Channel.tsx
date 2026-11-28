@@ -160,7 +160,7 @@ export const BRAND_NAME_TEXT_STYLE = {
  * 两条约束，缺一个就出事（2026-09-11 现场）：
  *  1. **用短名**（`client.short_name`）—— 服务端不下发这一项，它是随包品牌独有的
  *     字段（`/api/zeokeel/channel` 出口会把它叠回来）；拿不到就会回落到显示名
- *     "ZeoKeel Harness"，在 184px 的行里折成两行。
+ *     （官方渠道两者同为 "SanyunBuddy"，渠道的显示名可以长到 184px 的行装不下）。
  *  2. **不折行**：见上面两个样式常量。
  */
 export function BrandName() {

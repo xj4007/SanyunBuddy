@@ -1,4 +1,4 @@
-/** Headless smoke for the complete published ZeoKeel Harness profile and renderer manifest. */
+/** Headless smoke for the complete published SanyunBuddy profile and renderer manifest. */
 
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'

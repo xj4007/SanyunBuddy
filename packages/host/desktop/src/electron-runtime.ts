@@ -6,7 +6,7 @@
  * native 文案（托盘/通知/弹窗/失败页）一律经 `this.productName`，渠道构建下
  * 那里是渠道自己的名字。
  */
-const OFFICIAL_PRODUCT_NAME = 'ZeoKeel Harness'
+const OFFICIAL_PRODUCT_NAME = 'SanyunBuddy'
 
 import {
   app,
@@ -262,7 +262,7 @@ interface DesktopUpdateFailureNotice {
   readonly backupPath: string
 }
 
-/** Native adapter used by the ZeoKeel Harness launcher and owned by its Cordis shell plugin. */
+/** Native adapter used by the SanyunBuddy launcher and owned by its Cordis shell plugin. */
 export class ElectronDesktopRuntime implements DesktopRuntime {
   readonly platform: DesktopPlatform
   /**
@@ -593,7 +593,7 @@ export class ElectronDesktopRuntime implements DesktopRuntime {
   }
 
   /**
-   * Receive a `zeokeel://` deep link: validate it against the allow-list
+   * Receive a `sanyunbuddy://` deep link: validate it against the allow-list
    * (P2-62), then deliver to the installed handler — or queue it when the
    * profile tree has not mounted yet.
    */

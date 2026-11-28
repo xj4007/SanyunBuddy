@@ -80,7 +80,7 @@
  *   跳转）必须紧跟一次代际比对 `if (!<guard>.isCurrent(<epoch>)) return` /
  *   `if (!<predicate>()) return`；
  * - **B（仓库级）**：**每一个会话入口**（`subscribeSession(s)(…)` /
- *   `subscribeZeoKeelSession(…)` / `ctx.on(SESSION_CHANGED_EVENT|'zeokeel/session-changed'|
+ *   `subscribeSanyunBuddySession(…)` / `ctx.on(SESSION_CHANGED_EVENT|'zeokeel/session-changed'|
  *   'session/event', cb)`）都必须抵达一个被守卫的函数；做不到就得登记 ——
  *   `ENTRY_EXEMPTIONS`（有别的判据，写明理由）或 `KNOWN_UNGUARDED_ENTRIES`
  *   （**已知未收口**，写明缺陷编号）。**两张表都双向陈旧检测**：登记项必须仍然存在、
@@ -171,7 +171,7 @@ const ENTRY_EXEMPTIONS: Readonly<Record<string, EntryExemption>> = {
     witness: 'subscribeSessionChanges',
   },
   'packages/host/wasm-apps-host/src/session.ts': {
-    reason: '`subscribeZeoKeelSession(ctx, resolve, listener)` 是包内转发层（把调用方的 listener 包一层会话归一化），不投影状态；真正的入口在 `index.ts`（同批已按"排序而非代际"登记豁免）。',
+    reason: '`subscribeSanyunBuddySession(ctx, resolve, listener)` 是包内转发层（把调用方的 listener 包一层会话归一化），不投影状态；真正的入口在 `index.ts`（同批已按"排序而非代际"登记豁免）。',
     witness: 'readAppSession',
   },
   'packages/host/cron/src/index.ts': {
@@ -967,18 +967,18 @@ function hasGuardCheckIn(
   return found
 }
 
-/** 收集 `subscribeSession*` / `subscribeZeoKeelSession` / `ctx.on(<会话事件>, cb)` 的回调。 */
+/** 收集 `subscribeSession*` / `subscribeSanyunBuddySession` / `ctx.on(<会话事件>, cb)` 的回调。 */
 function sessionEntries(source: ts.SourceFile): ts.Expression[] {
   const entries: ts.Expression[] = []
-  const SUBSCRIBERS = new Set(['subscribeSession', 'subscribeSessionChanges', 'subscribeZeoKeelSession'])
+  const SUBSCRIBERS = new Set(['subscribeSession', 'subscribeSessionChanges', 'subscribeSanyunBuddySession'])
   const EVENTS = ['SESSION_CHANGED_EVENT', 'zeokeel/session-changed', 'session/event']
   const visit = (node: ts.Node): void => {
     if (ts.isCallExpression(node)) {
       const callee = node.expression
       if (ts.isIdentifier(callee) && SUBSCRIBERS.has(callee.text) && node.arguments.length >= 2) {
         // `subscribeSession(ctx, cb)` / `subscribeSessionChanges(ctx, cb[, probe])` 的回调
-        // 是第 2 个实参；`subscribeZeoKeelSession(ctx, resolve, cb)` 的是最后一个。
-        entries.push(callee.text === 'subscribeZeoKeelSession'
+        // 是第 2 个实参；`subscribeSanyunBuddySession(ctx, resolve, cb)` 的是最后一个。
+        entries.push(callee.text === 'subscribeSanyunBuddySession'
           ? node.arguments[node.arguments.length - 1]!
           : node.arguments[1]!)
       }

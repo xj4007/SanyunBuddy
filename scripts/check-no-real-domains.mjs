@@ -87,7 +87,18 @@ import { fileURLToPath } from 'node:url'
  */
 const ALLOWED_DOMAINS = {
   // 本产品公开面（官网、更新服务器、公开仓）。
+  // `download.*` 是更新包/安装包分发面（原名 `release.<旧域>`），登记域已覆盖子域，
+  // 这里仍单列一条，让"下载面换到新品牌域"这件事在评审时一眼可查。
   '本产品公开面': [
+    'sanyunbuddy.sycjlht.com',
+    'download.sanyunbuddy.sycjlht.com',
+  ],
+  // 旧品牌注册域（**仅历史文档**）。品牌迁移（docs/planning/2026-11-28-sanyunbuddy-rebrand.md）
+  // 只改活面：`docs/decisions|releases|planning|AUDIT-*` 是不可变历史，迁移方案正文本身也要
+  // 引用旧域名做映射表；这些内容按要求**不改写**，所以旧域只能以"历史文档专用"登记，
+  // 否则本守卫对历史文档永久红（实测：删掉该条后 43 处命中全落在历史目录与方案正文）。
+  // 新增的活面代码**不得**再引用它（品牌残留判据另有零残留要求）。
+  '旧品牌注册域（仅历史文档）': [
     'zeokeel.com',
   ],
   // 保留命名空间（RFC 2606/6761）：`example.com`、`.test`、`.invalid`、`.localhost`
@@ -532,7 +543,7 @@ const SPECIAL_SUFFIXES = [
  *
  * 为什么不全扫：裸 token 的绝大多数命中是代码标识符/属性链/文件名，而不是主机名 ——
  * 本仓实测 `rect.top`、`logger.info`、`c.in`、`assets.store`、`d.auth.me`、`node.cy`、
- * `r.group`、`defaults.run`、`comment.id`、`ci-channels.sh`、`ZeoKeel Harness.app`
+ * `r.group`、`defaults.run`、`comment.id`、`ci-channels.sh`、`SanyunBuddy.app`
  * 分别把 `.top` `.info` `.in` `.store` `.me` `.cy` `.group` `.run` `.id` `.sh` `.app`
  * 这些真实 TLD 变成了假红（合计 200+ 处）。给每个冲突 token 开豁免等于把白名单养肥，
  * 那正是本仓已登记的"假绿"模式之一。
@@ -869,7 +880,7 @@ function selfTest() {
   expect(cnHits.some(hit => hit.host === cnHostBare), `多段后缀下的三段式主机名被误放过：${cnHostBare}`)
 
   // 正例：白名单域与保留命名空间必须绿（否则守卫会把合法改动拦下来）。
-  for (const host of ['harness.example.com', 'app.example.com', 'example.com', 'zeokeel.com', 'release.zeokeel.com', 'github.com', 'api.github.com', 'registry.npmjs.org', 'api.deepseek.com', 'a.test', 'metadata.google.internal', 'sub.localhost', 'doc.example']) {
+  for (const host of ['harness.example.com', 'app.example.com', 'example.com', 'sanyunbuddy.sycjlht.com', 'download.sanyunbuddy.sycjlht.com', 'github.com', 'api.github.com', 'registry.npmjs.org', 'api.deepseek.com', 'a.test', 'metadata.google.internal', 'sub.localhost', 'doc.example']) {
     expect(isAllowedHost(host), `白名单域被误判为违规：${host}`)
   }
   for (const ip of ['127.0.0.1', '10.0.0.5', '192.168.1.1', '169.254.169.254', '172.16.0.1', '203.0.113.7', '198.51.100.1', '192.0.2.1', '198.18.0.1', '224.0.0.1', '255.255.255.255', '8.8.8.8', '1.1.1.1']) {
@@ -889,7 +900,7 @@ function selfTest() {
     'hostcap.callAIChat 与 capapi.AI 接口',
     '${cfg.org}/${cfg.project}/keys/',
     'curl --resolve x.<DOMAIN>:443:<IP> https://x.<DOMAIN>/',
-    'ZeoKeel Harness.app/Contents/Resources/',
+    'SanyunBuddy.app/Contents/Resources/',
   ]) {
     const hits = candidatesInLine(line).filter(hit => !isAllowedCandidate(hit))
     expect(hits.length === 0, `代码属性链被误判为主机名：${line} ⇒ ${hits.map(hit => hit.host).join(',')}`)

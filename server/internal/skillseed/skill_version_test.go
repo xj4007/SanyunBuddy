@@ -102,8 +102,8 @@ var appBuilderSkillDigests = map[string]string{
 	//   - 打包脚本注释把路径上限的单一真源改成 `internal/limits`（注入文件参与摘要）。
 	"fc524e813b5f5627c072e1638b779aa35f0a14f0c2dc7a1ec63b401b87517279": "2.13.3",
 
-	// 2.13.2 = 品牌改名的**内容交付**（PicoAide -> ZeoKeel）：SKILL 正文、示例与
-	//   参考文档里的厂商名/`x-abi-version`（zeokeel-app/1）/`zeokeel.app.json` 同名
+	// 2.13.2 = 品牌改名的**内容交付**（PicoAide -> SanyunBuddy）：SKILL 正文、示例与
+	//   参考文档里的厂商名/`x-abi-version`（zeokeel-app/1）/`sanyunbuddy.app.json` 同名
 	//   文件名全部随之替换（18 个文件中的字符串改动，结构未变）。内容变必然提版本。
 	"233fe6b18d934b4280a3e8924ec00df1a77ff76ee95362bc087e6826a3451eb9": "2.13.2",
 
@@ -128,7 +128,7 @@ var appBuilderSkillDigests = map[string]string{
 	//   - `references/abi.md` §3.7：随包资源改为"wasm 自定义段，运行期由宿主解析后常驻
 	//     内存"，可见性/直出规则同步；`ASSET_EXISTS` 的含义由"抽取时目标已存在"改成
 	//     "同一个包内路径在自定义段里出现了两次"（平台直接拒，不再静默取第一个）；
-	//   - `references/publishing.md` §3：`zeokeel.app.json` 的落点改为"随资源集一起
+	//   - `references/publishing.md` §3：`sanyunbuddy.app.json` 的落点改为"随资源集一起
 	//     进内存"；
 	//   - `scripts/README.md`：打包脚本产出物的去向改为内存资源集。
 	//
@@ -213,7 +213,7 @@ var appBuilderSkillDigests = map[string]string{
 	// 2.5.0 = **作者声明敏感列**（`sensitive_columns`，§5.9 第 8 点后半，2026-09-21）：
 	// 默认脱敏是**列名启发式**，覆盖不到每个业务词汇 ⇒ 给作者一条声明通道（加法：
 	// 声明的列一定脱敏，启发式照旧）。两处生成物随之变：
-	//   - `references/app-config.md`：`zeokeel.app.json` 的字段表多一行
+	//   - `references/app-config.md`：`sanyunbuddy.app.json` 的字段表多一行
 	//     `sensitive_columns`（去重/上限/缺席即不参与的口径都写在字段提示里）；
 	//   - `references/limits.md`：新增两条上限（声明条目数 100、单条列名 64 字节）。
 	// 为什么必须提版本：这两份都是随镜像下发给员工的手册，已安装的客户端靠 version 判
@@ -364,7 +364,7 @@ var appBuilderSkillDigests = map[string]string{
 	// 2.12.0 = **打包器与技能源码目录解耦**（W4）：`scripts/pack-assets.mjs` 不再是技能源树里的
 	// 文件，唯一实现搬到中性位置 `server/demoapps/scripts/pack-assets.mjs`（演示应用的打包器与
 	// 它必须是同一份实现），构建镜像时由 Dockerfile 从那**同一个源**注入回
-	// `/opt/zeokeel/skills/app-builder/scripts/pack-assets.mjs`。
+	// `/opt/sanyunbuddy/skills/app-builder/scripts/pack-assets.mjs`。
 	//   - `SKILL.md` / `references/abi.md` / `references/publishing.md` / `scripts/README.md`：
 	//     写明"在**已安装的技能目录**里路径仍是 `scripts/pack-assets.mjs`，平台仓库里的唯一源在
 	//     `server/demoapps/scripts/`"（否则读者在仓库里按旧路径找文件会落空，或有人"修"回一份副本）；

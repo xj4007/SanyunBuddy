@@ -53,7 +53,7 @@ function installFavicon(): void {
 }
 
 /**
- * Register the ZeoKeel brand surfaces for the web UI: the brand mark at the
+ * Register the SanyunBuddy brand surfaces for the web UI: the brand mark at the
  * upstream brand slots (sidebar mark/name, hero mark) and the browser
  * favicon. These slots are single/root and unoccupied in the web
  * composition (the official brand package is not present), so these

@@ -1,4 +1,4 @@
-# ZeoKeel(Next)架构设计文档
+# 三云Buddy(Next)架构设计文档
 
 > **2026-08-19 注记**:自研 Electron 客户端(desktop/)与浏览器插件已下线删除,仓库仅保留服务端接口与 webadmin 管理端。本文档为历史设计与计划,服务端相关部分仍有效,客户端相关部分不再适用。
 
@@ -45,7 +45,7 @@
 
 ### 1.1 上一代问题
 
-ZeoKeel(旧)是浏览器 Web UI + 服务端沙箱(overlayfs + netns)模式,存在四类根本问题:
+三云Buddy(旧)是浏览器 Web UI + 服务端沙箱(overlayfs + netns)模式,存在四类根本问题:
 
 1. **能力受限**:沙箱只能做纯数字世界任务(文本/代码/API),无法操作真实桌面——不能生成并直接交付 Office 文档、不能操作本机应用、不能屏幕识别/OCR、不能做 RPA 自动化。
 2. **产物割裂**:Agent 产物在服务端沙箱,用户需手动下载,体验断裂。
@@ -77,7 +77,7 @@ ZeoKeel(旧)是浏览器 Web UI + 服务端沙箱(overlayfs + netns)模式,存�
 ### 2.1 架构图
 
 ```
-┌─────────────── 桌面客户端 zeokeel-desktop (Electron: main + renderer) ──────┐
+┌─────────────── 桌面客户端 sanyunbuddy-desktop (Electron: main + renderer) ──────┐
 │                                                                              │
 │  React UI (renderer, 全新写)                                                  │
 │  ├─ 登录页:服务器 URL/端口 + 用户名/密码                                     │
@@ -101,7 +101,7 @@ ZeoKeel(旧)是浏览器 Web UI + 服务端沙箱(overlayfs + netns)模式,存�
                              │ HTTPS(WSS)
                              │ Bearer token
 ┌────────────────────────────▼─────────────────────────────────────────────────┐
-│  服务端 zeokeel-server (Go,私有化可部署)                                     │
+│  服务端 sanyunbuddy-server (Go,私有化可部署)                                     │
 │                                                                              │
 │  ├─ 认证:LDAP / OIDC / 本地账号(全新实现,参考旧 authsource 设计)              │
 │  ├─ AI 网关:OpenAI 兼容 /v1/chat/completions 代理                              │
@@ -179,7 +179,7 @@ renderer (React UI) ──contextBridge──▶ preload ──ipcMain──▶ 
 3. 判断标准:新增代码前先搜仓库是否已有等价函数/组件;重复 2 次即提取。
 
 - **main 进程**:Agent 引擎、本地工具、better-sqlite3、MCP 运行时、网关客户端、token 存储(不在 renderer 持敏感数据)
-- **renderer 进程**:纯 UI,经 preload 的 `window.zeokeel.*` API 与 main 通信,流式事件经 ipc 推送
+- **renderer 进程**:纯 UI,经 preload 的 `window.sanyunbuddy.*` API 与 main 通信,流式事件经 ipc 推送
 - **preload 脚本**:contextBridge 暴露白名单 API(登录/发消息/事件订阅/设置/确认),contextIsolation 开启
 
 ### 3.2 目录结构(仓库全景)
@@ -224,8 +224,8 @@ zeokeel-next/
 │       ├── safe.go               # SafePathSegment 等
 │       └── crypto.go             # AES-GCM 加密(凭证/密钥,master key 走 env/0600 文件)
 ├── desktop/                      # Electron 客户端(TypeScript monorepo 子包)
-│   ├── package.json              # name: zeokeel-desktop,electron-vite 构建
-│   ├── electron-builder.yml      # 三平台打包配置(含 zeokeel:// 协议注册/asarUnpack)
+│   ├── package.json              # name: sanyunbuddy-desktop,electron-vite 构建
+│   ├── electron-builder.yml      # 三平台打包配置(含 sanyunbuddy:// 协议注册/asarUnpack)
 │   ├── electron.vite.config.ts   # main/preload/renderer 三段构建
 │   ├── src/
 │   │   ├── main/                 # 主进程(Node)
@@ -392,7 +392,7 @@ export type AgentEvent =
   | { type: 'error'; data: string }
 ```
 
-renderer 经 preload 暴露的 `window.zeokeel.onAgentEvent(cb)` 订阅(底层 ipcRenderer.on),打字机渲染 `text_delta`,工具卡片渲染 `tool_start/end`。cancel 后引擎发 `canceled` 事件并置 `status='failed'`。
+renderer 经 preload 暴露的 `window.sanyunbuddy.onAgentEvent(cb)` 订阅(底层 ipcRenderer.on),打字机渲染 `text_delta`,工具卡片渲染 `tool_start/end`。cancel 后引擎发 `canceled` 事件并置 `status='failed'`。
 
 #### 3.3.4 三模式
 
@@ -621,7 +621,7 @@ type BrowserProvider interface {    // 浏览器认证:oidc(与密码认证独�
 
 - **local**:用户名密码,argon2id 哈希(SQLite users 表)
 - **ldap**:go-ldap v3,绑定查询 + 组映射(用户名过 `EscapeFilter` 防注入)
-- **oidc**:授权码流 + state 绑定 + PKCE(verifier 服务端存 session,重启失效可接受,注明);服务端回调 `/api/auth/oidc/callback` → **颁发正式 api_token(90 天,与登录 token 同构)** → 重定向 `zeokeel://auth?token=...`(客户端注册自定义协议接收;**协议拉起由 OS 弹窗确认;URL 日志风险经此缓解,不缩短 token 时效**);客户端深链处理:解析 token → saveSession → 进入主界面——回调归属明确为服务端(修正旧"本地端口回调"设计)
+- **oidc**:授权码流 + state 绑定 + PKCE(verifier 服务端存 session,重启失效可接受,注明);服务端回调 `/api/auth/oidc/callback` → **颁发正式 api_token(90 天,与登录 token 同构)** → 重定向 `sanyunbuddy://auth?token=...`(客户端注册自定义协议接收;**协议拉起由 OS 弹窗确认;URL 日志风险经此缓解,不缩短 token 时效**);客户端深链处理:解析 token → saveSession → 进入主界面——回调归属明确为服务端(修正旧"本地端口回调"设计)
 - webadmin 的"绑定 LDAP 组"管理功能推迟二期(组映射仍用于认证,仅无管理界面)
 
 #### 4.1.2 Token 认证(客户端)

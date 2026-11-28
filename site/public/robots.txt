@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.zeokeel.com/sitemap-index.xml
+Sitemap: https://sanyunbuddy.sycjlht.com/sitemap-index.xml
