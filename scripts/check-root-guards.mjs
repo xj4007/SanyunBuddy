@@ -252,7 +252,10 @@ const REGISTERED_GUARD_ENTRIES = new Map([
   // 2026-10-26（F-12）：install-integrity 补登 `integration-tests/capability-lifecycle.py`
   // ⇒ 本文件内嵌的 install-integrity 摘要更新 ⇒ 本判据脚本自身内容再变，摘要同步
   // （取值 = 工作树那份：`sha256sum scripts/check-guard-parser-integrity.mjs`）。
-  ['check:guard-parser-integrity', { script: 'node scripts/check-guard-parser-integrity.mjs', argvTail: [], digest: 'b974e29dcd96c28fabf6720a2f8ba05e38741690dfe6754cc67059877922d489' }],
+  // 2026-11-28（品牌改名）：install-integrity 的 `EXECUTION_FACE_REGISTRY` 补登
+  // `scripts/brand-residue.mjs`（规则式品牌残留检查）⇒ 本文件内嵌的 install-integrity
+  // 摘要更新 ⇒ 本判据脚本自身内容再变，摘要同步（取值 = 工作树那份，`sha256sum`）。
+  ['check:guard-parser-integrity', { script: 'node scripts/check-guard-parser-integrity.mjs', argvTail: [], digest: '2ac83603f1dda2c723e3c53e520af602ddb4c5ff16768b1149a6f449dc5867e0' }],
 ])
 
 /**

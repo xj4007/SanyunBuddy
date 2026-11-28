@@ -403,7 +403,10 @@ const REGISTERED_INSTALL_INTEGRITY_BODIES = [
     // 2026-10-26（F-12 跨层能力生命周期 E2E）：`EXECUTION_POINT_REGISTRY` 补登
     // `integration-tests/capability-lifecycle.py`（守卫的扩展名集合把 `integration-tests/**/*.py`
     // 派生成执行点）⇒ 本件内容再次变化，摘要按同一条口径同步。
-    sha256: 'e49040c3b21e2c25856be1a1221cb5e92c13c49c694dfe56d921217bd0149dc4',
+    // 2026-11-28（品牌改名）：`EXECUTION_FACE_REGISTRY` 补登 `scripts/brand-residue.mjs`
+    // （规则式品牌残留检查，各写域与最终验收都用它判定改名是否完成）⇒ 本件内容变了，
+    // 摘要按同一条口径同步（取值 = `sha256sum scripts/check-install-integrity.mjs`）。
+    sha256: 'c98236d6178e68a993ebcffd0766521ba9c6a0a34242af0007a8671f2945d199',
     methods: [
       'judge-body-bytes-equal-head',
       'yarnrc-forbidden-keys',
