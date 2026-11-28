@@ -264,7 +264,7 @@ func TestParseRejectsSelfDeclaredProvenance(t *testing.T) {
 	assertCode(t, err, CodeProvenanceForbidden, "")
 
 	md := strings.Replace(goodMD(nil), "---\n\n",
-		"metadata:\n  zeokeel:\n    app_id: forged\n---\n\n", 1)
+		"metadata:\n  sanyunbuddy:\n    app_id: forged\n---\n\n", 1)
 	_, err = Parse(entries(), md, "")
 	assertCode(t, err, CodeProvenanceForbidden, "metadata.sanyunbuddy")
 }

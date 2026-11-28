@@ -50,6 +50,11 @@ import (
 // 本表按技能分组进文件末尾的 `seededSkillDigests`：分组键 = `server/skills/` 下的技能
 // 目录名，也是 R13-F-05「技能集合三方对账」的第 3 个集合（判据在 builtin_skills_test.go）。
 var appBuilderSkillDigests = map[string]string{
+	// 2.13.10 = 品牌改名（旧品牌 -> SanyunBuddy / 三云Buddy）落到技能树：
+	//   随包配置文件 `sanyunbuddy.app.json`、应用 origin `sanyunbuddy-app://`、
+	//   示例与参考文档里的厂商名同步替换（18 个文件，结构未变）。内容变必然提版本。
+	"38259ed29dddd965bb3434f6f483b17068a5e21f5f5f4b7e8ecd57f68a353b17": "2.13.10",
+
 	// 2.13.9 = 诊断版本维度的"空版本桶"说明（0089 前老数据 vs 准入前失败），
 	//   避免作者把空 version 笼统当成"旧数据"。
 	"f6160fe1c30720be3496305ca506c95d76337d7e725a180bc6031a3ae52bac00": "2.13.9",

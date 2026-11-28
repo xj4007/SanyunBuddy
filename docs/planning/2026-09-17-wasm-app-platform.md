@@ -140,7 +140,7 @@
 | **导入面白名单** | **由参考实现构建期生成、不手写**：每语言一份"读帧 + 调全部宿主函数 + 写帧"的样例，CI 真编译后 dump 导入集写入 `limits.go`；**判据 = 符号 + 类型**（签名不匹配 ⇒ `IMPORT_SIGNATURE_MISMATCH`） | 必须含 `fd_read`（ABI 读 stdin 需要）；Go 实测 17 条 / 16 个不同名（`fd_write`×2） |
 | 导出面 | **必须含 `_start` 与 `memory`，额外导出忽略** | Rust 实测多一个 `__main_void` |
 | 编译超时 | 60 s | 实测 2.48 MiB 冷编译 1.27–1.69 s |
-| **应用配置文件** | `zeokeel.app.json`（随 publish 提交，**不计入 32 MiB wasm 上限**，≤64 KiB）：`{access, whitelist[], purpose, data_sensitivity, owner}`，其中 `access` 是访问模式枚举，取值 `"login"` \| `"whitelist"`，**缺省 `login`**（2026-09-19 起写侧不再接受 `"public"`；历史 `public` 读侧按 `login`，见 R25 与 §4.7）；发布期随资源一起抽出到 `assets/<release_id>/`，应用用 `assets.read("zeokeel.app.json")` 读取。**字段规格单一真源** = `appcfgspec.go` → `appcfg.json` + skill `references/app-config.md`（生成物，见 §5.5） | **平台不校验 whitelist 里的账号是否存在**（否则等于提供账号枚举接口）；`access="whitelist"` 且名单为空 ⇒ 拒（`APP_CONFIG_INVALID`）；whitelist ≤ 2 000 条；改任何一项都要发新版。旧字段 `login_required` / `visible` 只作读取侧兼容（§10.5 第 56c 项） |
+| **应用配置文件** | `sanyunbuddy.app.json`（随 publish 提交，**不计入 32 MiB wasm 上限**，≤64 KiB）：`{access, whitelist[], purpose, data_sensitivity, owner}`，其中 `access` 是访问模式枚举，取值 `"login"` \| `"whitelist"`，**缺省 `login`**（2026-09-19 起写侧不再接受 `"public"`；历史 `public` 读侧按 `login`，见 R25 与 §4.7）；发布期随资源一起抽出到 `assets/<release_id>/`，应用用 `assets.read("sanyunbuddy.app.json")` 读取。**字段规格单一真源** = `appcfgspec.go` → `appcfg.json` + skill `references/app-config.md`（生成物，见 §5.5） | **平台不校验 whitelist 里的账号是否存在**（否则等于提供账号枚举接口）；`access="whitelist"` 且名单为空 ⇒ 拒（`APP_CONFIG_INVALID`）；whitelist ≤ 2 000 条；改任何一项都要发新版。旧字段 `login_required` / `visible` 只作读取侧兼容（§10.5 第 56c 项） |
 | 上传期校验（validate） | 导入面（符号+类型）+ 导出面 + **自解析段表**（结构化错误，不把 wazero 裸错误当唯一出口）+ 体积 + **一次真实编译** + **合成帧干跑**（2 s 预算跑 `Instantiate → _start → 响应帧`） | 编译通过 ≠ 能跑（签名不匹配编译期全绿、实例化才炸，实测）；干跑与编译同进程同配额；**validate 不落版本号、不进审计** |
 | **publish** | **同步**：校验 → 编译（复用 validate 缓存）→ 落 release 行 → 生效或进待审；失败**不落行** | R30/R18；状态只有"审核态 + 删除态" |
 
@@ -396,7 +396,7 @@
  "body":"{\"amount\":100}"}
 ```
 
-（`auth.mode` 取自应用配置文件的 `access`，取值只有 `login` / `whitelist` 两个（历史 `public` 读侧按 `login`）。`whitelist` 模式下宿主**不比对名单**，只是把这个模式告诉应用。清单本身不进帧——应用用 `assets.read("zeokeel.app.json")` 读自己的配置。首帧与后续 RPC 应答共用同一帧格式。）
+（`auth.mode` 取自应用配置文件的 `access`，取值只有 `login` / `whitelist` 两个（历史 `public` 读侧按 `login`）。`whitelist` 模式下宿主**不比对名单**，只是把这个模式告诉应用。清单本身不进帧——应用用 `assets.read("sanyunbuddy.app.json")` 读自己的配置。首帧与后续 RPC 应答共用同一帧格式。）
 
 **身份契约（R24–R27，宿主保证）**：
 
@@ -407,7 +407,7 @@
 5. **稳定键**：`user.id` 与 `user.username` 都**不可变** ⇒ 名单与业务权限表用这两个键，不要用 `display_name`/`dept`。
 6. **准入不在宿主**（R24）：已登录但不在名单里的请求照样进 wasm，由应用返回 403；平台拦的是"未登录"。
 
-**应用侧标准模式（skill 模板强制）**：入口第一件事 = 读帧 → 取 `user` → `assets.read("zeokeel.app.json")` 取自己的配置 → 比对 `whitelist` → 不在名单返回 403 页面（**必须显示 `user.username`**）。配置由作者在包里维护，**运行期不可改**（改配置 = 发新版，见 R25）。
+**应用侧标准模式（skill 模板强制）**：入口第一件事 = 读帧 → 取 `user` → `assets.read("sanyunbuddy.app.json")` 取自己的配置 → 比对 `whitelist` → 不在名单返回 403 页面（**必须显示 `user.username`**）。配置由作者在包里维护，**运行期不可改**（改配置 = 发新版，见 R25）。
 
 ### 7.2 协议帧（应用 → 宿主）
 
@@ -527,7 +527,7 @@
 4. **stdout 只用于协议帧**（`RS` + 长度 + JSON）；日志走 `log`
 5. **服务端没有 AI**（总纲 §21）：`ai.chat` 已删除。要 AI 就在**应用前端**调保留路径 `POST /__zeokeel/ai/chat`（客户端协议 handler 本地处理、流式 SSE），再把结果回传 wasm 落库 —— wasm 侧不再有任何 AI 能力
 6. ~~**不能联网**~~ **不能主动发起网络请求**（⚠️ **2026-09-19 措辞订正：总纲 §6 / RED-9 —— 不得对外宣称"不能联网"**）、不能读文件、不能开线程；外部资源必须内联（HTML/JS 也编进 wasm，R8/R37）
-7. **准入由你自己判**（R24）：配置写在 `zeokeel.app.json`（`access` 只有 `login` 与 `whitelist` 两种取值），入口第一件事就是读它并比对名单；名单用 `username`/`user.id`；无权限页显示"你的账号：xxx"（平台不校验账号是否存在，拼错只能靠这一步发现）
+7. **准入由你自己判**（R24）：配置写在 `sanyunbuddy.app.json`（`access` 只有 `login` 与 `whitelist` 两种取值），入口第一件事就是读它并比对名单；名单用 `username`/`user.id`；无权限页显示"你的账号：xxx"（平台不校验账号是否存在，拼错只能靠这一步发现）
 8. **平台不提供员工名录**（R26）：名单只能手填已知账号；改配置 = 发新版（R25）
 9. **不依赖 `$HOME`**：编译器状态目录必须落在会话工作区内（R42；否则沙箱下 Go 会报"标准库不存在"这种指错方向的错）
 10. **发布前先本地自测**：Node 内置 `node:wasi` 可零依赖跑通产物（读 stdin 帧、写 `RS` 帧），再走 `validate`
@@ -669,7 +669,7 @@
 **必须先定/先测（阻塞实现）**
 
 1. **导入白名单由参考实现生成**（先写 Go 样例 → CI 真编译 → dump 导入集）；核对含 `fd_read`
-2. **帧格式 + 应用配置文件落到示例代码**：长度前缀 + `read_exact` 样板（三处：宿主实现、skill references、validate 判据）；`zeokeel.app.json` 的 schema、发布期抽取、`assets.read` 读取路径与校验规则（⚠️ 变更（2026-09-18，用户拍板）：含 `access="whitelist"` 空名单即拒；字段规格由 `appcfgspec.go` 生成）
+2. **帧格式 + 应用配置文件落到示例代码**：长度前缀 + `read_exact` 样板（三处：宿主实现、skill references、validate 判据）；`sanyunbuddy.app.json` 的 schema、发布期抽取、`assets.read` 读取路径与校验规则（⚠️ 变更（2026-09-18，用户拍板）：含 `access="whitelist"` 空名单即拒；字段规格由 `appcfgspec.go` 生成）
 3. **迁移一件**：`apps.channel` CHECK 放开 + `kind` 白名单放开（**不新增标识列**：`app_id` 就是应用标识、同 kind 内由主键唯一；`api_tokens` 保持现状）。`app_releases.status` **无需迁移**——`0053_apps.sql:45` 的 CHECK 已含 `'pending','approved','rejected'`（2026-09-17 复核），只有引入新字面量才需要动
 4. **`kind` 影响面审计**：非测试代码 108 处引用 / 13 文件 + webadmin 6 个前端文件（**计数口径见 §15.2 引用纪律**：换 revision 会变）；**两个**未知值回落点都要加 wasm 分支——`channelLabel`（回落"组织共享库"）与 `kindLabelOf`（回落"技能"，用于官方锁定报错）
 5. **唯一 `request` 端点的信封限体 + 413 可读性**（`largeBodyRoutes` + handler 自套 1 MiB + 信封 ≤ 1 MiB×4/3 + 64 KiB）

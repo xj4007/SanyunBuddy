@@ -81,7 +81,7 @@ type Config struct {
 }
 
 // DefaultDeepLinkScheme 未配置时的深链 scheme(= 改造前的硬编码值)。
-const DefaultDeepLinkScheme = "zeokeel"
+const DefaultDeepLinkScheme = "sanyunbuddy"
 
 // deepLinkSchemePattern 与客户端 desktop-channel.ts 的校验同源(RFC 3986 scheme)。
 var deepLinkSchemePattern = regexp.MustCompile(`^[a-z][a-z0-9+.-]{1,31}$`)
@@ -111,7 +111,7 @@ func ValidDeepLinkScheme(s string) bool {
 //
 // 取值 = 官方渠道的 `desktop.app_origin_scheme`,也是改造前 appserver.ClientScheme
 // 的硬编码值 —— 逐字节相同,所以"没带渠道配置的本地构建"行为不变。
-const DefaultAppOriginScheme = "zeokeel-app"
+const DefaultAppOriginScheme = "sanyunbuddy-app"
 
 // appOriginSchemePattern 与客户端(open-app.ts / browser guard)及 CI 的校验同源。
 //

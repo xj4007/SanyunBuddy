@@ -36,7 +36,7 @@ import (
 // 生产路径一律读 `Options.AppScheme`（装配期由 `channel.AppOriginScheme()` 注入），
 // 本常量只在"未注入"（单元测试、本地最小装配）时生效 —— 取值与官方渠道一致，
 // 因此未注入时的行为与改造前逐字节相同。**不要**在任何生产路径直接引用它。
-const ClientScheme = "zeokeel-app"
+const ClientScheme = "sanyunbuddy-app"
 
 // SanyunBuddyAppOrigin 返回应用的自身源（`sanyunbuddy-app://<app_id>`）。
 //

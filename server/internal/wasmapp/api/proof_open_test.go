@@ -381,7 +381,7 @@ func TestClientRequestPassesSessionKey(t *testing.T) {
 //
 // 变异：把 clientreq.go 的 `u.Scheme = h.clientAppScheme()` 改回包级常量
 // （appserver.ClientScheme）⇒ 本用例红（渠道客户端注册的是 `acme-app`，
-// 服务端按 `zeokeel-app` 组装自身源 ⇒ 所有非幂等请求 403）。
+// 服务端按 `sanyunbuddy-app` 组装自身源 ⇒ 所有非幂等请求 403）。
 func TestClientRequestUsesInjectedAppScheme(t *testing.T) {
 	e := newClientEnv(t, true)
 	// 注入渠道 scheme（生产 = channel.AppOriginScheme() 的结果）。

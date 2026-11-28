@@ -425,7 +425,7 @@ describe('assertMacBundleConsistency', () => {
     expect(() => assertMacBundleConsistency(bundle.appPath, undefined, {
       expectedIdentifier: 'com.example-vendor.harness',
     })).toThrow(
-      /declares CFBundleIdentifier=com\.sanyunbuddy\.harness but this build declares com\.example-vendor\.harness/u,
+      /declares CFBundleIdentifier=com\.sanyunbuddy\.app but this build declares com\.example-vendor\.harness/u,
     )
   })
 

@@ -291,7 +291,7 @@ func checkFrontmatterMergeKey(raw, field, what string) error {
 }
 
 // ProvenanceKey 是安装器写入的溯源块键名;包内自带即视为伪造归属。
-const ProvenanceKey = "zeokeel"
+const ProvenanceKey = "sanyunbuddy"
 
 // ProvenanceDir 是安装器写入的溯源目录(归档内出现即拒)。
 const ProvenanceDir = ".sanyunbuddy/"
