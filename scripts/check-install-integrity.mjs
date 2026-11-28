@@ -359,6 +359,9 @@ export const EXECUTION_FACE_REGISTRY = [
   'packages/vendor/memory-evolve/scripts/build.mjs',
   'packages/vendor/memory-evolve/scripts/run-tests.mjs',
   'packages/vendor/memory-evolve/scripts/sync-worker.mjs',
+  // 2026-11-28 品牌改名：规则式品牌残留检查（各写域与最终验收都用它判定改名是否完成）。
+  // 它是**决定红绿**的判据执行体 —— 被 install 期改写就等于"品牌残留"这条结论没有任何锚定。
+  'scripts/brand-residue.mjs',
   // 2026-10-23：机器自适应并发的**唯一口径**。所有并行点（门禁并发 / prebuild 层并发 /
   // vitest worker / Makefile 的 TEST_PARALLEL·GO_BUILD_P）都从它取数 —— 改写它 = 改写
   // "这台机器开几路并发"这一结论，且不会再有任何判据看得出偏差（除了本文件的工作树↔HEAD 对拍）。
