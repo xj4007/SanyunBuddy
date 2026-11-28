@@ -21,6 +21,8 @@
 
 ; PicoAide Harness (pre-rebrand) — UUID v5 of `ai.deepseek.dsh.desktop`.
 !define ZK_LEGACY_APP_GUID "85820364-4c28-594e-b046-8896b3669248"
+; Previous brand — UUID v5 of its app id.
+!define ZK_PREVIOUS_APP_GUID "32e9e1af-301a-5c43-9c00-ff00f8ecd7ff"
 
 !macro customInit
   StrCpy $0 ""
@@ -33,6 +35,11 @@
   ReadRegStr $1 HKLM "Software\${ZK_LEGACY_APP_GUID}" "InstallLocation"
   StrCmp $1 "" 0 zk_legacy_found
   ReadRegStr $1 HKCU "Software\${ZK_LEGACY_APP_GUID}" "InstallLocation"
+  StrCmp $1 "" 0 zk_legacy_found
+  ; Previous brand, per-machine (HKLM) and per-user (HKCU).
+  ReadRegStr $1 HKLM "Software\${ZK_PREVIOUS_APP_GUID}" "InstallLocation"
+  StrCmp $1 "" 0 zk_legacy_found
+  ReadRegStr $1 HKCU "Software\${ZK_PREVIOUS_APP_GUID}" "InstallLocation"
   StrCmp $1 "" 0 zk_legacy_found
   Goto zk_no_legacy_install
 

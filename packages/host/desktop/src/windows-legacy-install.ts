@@ -18,6 +18,9 @@ import { promisify } from 'node:util'
 /** NSIS install key GUID of the pre-rebrand product (PicoAide Harness). */
 export const LEGACY_WINDOWS_APP_GUID = '85820364-4c28-594e-b046-8896b3669248'
 
+/** NSIS install key GUID of the previous brand. */
+export const PREVIOUS_WINDOWS_APP_GUID = '32e9e1af-301a-5c43-9c00-ff00f8ecd7ff'
+
 /** One legacy installation discovered in the registry. */
 export interface LegacyWindowsInstall {
   /** Registry key that matched (`HKLM\...` or `HKCU\...`). */
@@ -65,6 +68,8 @@ export async function findLegacyWindowsInstall(
   for (const registryPath of [
     `HKLM\\Software\\${LEGACY_WINDOWS_APP_GUID}`,
     `HKCU\\Software\\${LEGACY_WINDOWS_APP_GUID}`,
+    `HKLM\\Software\\${PREVIOUS_WINDOWS_APP_GUID}`,
+    `HKCU\\Software\\${PREVIOUS_WINDOWS_APP_GUID}`,
   ]) {
     let stdout: string
     try {

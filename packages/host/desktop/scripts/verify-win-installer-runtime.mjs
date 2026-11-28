@@ -27,7 +27,7 @@ import { join } from 'node:path'
 import { isDirectInvocation } from './direct-invocation.mjs'
 
 /** NSIS GUID of the current product (`com.sanyunbuddy.app`). */
-export const CURRENT_APP_GUID = '32e9e1af-301a-5c43-9c00-ff00f8ecd7ff'
+export const CURRENT_APP_GUID = 'cf8fbaa4-867d-5773-815a-227d51bb50aa'
 /** NSIS GUID of the pre-rebrand product (`ai.deepseek.dsh.desktop`, PicoAide). */
 export const LEGACY_APP_GUID = '85820364-4c28-594e-b046-8896b3669248'
 /** Installer exit code the migration shim uses for a legacy installation. */
