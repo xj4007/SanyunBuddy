@@ -46,6 +46,7 @@
    slug 等于官方 slug 都被忽略并退档）。
 3. **官方渠道逐字节不变**：`~/.zeokeel-harness`，无渠道包时走官方缺省；存量数据不搬。
 4. **`$DSH_HOME` / 显式配置仍然优先**（e2e、便携安装、多 profile 依赖）。
+   （2026-11-28 修订：桌面启动不再继承 ambient `DSH_HOME`，见文末）
 5. **userData 也显式按渠道 setPath**（`desktopUserDataDirectoryName`）：官方 =
    产品名（不变）；**其余每个渠道 = `<产品名> (<渠道 id>)`**（2026-09-12 审计 P1-13
    修订，见文末"修订"节）。
@@ -214,3 +215,29 @@ commit、会话格式同为 v3，直接拷即可；同名文件先备份）。�
    归属确定）。代价是运行期多一段只在首次启动生效的逻辑，且与 §7 的"不做迁移逻辑"
    相抵触 —— 由主控拍板。**不要**用"回落旧路径读取"作为兜底：那会让撞名的两个渠道
    继续共用同一个目录，等于把本条缺陷放回去。
+
+---
+
+## 修订（2026-11-28）：桌面启动不再继承 ambient `DSH_HOME`
+
+**结论**：`applyInstallDshHome()` 只认产品自有覆盖 `ZEOKEEL_DSH_HOME`（或渠道
+`desktop.home_dir` / 产品默认），**不再把继承来的 `DSH_HOME` 当作显式配置**。
+解析结果仍写回 `DSH_HOME`，让上游包、兄弟插件与子进程在本次进程里看到同一个数据根。
+
+**为什么**：官方 DeepSeek Harness 会把 `DSH_HOME`（默认 `~/.dsh`）注入子进程。ZeoKeel
+若继承它，两个应用会共用同一个数据根：会话、`settings.yaml`、`.credentials.yaml`、
+`session.json` 里的企业登录 token 串台，且可能同时写同一个数据根。用户已明确要求不要
+用"在系统里设全局 `DSH_HOME` 指向官方 `~/.dsh`"来规避。
+
+**边界**：
+
+- 库级 `resolveDshHome()` 的契约保留（显式 `env` 映射仍可读 `DSH_HOME`），测试与嵌入
+  调用不受影响；生产启动路径不再把 ambient 值喂给它。
+- e2e/便携安装等需要显式覆盖的场景改用 `ZEOKEEL_DSH_HOME`；`DSH_HOME` 对桌面启动
+  不再有选择数据根的作用。
+- 启动后写回的 `DSH_HOME` 仍会被子进程继承；这是"本进程的数据根"而不是"官方 DSH
+  的配置"，与上游包的既有读取方式保持一致。
+
+**验收**：`packages/host/host-home/tests/desktop-home.spec.ts` 的
+`applyInstallDshHome` 用例（继承 `DSH_HOME=~/.dsh` 仍解析到产品根；`ZEOKEEL_DSH_HOME`
+优先；不安全的覆盖被拒绝）。

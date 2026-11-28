@@ -363,9 +363,9 @@ async function runFatalRecovery(
 ): Promise<number> {
   try {
     // Target resolution is part of the protected region: `applyInstallDshHome`
-    // throws for an unsafe DSH_HOME, which is one of the startup failures this
-    // dialog exists to recover from (2026-10-21 review D/C: it used to sit
-    // outside the try and escaped as an unhandled rejection).
+    // throws for an unsafe `ZEOKEEL_DSH_HOME`, which is one of the startup
+    // failures this dialog exists to recover from (2026-10-21 review D/C: it
+    // used to sit outside the try and escaped as an unhandled rejection).
     const targets: FatalRecoveryTargets = {
       // Same formulas as `start()`: the recovery must act on the data root this
       // launch would have used, including the channel-scoped userData directory.
@@ -599,11 +599,13 @@ async function start(): Promise<void> {
   })
   for (const [name, value] of Object.entries(shellEnvironmentResolution.updates)) process.env[name] = value
   // Product-owned home — 官方 `~/.zeokeel-harness`，渠道客户端用**自己的**
-  // 目录（渠道包 `desktop.home_dir`，见 desktop-home.ts 的 channelDshHomeDir）；
-  // 除非 DSH_HOME 被显式设置（e2e/便携安装，优先级最高）。写回环境变量让所有
-  // 下游消费者（子进程、读 DSH_HOME 的兄弟插件）落在同一个位置。
-  // P2-33: use the GUARDED entry point — an injected DSH_HOME pointing at a
-  // system directory must abort startup (the surrounding try/catch logs it and
+  // 目录（渠道包 `desktop.home_dir`，见 desktop-home.ts 的 channelDshHomeDir）。
+  // **不继承 ambient `DSH_HOME`**：官方 DeepSeek Harness 会把它注入子进程，继承会让
+  // 两个应用共用同一个数据根（会话/settings/凭据/企业登录 token 串台，且可能并写）。
+  // 显式覆盖只走产品自己的 `ZEOKEEL_DSH_HOME`（e2e/便携安装）；解析结果仍写回
+  // `DSH_HOME`，让上游包、兄弟插件与子进程落在同一个位置。
+  // P2-33: use the GUARDED entry point — an injected `ZEOKEEL_DSH_HOME` pointing at
+  // a system directory must abort startup (the surrounding try/catch logs it and
   // exits 1) instead of silently writing user data there. This is the same
   // `isSafeDshHome` check the enterprise installers enforce.
   const homeDir = applyInstallDshHome({ productDir: CHANNEL_PROFILE?.homeDir })
@@ -903,8 +905,8 @@ async function run(): Promise<void> {
     try {
       await app.whenReady()
       // desktop-3: 早退分支不经过 start(),数据根必须在这里按**同一口径**确定
-      // (渠道包 → 渠道目录)并写回 DSH_HOME;否则支持包里的 session-inventory
-      // 会走官方数据根,把另一套安装的会话 id/项目目录名带给厂商。
+      // (渠道包 → 渠道目录；不继承 ambient DSH_HOME)并写回 DSH_HOME;否则支持包里的
+      // session-inventory 会走官方数据根,把另一套安装的会话 id/项目目录名带给厂商。
       const homeDir = applyInstallDshHome({ productDir: CHANNEL_PROFILE?.homeDir })
       const path = await exportDesktopDiagnostics(app.getPath('userData'), {
         appVersion: desktopProductVersion(),

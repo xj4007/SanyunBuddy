@@ -86,7 +86,7 @@ The test is simple: if a principle has no landing place in the code, it does not
 
 **Evidence**
 
-- Local data has exactly one authoritative directory: `packages/host/desktop/src/desktop-home.ts` defines the Harness home (`~/.zeokeel-harness`, with `DSH_HOME` taking precedence and a different directory per channel), under which sessions, settings, workspaces, and skills live; the platform checks whether it falls inside critical system directories and refuses to write session tokens where an attacker on the same machine could read them.
+- Local data has exactly one authoritative directory: `packages/host/host-home/src/index.ts` defines the Harness home (`~/.zeokeel-harness`, with a different directory per channel; the product-owned `ZEOKEEL_DSH_HOME` is the only override, and the official DSH's `DSH_HOME` is not inherited), under which sessions, settings, workspaces, and skills live; the platform checks whether it falls inside critical system directories and refuses to write session tokens where an attacker on the same machine could read them.
 - Connector credentials live in a scope directory split by (account + server) (`packages/host/connectors/src/user-scope.ts`), with `0700` directories, `0600` files, and atomic writes that guard against symlinks and path escape.
 - The local Harness service listens only on `127.0.0.1`; session content, workspace files, tool execution, sandbox state, and audio all stay on the employee machine.
 - The server stores only what it must know: accounts, model usage and cost, the balance ledger, content and authorization, and audit events. It does **not** touch employee files or session logs.

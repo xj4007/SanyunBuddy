@@ -13,7 +13,9 @@ import { join } from 'node:path'
 import {
   DSH_HOME_ENV,
   PRODUCT_DSH_HOME_DIR,
+  PRODUCT_DSH_HOME_ENV,
   DEFAULT_DSH_HOME_DISPLAY,
+  applyInstallDshHome,
   channelDshHomeDir,
   dshHomePath,
   dshHomeSafe,
@@ -160,6 +162,49 @@ describe('dshHomeSafe (P2-33: the launcher uses the guarded entry point)', () =>
   it('throws for an injected system-directory home instead of using it', () => {
     expect(() => dshHomeSafe({ env: { DSH_HOME: '/etc' } })).toThrow(/unsafe DSH_HOME/u)
     expect(() => dshHomeSafe({ configured: '/' })).toThrow(/unsafe DSH_HOME/u)
+  })
+})
+
+describe('applyInstallDshHome (2026-11-28: never inherit the official DSH_HOME)', () => {
+  const home = '/home/user'
+
+  it('ignores an inherited DSH_HOME and writes the product home back', () => {
+    const env: Record<string, string | undefined> = { [DSH_HOME_ENV]: '/home/user/.dsh' }
+    const expected = resolveDshHome(undefined, {}, home)
+    expect(applyInstallDshHome({ env, home })).toBe(expected)
+    expect(env[DSH_HOME_ENV]).toBe(expected)
+    // Downstream consumers still read DSH_HOME and must see the product root.
+    expect(resolveDshHome(undefined, env, home)).toBe(expected)
+  })
+
+  it('honors the product-owned ZEOKEEL_DSH_HOME override', () => {
+    const env: Record<string, string | undefined> = {
+      [DSH_HOME_ENV]: '/home/user/.dsh',
+      [PRODUCT_DSH_HOME_ENV]: '/tmp/product-home',
+    }
+    expect(applyInstallDshHome({ env, home })).toBe(resolveDshHome('/tmp/product-home', {}, home))
+    expect(env[DSH_HOME_ENV]).toBe(resolveDshHome('/tmp/product-home', {}, home))
+  })
+
+  it('keeps channel scoping when the official DSH_HOME is inherited', () => {
+    const env: Record<string, string | undefined> = { [DSH_HOME_ENV]: '/home/user/.dsh' }
+    expect(applyInstallDshHome({ env, home, productDir: '.acme-harness' }))
+      .toBe(resolveDshHome(undefined, {}, home, '.acme-harness'))
+  })
+
+  it('treats a blank ZEOKEEL_DSH_HOME as unset', () => {
+    const env: Record<string, string | undefined> = {
+      [DSH_HOME_ENV]: '/home/user/.dsh',
+      [PRODUCT_DSH_HOME_ENV]: '   ',
+    }
+    expect(applyInstallDshHome({ env, home })).toBe(resolveDshHome(undefined, {}, home))
+  })
+
+  it('still refuses an unsafe product override', () => {
+    const unsafe = process.platform === 'win32' ? 'C:\\Windows\\System32' : '/etc'
+    const env: Record<string, string | undefined> = { [PRODUCT_DSH_HOME_ENV]: unsafe }
+    expect(() => applyInstallDshHome({ env, home })).toThrow(/unsafe DSH_HOME/u)
+    expect(env[DSH_HOME_ENV]).toBeUndefined()
   })
 })
 

@@ -1299,7 +1299,11 @@ jobs:
       # 排障看官方那一份;渠道 id 全程 ::add-mask::。列表由 ci-channels.sh 从
       # 私有渠道仓解析(正式 tag 发全部渠道 / beta tag 只发 beta / 非 tag 只发官方)。
       - name: Fetch channel packages (private repo)
-        if: ${{ !github.event.pull_request.head.repo.fork }}
+        # 私有渠道仓只对 canonical repo 可见。同仓 PR 的 head.repo.fork 为 false，
+        # 单靠 fork 判断会让 fork 上的同仓 PR 去读不存在的 secret 并失败
+        # （2026-11-28：SanyunBuddy fork 的 PR #1 即此形态）。非 canonical checkout
+        # 一律走下面的官方-only 回退；若某个 fork 真的接了渠道仓凭据，再改这里。
+        if: ${{ !github.event.pull_request.head.repo.fork && github.repository == 'zeokeel/ZeoKeel-Harness' }}
         env:
           CHANNELS_REPO_TOKEN: ${{ secrets.CHANNELS_REPO_TOKEN }}
           # 推荐形态:只读 deploy key(不过期、只对那一个仓);两选一即可,脚本按
@@ -1312,7 +1316,7 @@ jobs:
       # --official-last:官方最后构建,于是 dist/ 留下的是**官方**产物 ——
       # 紧随其后的 E2E 与人工排查都对着官方那一份(渠道产物已归集到 client-assets/)。
       - name: Package client installers for every selected channel
-        if: ${{ !github.event.pull_request.head.repo.fork }}
+        if: ${{ !github.event.pull_request.head.repo.fork && github.repository == 'zeokeel/ZeoKeel-Harness' }}
         run: |
           set -euo pipefail
           bash scripts/ci-package-clients.sh --official-last \
@@ -1342,8 +1346,8 @@ jobs:
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: bash scripts/ci-channel-transfer.sh push --list channels.list --stage client-assets
       # fork PR 拿不到 secret(渠道仓读不到)——回落到只构建官方,而不是让 PR 失败。
-      - name: Package the official client only (fork PR without channel access)
-        if: ${{ github.event.pull_request.head.repo.fork }}
+      - name: Package the official client only (no channel-repo access)
+        if: ${{ github.event.pull_request.head.repo.fork || github.repository != 'zeokeel/ZeoKeel-Harness' }}
         run: |
           set -euo pipefail
           yarn workspace dsh-plugin-desktop dist:linux --no-prebuild --no-deb
@@ -1487,7 +1491,7 @@ jobs:
       # 渠道化:逐个渠道打包(--official-last 让官方最后构建,便于排障),
       # 渠道构建不输出日志、渠道 id 全程掩码(见 scripts/ci-package-clients.sh)。
       - name: Fetch channel packages (private repo)
-        if: ${{ !github.event.pull_request.head.repo.fork }}
+        if: ${{ !github.event.pull_request.head.repo.fork && github.repository == 'zeokeel/ZeoKeel-Harness' }}
         shell: bash
         env:
           CHANNELS_REPO_TOKEN: ${{ secrets.CHANNELS_REPO_TOKEN }}
@@ -1499,7 +1503,7 @@ jobs:
           CI_CHANNELS_PIN: ${{ needs.gate.outputs.channels_rev }}
         run: bash scripts/ci-channels.sh --require-template
       - name: Package client installers for every selected channel
-        if: ${{ !github.event.pull_request.head.repo.fork }}
+        if: ${{ !github.event.pull_request.head.repo.fork && github.repository == 'zeokeel/ZeoKeel-Harness' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -1531,8 +1535,8 @@ jobs:
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: bash scripts/ci-channel-transfer.sh push --list channels.list --stage client-assets
       # fork PR 拿不到 secret(渠道仓读不到)——回落到只构建官方,而不是让 PR 失败。
-      - name: Package the official client only (fork PR without channel access)
-        if: ${{ github.event.pull_request.head.repo.fork }}
+      - name: Package the official client only (no channel-repo access)
+        if: ${{ github.event.pull_request.head.repo.fork || github.repository != 'zeokeel/ZeoKeel-Harness' }}
         shell: bash
         run: |
           set -euo pipefail

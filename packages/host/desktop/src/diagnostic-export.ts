@@ -37,8 +37,8 @@ export interface DesktopDiagnosticExportOptions {
    * 本安装的数据根（渠道包 → 渠道 `desktop.home_dir`；官方构建与 npm 启动器不传）。
    *
    * `--export-diagnostics` 的早退分支在 `start()` 写回 `DSH_HOME` **之前**运行，
-   * 所以渠道构建必须显式给出自己的根（desktop-3）；缺省按 `DSH_HOME`/官方默认
-   * 解析，官方行为逐字节不变。
+   * 所以渠道构建必须显式给出自己的根（desktop-3）；缺省按本次启动解析出的产品
+   * 数据根（`ZEOKEEL_DSH_HOME` 或渠道默认；ambient `DSH_HOME` 不参与解析）。
    */
   readonly installHomeDir?: string
 }

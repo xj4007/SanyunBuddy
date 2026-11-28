@@ -61,7 +61,7 @@ const child = spawn(appBinary, ['--no-sandbox', `--remote-debugging-port=${Strin
     ...process.env,
     ZEOKEEL_ALLOW_DEBUG_SWITCHES: '1',
     HOME: HOME_DIR,
-    DSH_HOME: HOME_DIR,
+    ZEOKEEL_DSH_HOME: HOME_DIR,
     XDG_CONFIG_HOME: join(workDir, 'cfg'),
     XDG_CACHE_HOME: join(workDir, 'cache'),
     DISPLAY: process.env.DISPLAY ?? ':99',

@@ -841,7 +841,7 @@ try {
       // DISPLAY 的唯一真源就是上面解析出来的那个(旧实现这里写死 ':99')。
       DISPLAY,
       HOME: RUN_HOME,
-      DSH_HOME: join(RUN_HOME, '.dsh'),
+      ZEOKEEL_DSH_HOME: join(RUN_HOME, '.zeokeel-harness'),
       XDG_CONFIG_HOME: join(RUN_HOME, '.config'),
     },
     // 捕获子进程输出:① 它是"调试端点归属"的权威来源之一;② 失败时能给出可读诊断
