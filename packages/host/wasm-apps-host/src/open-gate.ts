@@ -30,7 +30,7 @@ import { normalizeServerURL } from './server-url.ts'
 export const APP_OPEN_PATH = '/api/client/v2/apps/wasm'
 
 /** 版本头（§5.1：缓存键的唯一来源；客户端只剔逐跳头，天然透传）。 */
-export const APP_VERSION_HEADER = 'X-ZeoKeel-App-Version'
+export const APP_VERSION_HEADER = 'X-SanyunBuddy-App-Version'
 
 /** 当日打开计数（§5.1b：pv = 每次 +1 不去重含本次；uv = 当日按 user 去重）。 */
 export interface AppOpenCounts {

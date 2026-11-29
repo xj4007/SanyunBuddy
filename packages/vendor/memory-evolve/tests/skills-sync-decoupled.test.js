@@ -75,7 +75,7 @@ test('coiEnabled=false 不影响同步（issue #58 的要害）', () => {
     assert.deepEqual(synced.filter((r) => r.action === 'synced').length, BUILTIN_SKILLS.length, '全部落盘')
     // 本仓的随包同步带**本地加固**：技能库根上会多出私有目录 `.skill-locks`
     // （per-name 锁）与 `.skill-tmp`（换入暂存区）——它们是既有的隐藏状态目录，
-    // 与 `.skill-removed` / `.zeokeel` 同类，不属于技能发现面（运行时只认技能库的
+    // 与 `.skill-removed` / `.sanyunbuddy` 同类，不属于技能发现面（运行时只认技能库的
     // 直接子目录里的 frontmatter）。断言时过滤点号目录，只核"技能目录恰好是清单"。
     const visible = readdirSync(dir).filter((name) => !name.startsWith('.')).sort()
     assert.deepEqual(visible, [...BUILTIN_SKILLS].sort())

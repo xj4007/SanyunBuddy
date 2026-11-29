@@ -1,6 +1,6 @@
-# ZeoKeel Harness 服务端
+# 三云Buddy 服务端
 
-ZeoKeel Harness 平台的企业管控面：Go 服务端提供认证（local / LDAP / OIDC）、LLM 网关（密钥不出服务端、按用户计量计费）、技能商城、共享内容（技能 / Agent）与全部管理接口；webadmin 管理端（shadcn SPA，内嵌进服务端二进制）负责用户 / 部门 / 网关 / 用量 / 商城 / 能力中心 / 品牌与门户的配置。
+三云Buddy 平台的企业管控面：Go 服务端提供认证（local / LDAP / OIDC）、LLM 网关（密钥不出服务端、按用户计量计费）、技能商城、共享内容（技能 / Agent）与全部管理接口；webadmin 管理端（shadcn SPA，内嵌进服务端二进制）负责用户 / 部门 / 网关 / 用量 / 商城 / 能力中心 / 品牌与门户的配置。
 
 仓库内服务端与桌面客户端（`packages/host/*`）同源；接入方（企业客户端、任何 HTTP 客户端）经 `/api/client/v2/*` 与 `/v1/*` 网关接入。
 
@@ -16,11 +16,11 @@ ZeoKeel Harness 平台的企业管控面：Go 服务端提供认证（local / LD
 # 1) 从更新服务器下载镜像包并导入（唯一来源，不经任何镜像仓库）
 VER=2.7.0
 curl -fL -o /tmp/pa.zip \
-  "https://release.zeokeel.com/official/releases/${VER}/zeokeel-server-${VER}-amd64.zip"
+  "https://download.sanyunbuddy.sycjlht.com/official/releases/${VER}/sanyunbuddy-server-${VER}-amd64.zip"
 unzip -p /tmp/pa.zip image.tar | docker load
 # 2) 把部署文件导到部署目录（镜像自带，无需仓库/外网）
-docker run --rm -v /opt/zeokeel:/out -e ZEOKEEL_UNPACK_STACK=/out \
-  zeokeel-harness-server:${VER}
+docker run --rm -v /opt/sanyunbuddy:/out -e ZEOKEEL_UNPACK_STACK=/out \
+  sanyunbuddy-server:${VER}
 # 3) 之后按说明写 .env → docker compose up -d → 校验 /healthz
 ```
 
@@ -28,20 +28,20 @@ docker run --rm -v /opt/zeokeel:/out -e ZEOKEEL_UNPACK_STACK=/out \
 [`docs/deploy/AI-DEPLOY.md`](../docs/deploy/AI-DEPLOY.md) —— 那份文档同时是交付给客户的运维说明。
 
 - 数据库：**固定内置 PostgreSQL 18 容器**（单 compose 文件 caddy+server+postgres），PG-only，SQLite 已下线。
-- 部署目录约定 `/opt/zeokeel`（`zeokeel-data/` 存 master.key，`pg-data/` 存数据库）。
+- 部署目录约定 `/opt/sanyunbuddy`（`sanyunbuddy-data/` 存 master.key，`pg-data/` 存数据库）。
 - `.env` **只需要 4 个键**（`DOMAIN` / `TLS_MODE` / `ZEOKEEL_ADMIN_PASSWORD` / `PG_PASSWORD`）：
   其余运行期配置（登录失败上限、遥测限流、审计链间隔、应用平台档位、更新清单地址等）
   在控制台「系统配置」页改（保存即生效；`restart` 类需 `docker compose up -d server`），
   见 [`docs/deploy/AI-DEPLOY.md`](../docs/deploy/AI-DEPLOY.md) §2.6。
 - 升级：服务端通过**控制台「系统配置」→「更新清单地址」**（默认官方渠道
-  `https://release.zeokeel.com/official/latest.json`；兼容覆盖口 env `ZEOKEEL_UPDATE_ENDPOINT`）
+  `https://download.sanyunbuddy.sycjlht.com/official/latest.json`；兼容覆盖口 env `ZEOKEEL_UPDATE_ENDPOINT`）
   检查新版本，webadmin「服务器信息」页会提示；管理员按说明执行升级，**升级前必须备份**。
 
 ### 1. 服务端（Go 1.26+）
 
 ```bash
 make build-server
-ZEOKEEL_ADMIN_PASSWORD=admin123 bin/zeokeel-server \
+ZEOKEEL_ADMIN_PASSWORD=admin123 bin/sanyunbuddy-server \
   -addr :8080 -data ./data \
   -db-driver pg -pg-dsn 'postgres://zeokeel:pass@127.0.0.1:5432/zeokeel?sslmode=disable' \
   --bootstrap-admin admin

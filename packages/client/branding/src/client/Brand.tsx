@@ -75,7 +75,7 @@ export function BrandName() {
   return createElement(
     'span',
     { style: { display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: 700, letterSpacing: '0.3px' } },
-    'ZeoKeel',
+    'SanyunBuddy',
     version != null && version !== ''
       ? createElement('span', {
           style: {

@@ -1,8 +1,8 @@
-; ZeoKeel Harness — installer compatibility shim (electron-builder include).
+; SanyunBuddy — installer compatibility shim (electron-builder include).
 ;
 ; Why this exists:
 ; the 2.8.x line was an assisted installer that allowed an all-users
-; (per-machine) installation, and everything released before the ZeoKeel rebrand
+; (per-machine) installation, and everything released before the SanyunBuddy rebrand
 ; belonged to the PicoAide product (`ai.deepseek.dsh.desktop`). electron-builder
 ; derives the NSIS install key from a UUID-v5 of the appId, so detecting only the
 ; *current* GUID misses every real legacy installation and silently installs a
@@ -21,12 +21,14 @@
 
 ; PicoAide Harness (pre-rebrand) — UUID v5 of `ai.deepseek.dsh.desktop`.
 !define ZK_LEGACY_APP_GUID "85820364-4c28-594e-b046-8896b3669248"
+; Previous brand — UUID v5 of its app id.
+!define ZK_PREVIOUS_APP_GUID "32e9e1af-301a-5c43-9c00-ff00f8ecd7ff"
 
 !macro customInit
   StrCpy $0 ""
 
   ; Current product, per-machine (customInit runs after initMultiUser decided
-  ; the mode, so this catches an existing ZeoKeel all-users install as well).
+  ; the mode, so this catches an existing SanyunBuddy all-users install as well).
   ReadRegStr $1 HKLM "Software\${APP_GUID}" "InstallLocation"
   StrCmp $1 "" 0 zk_legacy_found
   ; Legacy product, per-machine (HKLM) and per-user (HKCU).
@@ -34,21 +36,26 @@
   StrCmp $1 "" 0 zk_legacy_found
   ReadRegStr $1 HKCU "Software\${ZK_LEGACY_APP_GUID}" "InstallLocation"
   StrCmp $1 "" 0 zk_legacy_found
+  ; Previous brand, per-machine (HKLM) and per-user (HKCU).
+  ReadRegStr $1 HKLM "Software\${ZK_PREVIOUS_APP_GUID}" "InstallLocation"
+  StrCmp $1 "" 0 zk_legacy_found
+  ReadRegStr $1 HKCU "Software\${ZK_PREVIOUS_APP_GUID}" "InstallLocation"
+  StrCmp $1 "" 0 zk_legacy_found
   Goto zk_no_legacy_install
 
   zk_legacy_found:
   StrCpy $0 $1
 
-  StrCpy $2 "$TEMP\zeokeel-harness-legacy-install.txt"
+  StrCpy $2 "$TEMP\sanyunbuddy-legacy-install.txt"
   FileOpen $3 "$2" w
-  FileWrite $3 "ZeoKeel Harness found an existing installation that must not be upgraded silently:$\r$\n"
+  FileWrite $3 "SanyunBuddy found an existing installation that must not be upgraded silently:$\r$\n"
   FileWrite $3 "$0$\r$\n"
   FileWrite $3 "Uninstall it first (Settings > Apps), then run this installer again.$\r$\n"
   FileClose $3
 
   IfSilent zk_legacy_abort
   MessageBox MB_ICONEXCLAMATION|MB_OK \
-    "ZeoKeel Harness found an existing installation that needs a manual upgrade:$\r$\n$0$\r$\n$\r$\nUninstall it first (Settings > Apps), then run this installer again.$\r$\n$\r$\n检测到旧版本安装：请先到「设置 > 应用」卸载旧版本，再重新运行安装/更新。$\r$\n（诊断记录：$2）"
+    "SanyunBuddy found an existing installation that needs a manual upgrade:$\r$\n$0$\r$\n$\r$\nUninstall it first (Settings > Apps), then run this installer again.$\r$\n$\r$\n检测到旧版本安装：请先到「设置 > 应用」卸载旧版本，再重新运行安装/更新。$\r$\n（诊断记录：$2）"
 
   zk_legacy_abort:
   SetErrorLevel 2

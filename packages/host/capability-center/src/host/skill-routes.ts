@@ -70,7 +70,7 @@ const UPLOAD_BODY_BYTES = 24 * 1024 * 1024
  * 兜底"),于是本地已装 v1、远端已发布 v2 时也永不出现更新入口。
  *
  * 版本事实在磁盘上确实存在——`agent-preset-install.ts` 的安装器与技能走
- * 同一套落盘:`.zeokeel/release.json`(provenance),旧安装回落
+ * 同一套落盘:`.sanyunbuddy/release.json`(provenance),旧安装回落
  * `.install-version` 标记。preset.yml 没有 version 字段,故没有第三层兜底:
  * 读不到就返回 undefined,让客户端保守判 false(宁可不提示,不可误报)。
  * @param presetDir - 一个已安装 preset 的目录。
@@ -1298,9 +1298,9 @@ export function createSkillRoutes(ctx: Context, fence: HostLocalRouteFence): Ski
             // 客户端 `hasUpdateFor()` 一见 undefined 就返回 false ⇒ 能力中心
             // 对共享 Agent 永远不显示「更新到 vX」。版本事实在磁盘上是有的:
             // agent-preset-install.ts 的安装器与技能一样写了
-            // `.zeokeel/release.json`(provenance),这里按 kind 选 map。
+            // `.sanyunbuddy/release.json`(provenance),这里按 kind 选 map。
             const localPresetVersions = new Map<string, string | undefined>()
-            // 溯源(D6):优先读 .zeokeel/release.json(应用 ID/渠道/版本 +
+            // 溯源(D6):优先读 .sanyunbuddy/release.json(应用 ID/渠道/版本 +
             // 安装时内容哈希),回退旧 .install-version 标记;并重算当前内容
             // 哈希判定「是否被本地修改过」。
             const provenance = new Map<string, { appId: string, channel: string, version: string, dirty: boolean, originServer?: string }>()
@@ -1333,7 +1333,7 @@ export function createSkillRoutes(ctx: Context, fence: HostLocalRouteFence): Ski
               const mv = await readFile(marker, 'utf8').then(s => s.trim()).catch(() => undefined)
               localSkillVersions.set(r.name, mv ?? r.version)
             }
-            // 共享 Agent 同上:provenance(.zeokeel/release.json)优先,回退
+            // 共享 Agent 同上:provenance(.sanyunbuddy/release.json)优先,回退
             // `.install-version`。preset.yml 没有 version 字段,所以没有
             // 「frontmatter 兜底」这一层——读不到就留 undefined,由客户端
             // hasUpdateFor 保守判 false(宁可不提示,不可误报)。

@@ -1,7 +1,7 @@
 // Package clientrelease 下发随服务端镜像一起发布的客户端安装包。
 //
 // 客户端安装包**随服务端镜像发布**(CI 三平台 job 产出 → 镜像内
-// /opt/zeokeel/client/),服务端直接把那个目录对外提供。于是客户端从
+// /opt/sanyunbuddy/client/),服务端直接把那个目录对外提供。于是客户端从
 // **它登录的这台服务端**取包:员工机器不需要访问任何外网,且客户端版本
 // 天然跟随服务端版本 —— "客户端升了服务端没升"在结构上不可能发生。
 //
@@ -27,13 +27,13 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// Dir 客户端资产的镜像内目录,由 Dockerfile 的 ENV 固定(/opt/zeokeel/client)。
+// Dir 客户端资产的镜像内目录,由 Dockerfile 的 ENV 固定(/opt/sanyunbuddy/client)。
 // 服务端直接读它 —— 镜像层里的文件随镜像升级而更新,正是要的语义。
 var Dir = func() string {
 	if v := os.Getenv("ZEOKEEL_CLIENT_RELEASE_DIR"); v != "" {
 		return v
 	}
-	return "/opt/zeokeel/client"
+	return "/opt/sanyunbuddy/client"
 }()
 
 // 下载链路的写截止时间(2026-09-21 实测缺陷的修复)。

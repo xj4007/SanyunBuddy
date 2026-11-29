@@ -609,7 +609,7 @@ export function materializeLegacyAgentPresets(
   for (const entry of [...entries].sort((left, right) => (left.name < right.name ? -1 : left.name > right.name ? 1 : 0))) {
     const name = entry.name
     // 点开头 = 本产品自己的东西（`installPresetArchive` 的 `.install-<id>-XXXX` staging
-    // 目录、`.zeokeel` 溯源标记的命名空间…）。它们不是用户预设，也不该被点名。
+    // 目录、`.sanyunbuddy` 溯源标记的命名空间…）。它们不是用户预设，也不该被点名。
     if (name.startsWith('.')) continue
     // 只认目录（`statSync` 跟随符号链接：用户用软链指到别处的预设目录是合法用法，
     // 上游 `listInstalledPresets` 用 `entry.isDirectory()` 会漏掉它）。
@@ -1362,7 +1362,7 @@ export async function prepareDesktopProfile(
   // 深链 scheme 必须**注入**应用协议插件行，不能让插件自己去读随包 channel.json
   // （enterprise 的 same 教训：tsdown 内联后 `../build/channel.json` 指向不存在的
   // 目录，渠道客户端的深链会被官方 scheme 的严格闸门丢掉）。官方构建没有渠道包，
-  // 这里补上产品缺省 scheme —— 注入点唯一，插件侧不写死 `zeokeel://`。
+  // 这里补上产品缺省 scheme —— 注入点唯一，插件侧不写死 `sanyunbuddy://`。
   if (rows.has(WASM_APPS_HOST_ROW_ID)) {
     patches.push({
       id: WASM_APPS_HOST_ROW_ID,

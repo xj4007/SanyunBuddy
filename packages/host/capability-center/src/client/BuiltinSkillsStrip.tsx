@@ -37,7 +37,7 @@ export type BuiltinAction = 'install' | 'update' | 'installed'
 /**
  * 由「清单版本 / 已装版本 / 是否已在本机」推出按钮语义。
  *
- * 已装版本的来源是能力中心聚合面（`.zeokeel/release.json` 的 provenance，
+ * 已装版本的来源是能力中心聚合面（`.sanyunbuddy/release.json` 的 provenance，
  * 比 SKILL.md 的 frontmatter 更权威：它记的就是安装时那个版本）。读不到版本
  * 时保守判「已安装」而不谎报可更新（宁可不提示，不可误报 —— 与
  * `hasUpdateFor` 同口径）。

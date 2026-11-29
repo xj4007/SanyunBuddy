@@ -98,11 +98,11 @@ describe('provideWasmAppsWindows（桌面壳 → 插件的服务接线）', () =
 
     const windows = createWasmAppsWindows({
       adapter: service!,
-      appScheme: 'zeokeel-app',
-      productName: 'ZeoKeel Harness',
+      appScheme: 'sanyunbuddy-app',
+      productName: 'SanyunBuddy',
       userDataDir: dir,
       partition: () => 'persist:agent-browser-alice',
-      urlFor: (appId, path) => `zeokeel-app://${appId}${path}`,
+      urlFor: (appId, path) => `sanyunbuddy-app://${appId}${path}`,
       titleFor: appId => (appId === 'my-notes' ? '我的笔记' : undefined),
       workArea: () => ({ x: 0, y: 0, width: 1920, height: 1080 }),
       warn: message => { throw new Error(`unexpected warn: ${message}`) },
@@ -113,8 +113,8 @@ describe('provideWasmAppsWindows（桌面壳 → 插件的服务接线）', () =
     expect(first.window).toBe('opened')
     // 建窗必须落在**应用 origin** 上（http(s) 会绕过整个应用闸门）。
     expect(adapter.created).toEqual([{
-      url: 'zeokeel-app://my-notes/',
-      title: '我的笔记 · ZeoKeel Harness',
+      url: 'sanyunbuddy-app://my-notes/',
+      title: '我的笔记 · SanyunBuddy',
       width: 1280,
       height: 720,
     }])
@@ -128,7 +128,7 @@ describe('provideWasmAppsWindows（桌面壳 → 插件的服务接线）', () =
     const again = await windows.open('my-notes', '/notes')
     expect(again.window).toBe('focused')
     expect(adapter.created).toHaveLength(1)
-    expect(adapter.focused).toEqual(['zeokeel-app://my-notes/notes'])
+    expect(adapter.focused).toEqual(['sanyunbuddy-app://my-notes/notes'])
 
     // 状态文件落在 `<userData>/wasm-apps-windows.json`（§16.1 冻结 schema，原子写）。
     const state = JSON.parse(await readFile(join(dir, APP_WINDOWS_STATE_FILE), 'utf8')) as {

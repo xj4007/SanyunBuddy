@@ -61,7 +61,7 @@ import (
 )
 
 // routeProbeHeader 携带"这一请求被哪条路由模板匹配"（未命中任何路由时为空）。
-const routeProbeHeader = "X-ZeoKeel-Route-Probe"
+const routeProbeHeader = "X-SanyunBuddy-Route-Probe"
 
 // buildRouteProbeRouter 组装**真实生产路由树** + 真实 gin 匹配 + NoRoute 标记。
 //

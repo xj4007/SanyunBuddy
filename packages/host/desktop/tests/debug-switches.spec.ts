@@ -142,7 +142,7 @@ describe('开关识别：受管清单每一名 × 单横线/双横线的全矩�
       // 三根横线不是"更宽的同一种形态"：真机对照 `---remote-debugging-port=9453`
       // **没有**开监听（Chromium 只吃一或两根），Node 侧同样不认。
       '---inspect=9337', '---remote-debugging-port=9453', '----inspect',
-      '--lang=zh-CN', '--no-sandbox', '--proxy-server=http://x', 'zeokeel://x',
+      '--lang=zh-CN', '--no-sandbox', '--proxy-server=http://x', 'sanyunbuddy://x',
     ]) {
       expect(matchDebugSwitch(argument), `${argument} 不得命中`).toBeUndefined()
     }
@@ -303,7 +303,7 @@ describe('判定：打包态逐个拒绝（单/双横线同等），开发态一
   })
 
   it('正常启动（无调试开关）在打包态照旧放行', () => {
-    const gate = detect({ argv: ['--no-sandbox', '--lang=zh-CN', 'zeokeel://x'] })
+    const gate = detect({ argv: ['--no-sandbox', '--lang=zh-CN', 'sanyunbuddy://x'] })
     expect(gate).toMatchObject({ refused: false, escaped: false, hatch: false })
     expect(gate.matches).toEqual([])
   })

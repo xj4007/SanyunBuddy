@@ -31,7 +31,7 @@ type UserInfo struct {
 	// 外部身份解析（identity.external.*，RBAC 定制客户）里使用：
 	//   - 企微：ProviderUserID = userid；
 	//   - 钉钉：ProviderUnionID = unionId（userid 会变，unionId 稳定）；
-	//   - Mobile：服务商返回的手机号，仅用于 RBAC 侧的兜底匹配，不落 ZeoKeel 库。
+	//   - Mobile：服务商返回的手机号，仅用于 RBAC 侧的兜底匹配，不落 SanyunBuddy 库。
 	// 其它登录方式留空，不改变既有语义。
 	ProviderUserID  string
 	ProviderUnionID string

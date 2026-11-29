@@ -1,4 +1,4 @@
-/** Cordis Host plugin for scheduled and interactive ZeoKeel Harness updates. */
+/** Cordis Host plugin for scheduled and interactive SanyunBuddy updates. */
 
 import { open } from 'node:fs/promises'
 import { resolve as resolvePath } from 'node:path'

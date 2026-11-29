@@ -926,12 +926,12 @@ func TestAdminModelsAndDefaultModel(t *testing.T) {
 		t.Fatalf("removed fields still in gateway config: %v", out)
 	}
 	// server_base_url:对外 HTTPS 地址,webadmin 配置并读回
-	w, _ = adminReq(t, r, "PUT", "/api/server/admin/gateway", `{"server_base_url":"https://zeokeel.example.com"}`, hdr)
+	w, _ = adminReq(t, r, "PUT", "/api/server/admin/gateway", `{"server_base_url":"https://sanyunbuddy.example.com"}`, hdr)
 	if w.Code != http.StatusOK {
 		t.Fatalf("set server_base_url: %d %s", w.Code, w.Body.String())
 	}
 	w, out = adminReq(t, r, "GET", "/api/server/admin/gateway", "", hdr)
-	if w.Code != http.StatusOK || out["server_base_url"] != "https://zeokeel.example.com" {
+	if w.Code != http.StatusOK || out["server_base_url"] != "https://sanyunbuddy.example.com" {
 		t.Fatalf("server_base_url not persisted: %d %v", w.Code, out)
 	}
 	// rate_limit:每用户限流,非法值拒绝、合法值持久化

@@ -186,7 +186,7 @@ function harness(): { call: (method: string, url: string) => Promise<{ code: num
 async function installViaSync(): Promise<void> {
   await seedPluginSkill(1)
   expect(syncEntry().action, '前置事实：随包同步必须真的把技能装下来').toBe('synced')
-  const prov = JSON.parse(await readFile(join(skillsDir, NAME, '.zeokeel', 'release.json'), 'utf8')) as { channel?: string }
+  const prov = JSON.parse(await readFile(join(skillsDir, NAME, '.sanyunbuddy', 'release.json'), 'utf8')) as { channel?: string }
   expect(prov.channel, '前置事实：落点溯源必须是 plugin（墓碑只对这一档存在）').toBe('plugin')
 }
 

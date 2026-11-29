@@ -62,7 +62,7 @@ describe('channel package → row config', () => {
   it('names the connector client after the channel product, never the vendor', () => {
     const patches = channelProfilePatches(acmeProfile(), ALL_ROWS, HOME)
     expect(configOf(patches, 'zeokeel-connectors')).toEqual({ clientName: 'Acme AI Connector' })
-    expect(JSON.stringify(patches)).not.toContain('ZeoKeel')
+    expect(JSON.stringify(patches)).not.toContain('SanyunBuddy')
   })
 
   it('injects the deep-link scheme into the session row (channel SSO callback)', () => {
@@ -75,7 +75,7 @@ describe('channel package → row config', () => {
     // 渠道包没配 scheme → 官方值（与 electron-builder protocols / 服务端 OIDC 同序）
     const bare = parseDesktopChannelProfile({ channel_id: 'acme', identity: { display_name: 'Acme AI' }, desktop: { app_origin_scheme: 'acme-app' } })
     expect(configOf(channelProfilePatches(bare, ALL_ROWS, HOME), 'zeokeel-session'))
-      .toEqual({ deepLinkScheme: 'zeokeel' })
+      .toEqual({ deepLinkScheme: 'sanyunbuddy' })
   })
 
   it('omits the server URL but still injects the brand when the channel has none', () => {
@@ -130,7 +130,7 @@ describe('channel package → row config', () => {
     // 渠道包存在但品牌为空 = 注入链断了:中性占位(不是厂商名)。
     const profile = parseDesktopChannelProfile({ channel_id: 'acme', desktop: { product_name: '', app_origin_scheme: 'acme-app' } })
     const brand = configOf(channelProfilePatches(profile, ALL_ROWS, HOME), 'zeokeel-auth-gate').brand
-    expect(JSON.stringify(brand)).not.toContain('ZeoKeel')
+    expect(JSON.stringify(brand)).not.toContain('SanyunBuddy')
     expect((brand as { client: { displayName: string } }).client.displayName).toBe('Harness')
   })
 })

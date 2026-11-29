@@ -1,6 +1,6 @@
 ---
 title: Operations & troubleshooting
-description: 'Day-to-day operations for the ZeoKeel Harness server: backups and restores, probes and logs, shared reverse proxies, migrating off a single binary, security essentials and how to diagnose common failures.'
+description: 'Day-to-day operations for the SanyunBuddy server: backups and restores, probes and logs, shared reverse proxies, migrating off a single binary, security essentials and how to diagnose common failures.'
 ---
 
 This page is for a deployment that is **already running**: where the data is, how to back it up and
@@ -16,18 +16,18 @@ how to join a shared reverse proxy, and the **criterion** (how to confirm this i
 
 **Prerequisites**: the server is running per [Container deployment](/en/deployment/compose/), with three
 containers Up and `/healthz` returning 200. The commands below assume the deployment directory is
-`/opt/zeokeel` and the containers are `zeokeel-server` / `zeokeel-postgres`.
+`/opt/sanyunbuddy` and the containers are `sanyunbuddy-server` / `zeokeel-postgres`.
 
 ## Design trade-offs
 
 **Why a backup is "pack a few directories".** All persistent data lives in bind mounts under the
 deployment directory (see [Deployment overview](/en/deployment/)), so a backup needs no
-database-specific export format and no downtime: packing `zeokeel-data/` plus an online `pg_dump` is a
+database-specific export format and no downtime: packing `sanyunbuddy-data/` plus an online `pg_dump` is a
 complete way back. Conversely, "is there a backup" can be **falsified directly on the filesystem**
 (does the file exist, is it non-empty) without depending on any external service's state.
 
 **Why `master.key` gets called out separately.** It is the **only** decryption root: once
-`zeokeel-data/master.key` is gone, every `enc:v1:` ciphertext in the database (upstream API keys) is
+`sanyunbuddy-data/master.key` is gone, every `enc:v1:` ciphertext in the database (upstream API keys) is
 permanently undecryptable and has to be re-entered. So it is backed up with the application data *and*
 kept separately for the long term.
 
@@ -49,20 +49,20 @@ product's Caddy to 443 as well.
 
 | Directory | Content | Consequence of loss |
 |---|---|---|
-| `zeokeel-data/` | Application data + **`master.key`** | Encrypted upstream keys in the database become **permanently undecryptable** |
+| `sanyunbuddy-data/` | Application data + **`master.key`** | Encrypted upstream keys in the database become **permanently undecryptable** |
 | `pg-data/` | PostgreSQL 18 data | Accounts, usage, approvals and audit logs are all lost |
 | `caddy-data/` `caddy-config/` | Caddy certificate store and configuration | `auto` mode has to re-issue |
 | `certs/` | Manual certificates (`manual` mode) | Certificates must be placed again |
 
 ```bash
-cd /opt/zeokeel
+cd /opt/sanyunbuddy
 TS=$(date +%Y%m%d-%H%M%S); OUT=deploy-backup; mkdir -p "$OUT"
 
-docker exec zeokeel-server sh -c 'tar czf - -C /data .' > "$OUT/zeokeel-data-$TS.tar.gz"
+docker exec sanyunbuddy-server sh -c 'tar czf - -C /data .' > "$OUT/sanyunbuddy-data-$TS.tar.gz"
 docker exec zeokeel-postgres pg_dump -U zeokeel -Fc zeokeel > "$OUT/pg-data-$TS.dump"
 [ -d caddy-data ] && tar czf "$OUT/caddy-data-$TS.tar.gz" -C . caddy-data
 
-[ -s "$OUT/zeokeel-data-$TS.tar.gz" ] || echo "!!! application data backup is empty"
+[ -s "$OUT/sanyunbuddy-data-$TS.tar.gz" ] || echo "!!! application data backup is empty"
 [ -s "$OUT/pg-data-$TS.dump" ]          || echo "!!! database backup is empty"
 ls -lh "$OUT" | tail -5
 ```
@@ -75,11 +75,11 @@ database way back**, so do not treat it as "backup done". Fix `pg_dump` (contain
 Restore steps live in the rollback section of [Upgrade, backup & rollback](/en/deployment/upgrade/): a
 **same-generation** rollback only swaps the image; a **cross-generation** rollback must
 **stop the service → restore the `pg_dump` → roll the image back → roll the clients back**. Restoring
-`zeokeel-data/` happens only when the application data was damaged (it loses everything written after
+`sanyunbuddy-data/` happens only when the application data was damaged (it loses everything written after
 the upgrade and needs explicit consent).
 
 **Moving to another machine**: copy the whole deployment directory (keep file permissions, especially
-for `zeokeel-data/` and `certs/`), then adjust `DOMAIN` and the certificate mode in `.env`; re-confirm the
+for `sanyunbuddy-data/` and `certs/`), then adjust `DOMAIN` and the certificate mode in `.env`; re-confirm the
 public base URL on the new machine's console **Operations → Gateway** page (`.env`'s
 `ZEOKEEL_PUBLIC_BASE_URL` is its override port).
 
@@ -94,7 +94,7 @@ If 80/443 is already held by another service, **do not fight for the port and do
 proxy** — have this product's `server` container join the existing proxy's upstream:
 
 ```bash
-cd /opt/zeokeel
+cd /opt/sanyunbuddy
 # 1) Bring up only server + postgres, without the caddy in this stack
 cat > docker-compose.override.yml <<'EOF'
 services:
@@ -154,7 +154,7 @@ containers on the same machine:
 2. **Import the old database into the new stack's bundled PostgreSQL**:
    `gunzip -c dump.sql.gz | docker exec -i zeokeel-postgres psql -U zeokeel -d zeokeel`;
    **leave the old database untouched** (it is the database rollback anchor);
-3. **Copy the application data** into `/opt/zeokeel/zeokeel-data/` (verify the hashes match);
+3. **Copy the application data** into `/opt/sanyunbuddy/sanyunbuddy-data/` (verify the hashes match);
 4. Let the container listen on a **temporary port** first (e.g. `172.20.0.1:8085`) and verify each item:
    `/healthz`, `/api/client/v2/channel`, `/api/client/v2/updates/manifest`;
 5. `systemctl stop` + `disable` the old service (**keep the unit and the binary** as the rollback
@@ -169,8 +169,8 @@ containers on the same machine:
 | Container state | `docker compose ps` | Three containers Up, `zeokeel-postgres` healthy |
 | Execution plane | `curl -sk --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/healthz"` | `{"ok":true,…}` |
 | Resources and publishing plane | `curl -sk --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/readyz"` | `ok` true; `mem_budget_ok` / `mem_budget_known` sane; `compile_cache_bytes` not at the ceiling |
-| Version | `docker exec zeokeel-server /app/zeokeel-server --version` | equals `cat VERSION` |
-| Channel | `docker exec zeokeel-server cat /opt/zeokeel/CHANNEL` | matches this stack's channel (see [Channels & white-label](/en/deployment/channels/)) |
+| Version | `docker exec sanyunbuddy-server /app/sanyunbuddy-server --version` | equals `cat VERSION` |
+| Channel | `docker exec sanyunbuddy-server cat /opt/sanyunbuddy/CHANNEL` | matches this stack's channel (see [Channels & white-label](/en/deployment/channels/)) |
 | Background schedulers | `docker compose logs server \| grep 'scheduler status'` | one line at startup and one at shutdown: `name=… started=… runs=… errors=… last_error=…` |
 | Database migrations | `docker compose logs server \| grep -i 'migrate:'` | one line before and after each migration; a `migrate: SLOW migration` line means this upgrade held locks for a long time |
 | Disk | `df -h /opt` | enough headroom for one image archive plus one backup |
@@ -211,7 +211,7 @@ Day-to-day operations only have to answer four questions, and each has a copy-pa
 |---|---|---|
 | Is the service usable? | `/healthz` returns 200 and all three containers are Up | `docker compose ps` + `curl -sk --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/healthz"` |
 | Do resources and the publishing plane have headroom? | `/readyz` reports `ok`, the memory-profile verdict is sane, and the compile cache is not at its ceiling | `curl -sk --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/readyz"` |
-| Are the running version and channel correct? | `VERSION` == `--version`, and `/opt/zeokeel/CHANNEL` == the `channel_id` from `/api/client/v2/channel` | `cat VERSION`, `docker exec zeokeel-server /app/zeokeel-server --version`, `curl -sk …/api/client/v2/channel` |
+| Are the running version and channel correct? | `VERSION` == `--version`, and `/opt/sanyunbuddy/CHANNEL` == the `channel_id` from `/api/client/v2/channel` | `cat VERSION`, `docker exec sanyunbuddy-server /app/sanyunbuddy-server --version`, `curl -sk …/api/client/v2/channel` |
 | Is there still a way back? | The most recent backup exists and is **not empty**, and disk headroom covers a new image plus one backup | `ls -lh deploy-backup \| tail -5` + `df -h /opt` |
 
 **How it fails**: `/healthz` non-200, `/readyz` reporting publish blockers, a version or channel
@@ -246,21 +246,21 @@ holds, diagnose with the next section instead of waiting it out.
 | Certificate warnings / clients cannot connect | `internal` / `auto` mode only | `internal` needs Caddy's local CA distributed to employee machines; `auto` requires the domain to reach this host directly with 80/443 open (a CDN breaks it) |
 | Employees see "always up to date" | The manifest contains `client_unavailable` | Fill in the public base URL on the console's **Operations → Gateway** page (effective on save; `.env`'s `ZEOKEEL_PUBLIC_BASE_URL` is the override port and needs a server recreate), see [Client delivery & updates](/en/deployment/client-delivery/) |
 | "New version available" never appears | the startup log's `channel resolved: …` and `manifest channel "…" != …` | The three channel values disagree, or the endpoint is set to `off`; the server caches for 6 hours, so a delay right after a release is normal |
-| Apps open but publishing a new version is refused | `/readyz`'s publish blockers and `actions` | Usually a full app-platform compile cache: clear the derived cache under `<deployment directory>/zeokeel-data/_compile-cache/` (no restart needed) and retry the publish |
+| Apps open but publishing a new version is refused | `/readyz`'s publish blockers and `actions` | Usually a full app-platform compile cache: clear the derived cache under `<deployment directory>/sanyunbuddy-data/_compile-cache/` (no restart needed) and retry the publish |
 | The super admin **password** is forgotten | is there **another** super admin? | Yes: have them reset it in the admin console under users → reset password (that revokes all of the account's sessions and forces a password change on next sign-in). No: `--reset-mfa <user>` does **not** reset the password (it only clears MFA and revokes sessions), so with a single super admin and no password the only way is to rewrite that account's `users.password_hash` in the database (an Argon2id-encoded string, format in `server/internal/util/password.go`) and set `password_must_change` to 1, then sign in and change it immediately; **back up first** |
-| Disk pressure | `df -h /opt`, `du -sh pg-data zeokeel-data` | `pg-data/` keeps growing; first confirm there is room for "a new image plus one backup". **Do not** clean up with `docker volume prune` / `docker system prune --volumes` |
+| Disk pressure | `df -h /opt`, `du -sh pg-data sanyunbuddy-data` | `pg-data/` keeps growing; first confirm there is room for "a new image plus one backup". **Do not** clean up with `docker volume prune` / `docker system prune --volumes` |
 
 ## Common commands
 
 ```bash
-cd /opt/zeokeel
+cd /opt/sanyunbuddy
 
 docker compose ps                                  # container state
 docker compose logs --tail=200 server              # server log
 docker compose logs -f --tail=50 caddy             # Caddy log (certificate problems show up here)
-docker exec zeokeel-server sh -c 'ls -l /data'    # application data and master.key
+docker exec sanyunbuddy-server sh -c 'ls -l /data'    # application data and master.key
 docker exec zeokeel-postgres psql -U zeokeel -d zeokeel -c '\dt' | head   # tables
-docker exec zeokeel-server /app/zeokeel-server --version                    # running version
+docker exec sanyunbuddy-server /app/sanyunbuddy-server --version                    # running version
 
 # health and distribution self-check
 DOMAIN=$(grep '^DOMAIN=' .env | cut -d= -f2-)

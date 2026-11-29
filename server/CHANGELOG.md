@@ -8,7 +8,7 @@
 - **内置 PostgreSQL 升级到 18**(最新稳定大版本):compose/deploy.sh/.env.example/CI/文档全同步;18.6 全量测试+冒烟验证通过
 
 ### 部署
-- 服务端镜像 `ghcr.io/zeokeel/zeokeel-harness-server` 随 tag 自动构建(v2.5.2/latest),内置 PG18
+- 服务端镜像 `ghcr.io/xj4007/sanyunbuddy-server` 随 tag 自动构建(v2.5.2/latest),内置 PG18
 
 ## v2.5.1 (2026-08-31)
 
@@ -40,7 +40,7 @@
 - 客户端渲染层启用 `@tailwindcss/vite` 插件:此前 CSS 未编译、界面无样式
 - 所有服务端 HTTP 统一走 `session.defaultSession.fetch`(TOFU 生效):LLM 网关请求与 MCP HTTP 传输此前绕过证书校验
 
-## v0.4.0 — ZeoKeel Desktop 0.4.0
+## v0.4.0 — SanyunBuddy Desktop 0.4.0
 
 ### 服务端网关(阶段 1)
 - 认证:本地账号(argon2id)/LDAP(组映射)/OIDC(PKCE + state)/api_token(90 天、哈希存储、可吊销);`--bootstrap-admin` 超管引导(密码经 `ZEOKEEL_ADMIN_PASSWORD`,缺失拒绝启动);登录限流(10 次/5 分钟,有界窗口)
@@ -51,7 +51,7 @@
 - 管理端:session cookie + CSRF(HMAC 双窗口)、用户/网关/用量/商城/知识库管理 API + webadmin 五页(shadcn/ui,含用量柱状图)
 
 ### 客户端骨架(阶段 2)
-- Electron + React + shadcn/ui + zustand;登录页(HTTPS 校验/OIDC 深链 `zeokeel://auth?token=`)/主界面(会话列表 + 聊天 + 打字机)/离线检测与自动重连(区分 401 过期)
+- Electron + React + shadcn/ui + zustand;登录页(HTTPS 校验/OIDC 深链 `sanyunbuddy://auth?token=`)/主界面(会话列表 + 聊天 + 打字机)/离线检测与自动重连(区分 401 过期)
 - better-sqlite3 本地四表(WAL);Vercel AI SDK v7 引擎探针(streamText + 审批门控);网关客户端(safeStorage token 持久化/TOFU 指纹校验/session.defaultSession.fetch)
 
 ### 本地能力(阶段 3)
@@ -62,7 +62,7 @@
 - 浏览器插件桥:客户端固定监听 127.0.0.1:54321,Chrome MV3 插件零配置直连(读取类直通,操作类审批)
 
 ### 产品化(阶段 4)
-- 三平台打包(electron-builder:deb/AppImage/nsis/dmg,`zeokeel://` 协议注册,asarUnpack)
+- 三平台打包(electron-builder:deb/AppImage/nsis/dmg,`sanyunbuddy://` 协议注册,asarUnpack)
 - 管理页知识库(上传 txt/md/docx/pdf + 授权 + 搜索预览);全量文档 docs/01-08
 - 性能:流式 rAF 合帧 + useDeferredValue、WAL 自动检查点、消息分页(最近 100 + 加载更早)
 - E2E 冒烟:服务端 curl 全链路、客户端 xvfb 启动冒烟、浏览器插件 Playwright E2E

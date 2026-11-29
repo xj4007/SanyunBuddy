@@ -3,7 +3,7 @@ title: 客户端分发与升级
 description: 客户端安装包随服务端镜像发布：员工从自己企业的服务器下载与自动升级，服务器与员工机器都不需要外网。
 ---
 
-ZeoKeel Harness 的客户端**不单独发布**：三平台安装包打进服务端镜像，由服务端自己对外提供。
+三云Buddy 的客户端**不单独发布**：三平台安装包打进服务端镜像，由服务端自己对外提供。
 员工机器不需要访问任何外网，客户端版本也因此天然跟随服务端版本 —— "客户端升了、服务端没升"
 在结构上不可能发生。
 
@@ -47,7 +47,7 @@ http 链接。为什么后者更糟：客户端丢弃非 https 清单后界面�
 ## 分发链路
 
 ```
-官方更新服务器 release.zeokeel.com/<渠道>/   ← 只有服务端镜像（管理员升级服务端用）
+官方更新服务器 download.sanyunbuddy.sycjlht.com/<渠道>/   ← 只有服务端镜像（管理员升级服务端用）
         │ 管理员取镜像并部署
         ▼
 企业服务器（本项目部署目标）                  ← 镜像里已含三平台客户端安装包
@@ -77,9 +77,9 @@ http 链接。为什么后者更糟：客户端丢弃非 https 清单后界面�
   "client": {
     "version": "<版本>",
     "assets": {
-      "win-x64":       { "url": "https://harness.example.com/updates/client/ZeoKeel-Harness-<版本>-x64-Setup.exe", "sha256": "…", "size": 123456789 },
-      "mac-universal": { "url": "https://harness.example.com/updates/client/ZeoKeel-Harness-<版本>-mac.dmg",        "sha256": "…", "size": 123456789 },
-      "linux-x64":     { "url": "https://harness.example.com/updates/client/ZeoKeel-Harness-<版本>-x86_64.AppImage", "sha256": "…", "size": 123456789 }
+      "win-x64":       { "url": "https://harness.example.com/updates/client/SanyunBuddy-<版本>-x64-Setup.exe", "sha256": "…", "size": 123456789 },
+      "mac-universal": { "url": "https://harness.example.com/updates/client/SanyunBuddy-<版本>-mac.dmg",        "sha256": "…", "size": 123456789 },
+      "linux-x64":     { "url": "https://harness.example.com/updates/client/SanyunBuddy-<版本>-x86_64.AppImage", "sha256": "…", "size": 123456789 }
     }
   }
 }
@@ -166,7 +166,7 @@ curl -sk --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/api/client/v2/update
 
 | # | 判据 | 怎么判 |
 |---|---|---|
-| 1 | 清单可取且结构正确 | `schema` 为 `1`、`channel_id` 与 `/opt/zeokeel/CHANNEL` 一致、`server.version` 是当前运行版本 |
+| 1 | 清单可取且结构正确 | `schema` 为 `1`、`channel_id` 与 `/opt/sanyunbuddy/CHANNEL` 一致、`server.version` 是当前运行版本 |
 | 2 | 下载地址安全 | `client.assets.*.url` 是**绝对 https**；出现 `client_unavailable` 即判失败并按其原因处置 |
 | 3 | 安装包可下载且完整 | `curl -o` 拉下来后比对清单里的 `sha256` 与 `size` |
 | 4 | 断点续传可用 | 带 `Range: bytes=0-99` 的请求返回 **206** 且长度 100 |

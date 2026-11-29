@@ -329,15 +329,15 @@ describe('desktop profile composition', {
     expect(patches).toContainEqual(expect.objectContaining({
       id: 'zeokeel-wasm-apps-host',
       config: {
-        deepLinkScheme: 'zeokeel',
-        appOriginScheme: 'zeokeel-app',
-        productName: 'ZeoKeel Harness',
+        deepLinkScheme: 'sanyunbuddy',
+        appOriginScheme: 'sanyunbuddy-app',
+        productName: 'SanyunBuddy',
       },
     }))
     // 浏览器面也要拿到应用源 scheme（导航闸门按 surface 分流要用它）。
     expect(patches).toContainEqual(expect.objectContaining({
       id: 'zeokeel-browser',
-      config: expect.objectContaining({ appOriginScheme: 'zeokeel-app' }),
+      config: expect.objectContaining({ appOriginScheme: 'sanyunbuddy-app' }),
     }))
   })
 

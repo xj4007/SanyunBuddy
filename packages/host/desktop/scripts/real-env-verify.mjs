@@ -335,7 +335,7 @@ try {
 // --- report ---
 const failed = results.filter(r => !r.ok)
 const lines = [
-  '# ZeoKeel Harness 真实环境客户端验证报告',
+  '# SanyunBuddy 真实环境客户端验证报告',
   '',
   `- 时间：${new Date().toISOString()}`,
   `- 服务：${SERVER}`,

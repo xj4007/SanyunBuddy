@@ -48,7 +48,7 @@
 /** 会话变化事件名（enterprise `SESSION_CHANGED_EVENT` 逐字一致）。 */
 export declare const SESSION_CHANGED_EVENT = "zeokeel/session-changed";
 /** `zeokeelSession` 服务的结构探测面（本模块只关心这两项）。 */
-export interface ZeoKeelSessionProbe {
+export interface SanyunBuddySessionProbe {
     /** 持久化会话是否已经恢复完成（`restore()` 的 `finally` 里置位）。 */
     isRestored?: () => boolean;
     /** 当前会话（未登录 ⇒ `null`）。 */
@@ -69,7 +69,7 @@ export interface SessionEventContext {
     /** 探测服务（缺席 ⇒ `undefined`）。 */
     get?(name: string): unknown;
     /** Cordis 把服务同时挂成上下文的属性（结构替身常用这一面）。 */
-    zeokeelSession?: ZeoKeelSessionProbe;
+    zeokeelSession?: SanyunBuddySessionProbe;
 }
 /** `zeokeelSession` 服务的注册名（`SessionService` 的 `super(ctx, 'zeokeelSession')`）。 */
 export declare const ZEOKEEL_SESSION_SERVICE = "zeokeelSession";
@@ -106,7 +106,7 @@ export declare const ZEOKEEL_SESSION_SERVICE = "zeokeelSession";
  *   自己的归一化读取）。
  * @returns 取消订阅的函数。
  */
-export declare function subscribeSessionChanges<S = unknown>(ctx: SessionEventContext, listener: (session: S) => void, probe?: () => ZeoKeelSessionProbe | undefined): () => void;
+export declare function subscribeSessionChanges<S = unknown>(ctx: SessionEventContext, listener: (session: S) => void, probe?: () => SanyunBuddySessionProbe | undefined): () => void;
 /** 会话代际守卫：一次同步的"我是不是最新"判定。 */
 export interface SessionEpoch {
     /**

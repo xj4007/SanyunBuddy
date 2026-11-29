@@ -118,7 +118,7 @@ func TestDiagnosticsWhitelistIsNotEnforcedByPlatform(t *testing.T) {
 	if d.WhitelistEnforced {
 		t.Fatal("whitelist_enforced 必须恒为 false：平台不比对名单（R24）")
 	}
-	if !containsSubstring(d.Hints, "平台不比对白名单") || !containsSubstring(d.Hints, "zeokeel.app.json") {
+	if !containsSubstring(d.Hints, "平台不比对白名单") || !containsSubstring(d.Hints, "sanyunbuddy.app.json") {
 		t.Fatalf("whitelist 诊断必须给「应用自己怎么判」的可操作 hint，得到 %v", d.Hints)
 	}
 

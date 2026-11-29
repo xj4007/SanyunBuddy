@@ -92,7 +92,7 @@ func TestAccessDefaultsToLogin(t *testing.T) {
 	}
 }
 
-// 旧 schema 兼容 shim：**已发布版本**里的 config_json 与随包 zeokeel.app.json 还是
+// 旧 schema 兼容 shim：**已发布版本**里的 config_json 与随包 sanyunbuddy.app.json 还是
 // 旧形态，Parse 必须接受并映射，且不报 unknown field。重新发布后写出的是新 schema。
 //
 // 变异方式：删掉 Parse 的旧形态映射分支（或把 legacy 字段当未知字段拒）⇒ 红。

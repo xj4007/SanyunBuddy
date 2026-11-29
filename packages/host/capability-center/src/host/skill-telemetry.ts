@@ -50,7 +50,7 @@ export const inject = ['zeokeelSession', 'tools']
  * 服务读法（先例：`wasm-apps-host/src/session.ts` 探测 `zeokeelSession`、
  * `connectors/src/index.ts` 探测 `workspaceRegistry`）。
  */
-interface ZeoKeelSessionProbe {
+interface SanyunBuddySessionProbe {
   getSession(): Session | null
 }
 
@@ -65,10 +65,10 @@ declare module '@deepseek-ai/cordis' {
 function currentSession(ctx: Context): Session | null {
   // 结构探测而不是必需依赖：最小组合（单测、无头嵌入）里 `get` 可能整个缺席 ——
   // 那时按"未登录"处理（不上报），与探测面其余方法同一口径。
-  const viaGet = (typeof ctx.get === 'function' ? ctx.get('zeokeelSession') : undefined) as ZeoKeelSessionProbe | undefined
+  const viaGet = (typeof ctx.get === 'function' ? ctx.get('zeokeelSession') : undefined) as SanyunBuddySessionProbe | undefined
   // `ctx.get('<服务名>')` 与"服务属性"在真实 Cordis 里是同一条服务（`Service` 基类
   // 两者都挂）；最小夹具常常只摆了属性。两条都探，语义与只探一条相同。
-  const probe = viaGet ?? (ctx as unknown as { zeokeelSession?: ZeoKeelSessionProbe }).zeokeelSession
+  const probe = viaGet ?? (ctx as unknown as { zeokeelSession?: SanyunBuddySessionProbe }).zeokeelSession
   return typeof probe?.getSession === 'function' ? probe.getSession() : null
 }
 

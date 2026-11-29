@@ -69,7 +69,7 @@ function assetNameFor(version: string): string {
   const suffix = process.platform === 'darwin'
     ? 'mac.dmg'
     : process.platform === 'win32' ? 'x64-Setup.exe' : 'x86_64.AppImage'
-  return `ZeoKeel-Harness-${version}-${suffix}`
+  return `SanyunBuddy-${version}-${suffix}`
 }
 
 /** 一份**本平台合法**的最小安装包夹具（复用校验里有平台容器魔数检查）。 */
@@ -112,9 +112,9 @@ function manifest(base: string, version: string, digest: string): Response {
     client: {
       version,
       assets: {
-        'mac-universal': { url: `${releases}/ZeoKeel-Harness-${version}-mac.dmg`, sha256: digest, size: 0 },
-        'win-x64': { url: `${releases}/ZeoKeel-Harness-${version}-x64-Setup.exe`, sha256: digest, size: 0 },
-        'linux-x64': { url: `${releases}/ZeoKeel-Harness-${version}-x86_64.AppImage`, sha256: digest, size: 0 },
+        'mac-universal': { url: `${releases}/SanyunBuddy-${version}-mac.dmg`, sha256: digest, size: 0 },
+        'win-x64': { url: `${releases}/SanyunBuddy-${version}-x64-Setup.exe`, sha256: digest, size: 0 },
+        'linux-x64': { url: `${releases}/SanyunBuddy-${version}-x86_64.AppImage`, sha256: digest, size: 0 },
       },
     },
   })
@@ -198,7 +198,7 @@ async function fixture(options: {
 
   const runtime = {
     locale: 'en',
-    productName: 'ZeoKeel Harness',
+    productName: 'SanyunBuddy',
     updates: {
       isPackaged: true,
       currentVersion: '2.0.0',

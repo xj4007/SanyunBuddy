@@ -79,7 +79,7 @@ func (e *env) clientUser(username string) *serverstore.User {
 }
 
 // clientOriginOf 是应用自身源（协议 handler 合成 Origin 时用的那个值）。
-func clientOriginOf(appID string) string { return ZeoKeelAppOrigin(appID) }
+func clientOriginOf(appID string) string { return SanyunBuddyAppOrigin(appID) }
 
 // ===== ① 注入的身份必须真的进到应用帧里 =====
 
@@ -263,7 +263,7 @@ func TestClientRequest_MissingOriginOnWriteIs403(t *testing.T) {
 // 或"任意域名都行"⇒ other-host / http(s) / 端口三条红；去掉形态闸 ⇒ malformed 两条红。
 func TestCheckClientOrigin(t *testing.T) {
 	const appID = "demo"
-	self := ZeoKeelAppOrigin(appID) // zeokeel-app://demo
+	self := SanyunBuddyAppOrigin(appID) // sanyunbuddy-app://demo
 	cases := []struct {
 		name   string
 		method string
@@ -275,9 +275,9 @@ func TestCheckClientOrigin(t *testing.T) {
 		{"非幂等缺 Origin", http.MethodPost, "", false, "origin_and_referer_missing"},
 		{"非幂等缺 Origin（PUT）", http.MethodPut, "", false, "origin_and_referer_missing"},
 		{"自身源", http.MethodPost, self, true, ""},
-		{"自身源（大小写不敏感）", http.MethodPost, "ZeoKeel-App://DEMO", true, ""},
+		{"自身源（大小写不敏感）", http.MethodPost, "SanyunBuddy-App://DEMO", true, ""},
 		{"自身源（一个尾部斜杠）", http.MethodPost, self + "/", true, ""},
-		{"跨应用", http.MethodPost, ZeoKeelAppOrigin("other"), false, "origin_mismatch"},
+		{"跨应用", http.MethodPost, SanyunBuddyAppOrigin("other"), false, "origin_mismatch"},
 		{"任意域名", http.MethodPost, "https://evil.example", false, "origin_mismatch"},
 		{"同域名的 http 源", http.MethodPost, "http://" + appID, false, "origin_mismatch"},
 		{"带端口", http.MethodPost, self + ":8080", false, "origin_mismatch"},

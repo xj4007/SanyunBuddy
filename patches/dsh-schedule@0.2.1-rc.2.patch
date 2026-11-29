@@ -5,7 +5,7 @@ diff --git a/lib/index.js b/lib/index.js
  import { MessageId } from "@deepseek-ai/dsh-llm/brand";
  import { defineDomain, domainTable } from "@deepseek-ai/dsh-storage-domain";
  import { isDeepStrictEqual } from "node:util";
-+/** Current ZeoKeel account identity (server + username); undefined for non-enterprise hosts. */
++/** Current SanyunBuddy account identity (server + username); undefined for non-enterprise hosts. */
 +function zeokeelOwner(ctx) {
 +	try {
 +		const session = ctx.get?.("zeokeelSession")?.getSession?.();

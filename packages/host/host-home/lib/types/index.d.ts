@@ -10,9 +10,9 @@ export declare const DSH_HOME_ENV = "DSH_HOME";
  */
 export declare const PRODUCT_DSH_HOME_ENV = "ZEOKEEL_DSH_HOME";
 /** Directory name of the product default Harness home under the OS home. */
-export declare const PRODUCT_DSH_HOME_DIR = ".zeokeel-harness";
+export declare const PRODUCT_DSH_HOME_DIR = ".sanyunbuddy";
 /** Stable user-facing display form for the default product home. */
-export declare const DEFAULT_DSH_HOME_DISPLAY = "~/.zeokeel-harness";
+export declare const DEFAULT_DSH_HOME_DISPLAY = "~/.sanyunbuddy";
 /** 官方渠道 id（渠道化构建之外的默认渠道）。 */
 export declare const OFFICIAL_CHANNEL_ID = "official";
 /**
@@ -48,7 +48,7 @@ export declare function expandHomePath(path: string, home?: string): string;
  * Resolve the single-root product Harness home.
  *
  * Precedence, highest first: an explicit configured path, `$DSH_HOME`, then
- * `~/.zeokeel-harness`. The product keeps all user data under one root. An
+ * `~/.sanyunbuddy`. The product keeps all user data under one root. An
  * empty or whitespace-only `$DSH_HOME` is treated as unset.
  *
  * 审计 2026-08-25 P2-3:DSH_HOME 是完全可注入的环境变量(同机进程可设置后

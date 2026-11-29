@@ -3,7 +3,7 @@ title: Product Philosophy
 description: 'Seven design principles together with their evidence in this repository: everything is a plugin, the control plane lives on the server, the client is bound to its server, deny by default, data stays on the customer machine, AI proposes and humans decide, and the upstream version is pinned — plus what each principle costs.'
 ---
 
-ZeoKeel Harness is not "a pile of features" but a set of **design trade-offs with explicit boundaries**. This page states seven principles, gives **evidence you can check in this repository** for each of them (configuration keys, code paths, observable behaviour), and finishes with the **costs** of those trade-offs — a trade-off without a cost usually means it has not been thought through.
+SanyunBuddy is not "a pile of features" but a set of **design trade-offs with explicit boundaries**. This page states seven principles, gives **evidence you can check in this repository** for each of them (configuration keys, code paths, observable behaviour), and finishes with the **costs** of those trade-offs — a trade-off without a cost usually means it has not been thought through.
 
 The test is simple: if a principle has no landing place in the code, it does not belong on this page.
 
@@ -86,7 +86,7 @@ The test is simple: if a principle has no landing place in the code, it does not
 
 **Evidence**
 
-- Local data has exactly one authoritative directory: `packages/host/host-home/src/index.ts` defines the Harness home (`~/.zeokeel-harness`, with a different directory per channel; the product-owned `ZEOKEEL_DSH_HOME` is the only override, and the official DSH's `DSH_HOME` is not inherited), under which sessions, settings, workspaces, and skills live; the platform checks whether it falls inside critical system directories and refuses to write session tokens where an attacker on the same machine could read them.
+- Local data has exactly one authoritative directory: `packages/host/host-home/src/index.ts` defines the Harness home (`~/.sanyunbuddy`, with a different directory per channel; the product-owned `ZEOKEEL_DSH_HOME` is the only override, and the official DSH's `DSH_HOME` is not inherited), under which sessions, settings, workspaces, and skills live; the platform checks whether it falls inside critical system directories and refuses to write session tokens where an attacker on the same machine could read them.
 - Connector credentials live in a scope directory split by (account + server) (`packages/host/connectors/src/user-scope.ts`), with `0700` directories, `0600` files, and atomic writes that guard against symlinks and path escape.
 - The local Harness service listens only on `127.0.0.1`; session content, workspace files, tool execution, sandbox state, and audio all stay on the employee machine.
 - The server stores only what it must know: accounts, model usage and cost, the balance ledger, content and authorization, and audit events. It does **not** touch employee files or session logs.

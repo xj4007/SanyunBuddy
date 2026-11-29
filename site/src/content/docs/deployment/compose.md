@@ -1,11 +1,13 @@
 ---
 title: 容器化部署
-description: 首次部署 ZeoKeel Harness 企业服务端的完整步骤：检查环境、导入镜像、导出部署文件、写 .env、启动与逐项判据。
+description: 首次部署三云Buddy 企业服务端的完整步骤：检查环境、导入镜像、导出部署文件、写 .env、启动与逐项判据。
 ---
 
-本页是**首次部署**的完整步骤，全程在目标服务器上执行（示例目录 `/opt/zeokeel`，下称**部署目录**）。
+本页是**首次部署**的完整步骤，全程在目标服务器上执行（示例目录 `/opt/sanyunbuddy`，下称**部署目录**）。
 每一步都给出**判据**（怎么算这一步成功）与失败时的处置。
-升级已有部署不要走本页，走[升级、备份与回滚](/deployment/upgrade/)。
+升级已有部署请走[升级、备份与回滚](/deployment/upgrade/)。从旧品牌切换的站点要先按
+[存量部署切换](/deployment/upgrade/#存量部署切换到三云buddy)停栈并保留原数据。即使新的部署目录还没有 `.env`，
+也先检查旧栈的目录和挂载来源。
 
 ## 这一页解决什么问题
 
@@ -32,8 +34,8 @@ description: 首次部署 ZeoKeel Harness 企业服务端的完整步骤：检�
 这种漂移面。宿主机已有反代时，用 `docker-compose.override.yml` 叠加（见[运维与排障](/deployment/operations/)），
 而不是改主文件。
 
-**为什么容器 IP 固定在 compose 里。** Caddy 与 server 之间的可信代理关系、审计里的客户端 IP 归属、
-以及"升级只重建一个容器"都依赖"谁知道谁在哪"。固定 IP 写在同一份 compose 里，
+**为什么容器 IP 固定在 compose 里。** Caddy 与 server 之间的可信代理关系、审计里的客户端 IP 归属
+都依赖明确的容器地址。固定 IP 写在同一份 compose 里，
 网段冲突时**整体改**（`NETWORK_SUBNET` + `CADDY_IP`/`SERVER_IP`/`PG_IP`），避免"改了一半"导致
 `X-Forwarded-For` 静默失效、登录限流桶坍缩成全组织共用一个桶。
 
@@ -50,7 +52,7 @@ TLS 只有一份配置，服务端也不需要自己处理 80/443 与证书。�
 部署目录的最终形态：
 
 ```
-/opt/zeokeel/                 ← 部署目录（下称 DEPLOY_DIR）
+/opt/sanyunbuddy/                 ← 部署目录（下称 DEPLOY_DIR）
   docker-compose.yml           ┐
   Caddyfile.internal           │ 镜像导出（替换语义）
   Caddyfile.autocert           │
@@ -58,7 +60,7 @@ TLS 只有一份配置，服务端也不需要自己处理 80/443 与证书。�
   .env.example                 ┘
   .env                         ← 你创建，权限 600
   certs/server.crt|server.key  ← manual 模式需要
-  zeokeel-data/               ← 应用数据 + master.key（必须备份）
+  sanyunbuddy-data/               ← 应用数据 + master.key（必须备份）
   pg-data/                     ← PostgreSQL 数据
   caddy-data/ caddy-config/    ← Caddy 状态（auto 模式必须备份）
   deploy-backup/               ← 备份输出
@@ -120,34 +122,34 @@ ss -tlnp | grep -E ':(80|443)\b'
 
 ```bash
 # 先从清单读版本号（权威字段：server.version / server.image_tag）
-curl -fsS https://release.zeokeel.com/official/latest.json | grep -E '"(version|image_tag)"'
+curl -fsS https://download.sanyunbuddy.sycjlht.com/official/latest.json | grep -E '"(version|image_tag)"'
 VER=<版本>            # ← 用清单里的 server.version（不带 v）
 curl -fL -o /tmp/pa.zip \
-  "https://release.zeokeel.com/official/releases/${VER}/zeokeel-server-${VER}-amd64.zip"
-curl -fL -O "https://release.zeokeel.com/official/releases/${VER}/SHA256SUMS"
+  "https://download.sanyunbuddy.sycjlht.com/official/releases/${VER}/sanyunbuddy-server-${VER}-amd64.zip"
+curl -fL -O "https://download.sanyunbuddy.sycjlht.com/official/releases/${VER}/SHA256SUMS"
 sha256sum -c SHA256SUMS          # 校验通过再导入
 unzip -p /tmp/pa.zip image.tar | docker load
 ```
 
-- 导入后镜像名为 `zeokeel-harness-server:<版本>`，同时存在带 `v` 的等价 tag `v<版本>`；
+- 导入后镜像名为 `sanyunbuddy-server:<版本>`，同时存在带 `v` 的等价 tag `v<版本>`；
 - 把地址里的 `official` 换成本部署的渠道 id，即取本渠道的包（品牌渠道只有这一个分发面）；
 - `unzip` 缺失时先装（`apt-get install -y unzip`）；没有 `unzip` 的机器可以用
   `python3 -c 'import zipfile,sys;zipfile.ZipFile(sys.argv[1]).extract("image.tar")' /tmp/pa.zip` 后 `docker load -i image.tar`；
 - 下载慢（跨境）时可用并行分块：实测单流 75–260 KB/s，8 路并行约 2 MB/s；某些 Range 请求会被 CDN
   忽略并返回整份文件，**校验哈希仍是最终判据**。
 
-**判据**：`sha256sum -c SHA256SUMS` 输出 `OK`；`docker image ls zeokeel-harness-server` 能看到目标版本 tag。
+**判据**：`sha256sum -c SHA256SUMS` 输出 `OK`；`docker image ls sanyunbuddy-server` 能看到目标版本 tag。
 校验不通过**不要**继续 —— 内网里没有第二条获取渠道。
 
 ### 2. 导出部署文件
 
 ```bash
-IMAGE=zeokeel-harness-server
+IMAGE=sanyunbuddy-server
 VER=<版本>
-mkdir -p /opt/zeokeel
-docker run --rm -v /opt/zeokeel:/out -e ZEOKEEL_UNPACK_STACK=/out ${IMAGE}:${VER}
-ls -1 /opt/zeokeel        # docker-compose.yml / Caddyfile.* / .env.example / VERSION / client/
-ls -1 /opt/zeokeel/client # CLIENT-RELEASE.json + 三平台安装包
+mkdir -p /opt/sanyunbuddy
+docker run --rm -v /opt/sanyunbuddy:/out -e ZEOKEEL_UNPACK_STACK=/out ${IMAGE}:${VER}
+ls -1 /opt/sanyunbuddy        # docker-compose.yml / Caddyfile.* / .env.example / VERSION / client/
+ls -1 /opt/sanyunbuddy/client # CLIENT-RELEASE.json + 三平台安装包
 ```
 
 `client/` 里是随本版本发布的客户端安装包（Windows `.exe`、macOS `.dmg`、Linux `.AppImage`），
@@ -156,17 +158,17 @@ ls -1 /opt/zeokeel/client # CLIENT-RELEASE.json + 三平台安装包
 记录版本（升级与排障都要靠它比对）：
 
 ```bash
-cat /opt/zeokeel/VERSION
-docker run --rm --entrypoint /app/zeokeel-server ${IMAGE}:${VER} --version
+cat /opt/sanyunbuddy/VERSION
+docker run --rm --entrypoint /app/sanyunbuddy-server ${IMAGE}:${VER} --version
 ```
 
-**判据**：`ls -1 /opt/zeokeel` 能看到上列文件；`VERSION` 内容与 `--version` 输出**都等于**目标版本。
+**判据**：`ls -1 /opt/sanyunbuddy` 能看到上列文件；`VERSION` 内容与 `--version` 输出**都等于**目标版本。
 不要用 `docker images` 的 IMAGE ID 判断版本 —— digest 与版本号语义不同。
 
 ### 3. 生成密钥并写 `.env`
 
 ```bash
-cd /opt/zeokeel
+cd /opt/sanyunbuddy
 openssl rand -base64 24 | tr -dc 'A-Za-z0-9' | head -c 20   # → PG_PASSWORD
 openssl rand -base64 24 | tr -dc 'A-Za-z0-9' | head -c 20   # → ZEOKEEL_ADMIN_PASSWORD
 ```
@@ -174,7 +176,7 @@ openssl rand -base64 24 | tr -dc 'A-Za-z0-9' | head -c 20   # → ZEOKEEL_ADMIN_
 把生成的密码**同时记录给用户**（不要只留在终端输出里）。然后：
 
 ```bash
-cd /opt/zeokeel
+cd /opt/sanyunbuddy
 cat > .env <<'EOF'
 DOMAIN=<确认过的域名或IP>
 TLS_MODE=<internal|auto|manual>
@@ -201,7 +203,7 @@ chmod 600 .env
 
 | 变量 | 默认 | 说明 |
 |---|---|---|
-| `SERVER_IMAGE` | `zeokeel-harness-server:latest` | **必须显式写版本 tag**；`latest` 不可复现，也无法做回滚锚点 |
+| `SERVER_IMAGE` | `sanyunbuddy-server:latest` | **必须显式写版本 tag**；`latest` 不可复现，也无法做回滚锚点 |
 | `ZEOKEEL_PUBLIC_BASE_URL` | 按请求推导 | 覆盖口：主入口是控制台「**运维 → 网关**」页的「对外访问地址」（settings `server.base_url`）；客户端下载地址必须绝对 https，env 写了就是**唯一权威** |
 | `ZEOKEEL_TRUSTED_PROXIES` | 从 `CADDY_IP` 派生 | 可信反代地址，登录/MFA/OIDC 限流据此解析真实客户端 IP；换反代时才显式写 |
 | `ZEOKEEL_CHANNEL` | 空（用镜像自带渠道） | **留空即可**；填了必须与镜像内渠道一致，否则拒绝启动 |
@@ -220,7 +222,7 @@ chmod 600 .env
 #### `manual` 模式才需要：放置证书
 
 ```bash
-cd /opt/zeokeel && mkdir -p certs
+cd /opt/sanyunbuddy && mkdir -p certs
 # 无正式证书时先生成自签占位（10 年，SAN = 你的域名/IP）
 openssl req -x509 -newkey rsa:2048 -sha256 -nodes -days 3650 \
   -keyout certs/server.key -out certs/server.crt \
@@ -234,9 +236,9 @@ chmod 600 certs/server.key
 ### 4. 启动与健康检查
 
 ```bash
-cd /opt/zeokeel
+cd /opt/sanyunbuddy
 docker compose up -d
-docker compose ps        # 期望 zeokeel-caddy / zeokeel-server / zeokeel-postgres 均 Up
+docker compose ps        # 期望 zeokeel-caddy / sanyunbuddy-server / zeokeel-postgres 均 Up
 ```
 
 首次启动会跑全部数据库迁移（当前区间 `0001–0091`）并建用量分区，**可能需要 1–2 分钟**；
@@ -266,11 +268,11 @@ done
 写了要 `docker compose up -d server`），不是主入口。
 
 ```bash
-cd /opt/zeokeel
+cd /opt/sanyunbuddy
 docker compose ps                                   # 三容器 Up
-docker exec zeokeel-server /app/zeokeel-server --version   # == 目标版本
-ls -1 /opt/zeokeel/zeokeel-data/master.key        # master.key 存在（必须长期保留）
-docker exec zeokeel-server cat /opt/zeokeel/CHANNEL        # 本栈渠道
+docker exec sanyunbuddy-server /app/sanyunbuddy-server --version   # == 目标版本
+ls -1 /opt/sanyunbuddy/sanyunbuddy-data/master.key        # master.key 存在（必须长期保留）
+docker exec sanyunbuddy-server cat /opt/sanyunbuddy/CHANNEL        # 本栈渠道
 curl -sk --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/api/client/v2/updates/manifest"
 curl -sk --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/api/client/v2/channel"
 ```
@@ -278,33 +280,33 @@ curl -sk --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/api/client/v2/channe
 最后两条要能看到 `client.assets` 且 `url` 是**绝对 https**；出现 `client_unavailable`
 说明「对外访问地址」没配（控制台「运维 → 网关」页；或 `.env` 的 `ZEOKEEL_PUBLIC_BASE_URL` ——
 env 是这个设置的覆盖口）。`/api/client/v2/channel` 的 `channel_id` 必须与
-`/opt/zeokeel/CHANNEL` 一致。
+`/opt/sanyunbuddy/CHANNEL` 一致。
 
 ### 6. 交付给员工
 
 1. 把访问地址 `https://$DOMAIN` 告诉员工，客户端登录页填入该地址即可；
 2. 员工也可以直接打开门户页（`/` 或 `/portal`）下载三平台安装包；
 3. 管理员登录 `/admin/`，在**网关**页配置上游供应商、默认模型、定价与登录方式，见[管理后台](/admin/)；
-4. 交付时**明确告知运维**：`zeokeel-data/master.key` 必须长期保留并单独备份。
+4. 交付时**明确告知运维**：`sanyunbuddy-data/master.key` 必须长期保留并单独备份。
 
 ## 判据汇总
 
 | # | 判据 | 怎么判 |
 |---|---|---|
-| 1 | 镜像可用且版本正确 | `docker run --rm --entrypoint /app/zeokeel-server <镜像> --version` == 目标版本 |
-| 2 | 部署文件导出完整 | `/opt/zeokeel` 里有 compose、三个 Caddyfile、`.env.example`、`VERSION`、`client/` |
+| 1 | 镜像可用且版本正确 | `docker run --rm --entrypoint /app/sanyunbuddy-server <镜像> --version` == 目标版本 |
+| 2 | 部署文件导出完整 | `/opt/sanyunbuddy` 里有 compose、三个 Caddyfile、`.env.example`、`VERSION`、`client/` |
 | 3 | `.env` 就位且不外泄 | 权限 `600`，`TLS_MODE` 是三个取值之一，`SERVER_IMAGE` 是具体版本 |
 | 4 | 三容器 Up | `docker compose ps` |
 | 5 | 探针 200 | `/healthz` 返回 200 |
-| 6 | 数据目录就位 | `zeokeel-data/master.key` 存在；`pg-data/` 有内容 |
+| 6 | 数据目录就位 | `sanyunbuddy-data/master.key` 存在；`pg-data/` 有内容 |
 | 7 | 客户端分发自洽 | 清单有 `client.assets` 且 url 绝对 https |
-| 8 | 渠道自洽 | `/opt/zeokeel/CHANNEL` == `/api/client/v2/channel` 的 `channel_id` |
+| 8 | 渠道自洽 | `/opt/sanyunbuddy/CHANNEL` == `/api/client/v2/channel` 的 `channel_id` |
 
 ## 边界与失败行为
 
 | 现象 | 判据 | 恢复动作 |
 |---|---|---|
-| `.env` 已存在 | `ls /opt/zeokeel/.env` | **停止**，转[升级、备份与回滚](/deployment/upgrade/)；覆盖 `.env` 会丢掉现场配置 |
+| `.env` 已存在 | `ls /opt/sanyunbuddy/.env` | **停止**，转[升级、备份与回滚](/deployment/upgrade/)；覆盖 `.env` 会丢掉现场配置 |
 | `docker compose up` 报端口占用 | 报错点名 80 或 443 | 改 `CADDY_HTTP_PORT`/`CADDY_HTTPS_PORT` **并同步改 Caddyfile**；或走共享反代方案 |
 | 报网段冲突 | `docker network ls` 里已有同子网网络 | 改 `NETWORK_SUBNET` 与三个固定 IP；已有 `zeokeel-net` 且子网不一致时先确认再动 |
 | caddy 容器创建失败：`not a directory` | `docker compose ps` 里 caddy 不存在 | `TLS_MODE` 拼写错误（挂载源 `Caddyfile.<mode>` 不存在） |
@@ -313,7 +315,7 @@ env 是这个设置的覆盖口）。`/api/client/v2/channel` 的 `channel_id` �
 | healthz 超过 2 分钟非 200 | `docker compose ps` postgres 不是 healthy | 先看 `docker compose logs --tail=100 postgres`（密码与 `pg-data` 不一致最常见），再 `docker compose logs server` |
 | 清单里 `client_unavailable` | 该字段存在 | 在控制台「运维 → 网关」页填「对外访问地址」（保存即生效）；`.env` 的 `ZEOKEEL_PUBLIC_BASE_URL=https://<域名>` 是覆盖口，写了要 `docker compose up -d server` |
 | 客户端首次连接报证书不受信任 | 仅 `internal` 模式 | 把 Caddy 本地 CA 分发给员工机器导入信任库，或改用 `manual` |
-| 渠道不一致 | `/opt/zeokeel/CHANNEL` ≠ `/api/client/v2/channel` 的 `channel_id` | 容器启动期会拒绝；检查 `.env` 是否残留 `ZEOKEEL_CHANNEL=official`（定制渠道部署要删掉这一行） |
+| 渠道不一致 | `/opt/sanyunbuddy/CHANNEL` ≠ `/api/client/v2/channel` 的 `channel_id` | 容器启动期会拒绝；检查 `.env` 是否残留 `ZEOKEEL_CHANNEL=official`（定制渠道部署要删掉这一行） |
 
 ## 相关
 

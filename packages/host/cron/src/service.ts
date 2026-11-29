@@ -24,7 +24,7 @@ export interface CronJobRegistration {
 }
 
 /** The cron Host service surface. */
-export interface ZeoKeelCronService {
+export interface SanyunBuddyCronService {
   /** Register (upsert) a job; used by sibling plugins. */
   registerJob(registration: CronJobRegistration): void
   /** Remove a job by id (no-op when absent). */
@@ -42,6 +42,6 @@ export interface ZeoKeelCronService {
 declare module '@deepseek-ai/cordis' {
   interface Context {
     /** Cron scheduler service provided by @zeokeel/dsh-cron. */
-    zeokeelCronService: ZeoKeelCronService
+    zeokeelCronService: SanyunBuddyCronService
   }
 }

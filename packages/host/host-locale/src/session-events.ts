@@ -50,7 +50,7 @@
 export const SESSION_CHANGED_EVENT = 'zeokeel/session-changed'
 
 /** `zeokeelSession` 服务的结构探测面（本模块只关心这两项）。 */
-export interface ZeoKeelSessionProbe {
+export interface SanyunBuddySessionProbe {
   /** 持久化会话是否已经恢复完成（`restore()` 的 `finally` 里置位）。 */
   isRestored?: () => boolean
   /** 当前会话（未登录 ⇒ `null`）。 */
@@ -72,7 +72,7 @@ export interface SessionEventContext {
   /** 探测服务（缺席 ⇒ `undefined`）。 */
   get?(name: string): unknown
   /** Cordis 把服务同时挂成上下文的属性（结构替身常用这一面）。 */
-  zeokeelSession?: ZeoKeelSessionProbe
+  zeokeelSession?: SanyunBuddySessionProbe
 }
 
 /** `zeokeelSession` 服务的注册名（`SessionService` 的 `super(ctx, 'zeokeelSession')`）。 */
@@ -87,8 +87,8 @@ export const ZEOKEEL_SESSION_SERVICE = 'zeokeelSession'
  * @param ctx - 上下文。
  * @returns 会话服务（或缺席）。
  */
-function probeSession(ctx: SessionEventContext): ZeoKeelSessionProbe | undefined {
-  if (typeof ctx.get === 'function') return ctx.get(ZEOKEEL_SESSION_SERVICE) as ZeoKeelSessionProbe | undefined
+function probeSession(ctx: SessionEventContext): SanyunBuddySessionProbe | undefined {
+  if (typeof ctx.get === 'function') return ctx.get(ZEOKEEL_SESSION_SERVICE) as SanyunBuddySessionProbe | undefined
   return ctx.zeokeelSession
 }
 
@@ -128,7 +128,7 @@ function probeSession(ctx: SessionEventContext): ZeoKeelSessionProbe | undefined
 export function subscribeSessionChanges<S = unknown>(
   ctx: SessionEventContext,
   listener: (session: S) => void,
-  probe: () => ZeoKeelSessionProbe | undefined = () => probeSession(ctx),
+  probe: () => SanyunBuddySessionProbe | undefined = () => probeSession(ctx),
 ): () => void {
   const off = ctx.on(SESSION_CHANGED_EVENT, listener)
   const service = probe()

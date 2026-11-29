@@ -1,10 +1,11 @@
 ---
 title: 升级、备份与回滚
-description: 升级 ZeoKeel Harness 服务端：版本检查、备份与校验、切换镜像、升级后判据，以及同代与跨代回滚的不同做法。
+description: 升级三云Buddy 服务端：版本检查、备份与校验、切换镜像、升级后判据，以及同代与跨代回滚的不同做法。
 ---
 
-升级只换镜像：`zeokeel-data/`、`pg-data/`、`caddy-data/`、`certs/` 与 `.env` 都不动。
-但**数据库迁移不可逆**，所以"备份 + 校验非空"和"升级后三项验证"是流程的一部分，不是可选项。
+已使用三云Buddy 部署布局的站点，确认 bind mount 来源不变后，可以用 `SERVER_IMAGE` 切换版本。
+从旧品牌升级的站点先按[存量部署切换](#存量部署切换到三云buddy)停栈并搬数据目录。
+两种升级都必须备份、校验备份非空，并验证升级结果。数据库迁移可能不可逆。
 
 ## 这一页解决什么问题
 
@@ -16,7 +17,7 @@ description: 升级 ZeoKeel Harness 服务端：版本检查、备份与校验�
 | 前提 | 说明 |
 |---|---|
 | 远端版本 **高于**当前运行版本 | 否则无需升级（第 1 步会给判据） |
-| 备份**必须做**，而且必须确认非空 | 唯一退路是升级前那份 `pg_dump` 与 `zeokeel-data/` 快照 |
+| 备份**必须做**，而且必须确认非空 | 唯一退路是升级前那份 `pg_dump` 与 `sanyunbuddy-data/` 快照 |
 | 知道本栈属于哪个渠道 | 同机多栈时必须用渠道专属 tag 做锚点（见[同一台服务器上跑多个渠道栈](#同一台服务器上跑多个渠道栈)） |
 | 能接受"升级后管理员需重登一次"这类行为变化 | 见第 2 步的行为变化清单，逐条判断是否需要处置 |
 
@@ -24,12 +25,36 @@ description: 升级 ZeoKeel Harness 服务端：版本检查、备份与校验�
 > 旧客户端在服务端升级后**无法再打开应用**。客户端从这台服务器取包，升级后请确认员工客户端
 > 升到配套版本（见[客户端分发与升级](/deployment/client-delivery/)）。
 
+## 存量部署切换到三云Buddy
+
+从改名前的版本切换时，默认部署根改为 `/opt/sanyunbuddy`，服务端 `/data` 的宿主机目录改为 `sanyunbuddy-data`。
+**本次改名不提供自动迁移。跳过第 2 步有丢失数据的风险。** 新镜像标识是 `ghcr.io/xj4007/sanyunbuddy-server`，
+旧名对照见[改名映射表](https://github.com/xj4007/SanyunBuddy/blob/master/docs/planning/2026-11-28-sanyunbuddy-rebrand.md)。
+正式交付仍用升级归档 `docker load` 导入 `sanyunbuddy-server:<版本>`。
+
+1. **备份并停栈。** 在原部署目录用 `docker compose config` 确认 `server`、`postgres` 和 Caddy 实际使用的宿主机目录。
+   在服务仍运行时，按下文第 2–3 步检查 PG 布局、备份应用数据和 `pg_dump`，使用旧栈的实际目录与容器名。
+   校验备份非空，保留原 Compose 配置（含 override）、`.env`、Caddy 配置和已固定版本的旧镜像。
+   然后在原目录运行 `docker compose down`，**不要加 `-v`**。
+2. **搬原目录。** 确认新路径不存在后，将当前部署根搬到 `/opt/sanyunbuddy`，例如先将 `OLD_DEPLOY_DIR`
+   设为实际旧根目录，再执行 `mv -T "$OLD_DEPLOY_DIR" /opt/sanyunbuddy`。在新根目录中把原 `/data` 绑定目录
+   改名为 `sanyunbuddy-data`，例如原目录叫 `data` 时执行 `mv -T data sanyunbuddy-data`。
+   保留原 `master.key`、原 PG 数据 `pg-data/` 和 `.env`，包括原 PG 密码。若主密钥由 `ZEOKEEL_MASTER_KEY` 提供，保留原值。
+   Caddy 状态和证书也随部署保留。任一目标已存在时先确认哪份是原数据。
+3. **核对新挂载。** 按下文第 4 步校验并导入新镜像。在单独的空目录导出新部署文件，经核对后更新 Compose 和
+   `SERVER_IMAGE`，保留 `.env` 和现场配置。覆盖文件里引用旧路径的绝对挂载也要更新。在切换容器前运行
+   `docker compose config`，确认 `services.server.volumes` 中 `target: /data` 的 bind `source` 是解析后的
+   `/opt/sanyunbuddy/sanyunbuddy-data`，且 PG 和证书挂载仍指向存量数据。**空挂载会让服务端生成新的 `master.key`，
+   原 PostgreSQL 数据中的加密凭据随即无法解密。** `config` 可能打印密码与密钥，只在服务器本机核对。
+4. **启动并验证。** 执行 `docker compose up -d`，用 `docker compose exec -T server /app/sanyunbuddy-server --version`
+   确认目标版本，检查 `/healthz` 返回 200，再用原账号登录管理后台，确认原用户和应用可见。有一项失败就停下，核对
+   挂载和主密钥。跨品牌回滚先停新栈，还原旧部署根和数据目录名，恢复原配置和固定的旧镜像。
+   若已执行不兼容的数据库迁移，按[回滚](#回滚)的跨代约束恢复升级前的数据库。
+
 ## 设计取舍
 
-**为什么升级只换镜像。** 所有持久状态都在 bind mount 目录与 PostgreSQL 里，镜像本身**无状态**。
-"升级"因此可以缩成一次 `docker load` + 改一行 `SERVER_IMAGE` + 重建容器；
-部署文件（compose / Caddyfile / `.env.example`）的刷新是可选的第二步，两者互不影响。
-这也是"回滚只需切回旧镜像"能成立的原因。
+**为什么升级前要检查挂载。** 持久状态在 bind mount 目录和 PostgreSQL 里。只改 `SERVER_IMAGE` 的常规升级
+以持久数据的挂载来源不变为前提。更新 Compose 或 Caddy 配置前先比较差异，尤其要核对数据目录。
 
 **为什么不能用 `latest`，为什么要固化回滚锚点。** 回滚的动作是"把 `SERVER_IMAGE` 指回上一版"，
 所以"上一版"必须是一个**此刻仍然存在于本机**的具体引用。`latest` 回答不了这个问题；
@@ -40,7 +65,7 @@ description: 升级 ZeoKeel Harness 服务端：版本检查、备份与校验�
 **为什么备份后必须校验非空。** 备份命令失败（磁盘满、容器名写错、`pg_dump` 权限不足）时，
 shell 仍会留下一个同名文件 —— 空文件、几 KB 的残件、被截断的 tar。
 如果升级随后出问题，你会在最需要退路的时候才发现退路不存在。因此判据是 `[ -s … ]`（非空），
-而不是"文件在不在"。`zeokeel-data/` 尤其关键：里面的 `master.key` 一旦丢失，
+而不是"文件在不在"。`sanyunbuddy-data/` 尤其关键：里面的 `master.key` 一旦丢失，
 数据库中所有加密的上游 API Key **永久无法解密**。
 
 **为什么迁移不可逆，以及为什么"跨代回滚"要和数据库一起退。** 迁移只向前推进库结构；
@@ -67,7 +92,7 @@ shell 仍会留下一个同名文件 —— 空文件、几 KB 的残件、被�
 （`${IMAGE}:<channel-id>-<旧版本>`）。切换容器发生在改 `.env` 之后，所以"取锚点"必须
 在读新镜像之前完成。
 
-**迁移集合**是回滚分类的判据：新旧二进制可见的迁移集合相同 = **同代回滚**（可以只换镜像）；
+**迁移集合**是回滚分类的判据：新旧二进制可见的迁移集合相同 = **同代回滚**（挂载来源和部署配置兼容时可以只换镜像）；
 库比二进制新 = **跨代回滚**（必须连数据库一起退）。当前迁移区间是 `0001–0091`。
 
 ## 操作步骤
@@ -76,16 +101,16 @@ shell 仍会留下一个同名文件 —— 空文件、几 KB 的残件、被�
 
 ```bash
 # 远端最新版本（权威：latest.json 的 server.version）
-curl -fsS https://release.zeokeel.com/official/latest.json \
+curl -fsS https://download.sanyunbuddy.sycjlht.com/official/latest.json \
   | sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p'
-cat /opt/zeokeel/VERSION        # 当前部署版本
-docker exec zeokeel-server /app/zeokeel-server --version   # 运行中的版本
+cat /opt/sanyunbuddy/VERSION        # 当前部署版本
+docker exec sanyunbuddy-server /app/sanyunbuddy-server --version   # 运行中的版本
 ```
 
 也可以直接看管理后台的**服务器信息**页：服务端自己检查更新并显示"发现新版本"（含目标镜像 tag）。
 
 - 检查地址来自控制台「运维 → 系统配置」的 `deploy.update_endpoint`（保存即生效；`.env` 的
-  `ZEOKEEL_UPDATE_ENDPOINT` 是它的覆盖口，写了优先），留空 = 本渠道默认目录 `release.zeokeel.com/<渠道>/latest.json`；
+  `ZEOKEEL_UPDATE_ENDPOINT` 是它的覆盖口，写了优先），留空 = 本渠道默认目录 `download.sanyunbuddy.sycjlht.com/<渠道>/latest.json`；
 - 服务端有 **6 小时缓存**，刚发版时等待属正常延迟；
 - "一直不显示新版本"先看 `docker compose logs server` 里的 `channel resolved: …` 与
   `manifest channel "official" != this server's channel "…"` —— 那是渠道配置不自洽
@@ -96,7 +121,7 @@ docker exec zeokeel-server /app/zeokeel-server --version   # 运行中的版本
 ### 2. 升级前检查
 
 ```bash
-cd /opt/zeokeel
+cd /opt/sanyunbuddy
 
 # (a) PG 数据布局检查：旧布局（PG16 时代）直接启动会被拒绝
 [ -f pg-data/PG_VERSION ] && echo "!!! 旧版 PG16 布局，需先做 dump/restore 迁移，停止升级" || echo "PG 布局 OK"
@@ -124,11 +149,11 @@ df -h /opt | tail -1
 ### 3. 备份（不可跳过）
 
 ```bash
-cd /opt/zeokeel
+cd /opt/sanyunbuddy
 TS=$(date +%Y%m%d-%H%M%S); OUT=deploy-backup; mkdir -p "$OUT"
 
 # 应用数据（含 master.key）
-docker exec zeokeel-server sh -c 'tar czf - -C /data .' > "$OUT/zeokeel-data-$TS.tar.gz"
+docker exec sanyunbuddy-server sh -c 'tar czf - -C /data .' > "$OUT/sanyunbuddy-data-$TS.tar.gz"
 
 # 数据库（自定义格式，在线安全）
 docker exec zeokeel-postgres pg_dump -U zeokeel -Fc zeokeel > "$OUT/pg-data-$TS.dump"
@@ -142,7 +167,7 @@ ls -lh "$OUT" | tail -5
 **校验备份非空**（否则后面的升级没有退路）：
 
 ```bash
-[ -s "$OUT/zeokeel-data-$TS.tar.gz" ] || echo "!!! 应用数据备份为空"
+[ -s "$OUT/sanyunbuddy-data-$TS.tar.gz" ] || echo "!!! 应用数据备份为空"
 [ -s "$OUT/pg-data-$TS.dump" ]          || echo "!!! 数据库备份为空"
 ```
 
@@ -157,11 +182,11 @@ ls -lh "$OUT" | tail -5
 
 ```bash
 VER=<第 1 步得到的版本>
-IMAGE=zeokeel-harness-server
+IMAGE=sanyunbuddy-server
 
 curl -fL -o /tmp/pa.zip \
-  "https://release.zeokeel.com/official/releases/${VER}/zeokeel-server-${VER}-amd64.zip"
-curl -fL -O "https://release.zeokeel.com/official/releases/${VER}/SHA256SUMS"
+  "https://download.sanyunbuddy.sycjlht.com/official/releases/${VER}/sanyunbuddy-server-${VER}-amd64.zip"
+curl -fL -O "https://download.sanyunbuddy.sycjlht.com/official/releases/${VER}/SHA256SUMS"
 sha256sum -c SHA256SUMS
 unzip -p /tmp/pa.zip image.tar | docker load
 ```
@@ -176,23 +201,19 @@ unzip -p /tmp/pa.zip image.tar | docker load
 单栈宿主机：
 
 ```bash
-cd /opt/zeokeel
+cd /opt/sanyunbuddy
 # 用 latest.json 的 server.image_tag（权威，形如 v<版本>）
 # 归档里裸号与 v 号两种 tag 都在，写哪个都能起来；同机多栈必须用渠道 tag（见下一节）
 sed -i "s|^SERVER_IMAGE=.*|SERVER_IMAGE=${IMAGE}:${VER}|" .env
 grep -q '^SERVER_IMAGE=' .env || echo "SERVER_IMAGE=${IMAGE}:${VER}" >> .env
 
-# 可选但推荐：重新导出部署文件（替换语义，.env / 数据目录不动）
-docker run --rm -v /opt/zeokeel:/out -e ZEOKEEL_UNPACK_STACK=/out ${IMAGE}:${VER}
-
-docker compose up -d
+docker compose config
 ```
 
-- `docker compose up -d` 只重建变化的容器；数据目录是 bind mount，**数据不受影响**；
-- 重新导出是**替换**语义：`client/`、`VERSION`、`docker-compose.yml`、`Caddyfile.*`、`.env.example`
-  先清旧再写（否则 `client/` 里会同时留着两个版本的安装器）；`.env` 与全部数据目录一律不动；
-- **宿主机已有反代时**：只重建本产品容器 `docker compose up -d postgres server`，
-  别把共享反代牵进来（见[运维与排障](/deployment/operations/)）。
+如果要更新部署文件，先在单独空目录导出，核对 Compose、Caddyfile 与现场配置。直接导出到部署根会覆盖
+`client/`、`VERSION`、`docker-compose.yml`、`Caddyfile.*`、`.env.example`，也会重设目录内文件权限。
+用 `docker compose config` 在本机核对 `server`、PostgreSQL 和 Caddy 的挂载仍指向原数据，再运行 `docker compose up -d`。
+**宿主机已有反代时**只启动本产品服务 `docker compose up -d postgres server`，见[运维与排障](/deployment/operations/)。
 
 #### 同一台服务器上跑多个渠道栈
 
@@ -208,15 +229,15 @@ docker compose up -d
 ```bash
 VER=<本次版本，不带 v>
 OLD=<升级前版本，不带 v>
-IMAGE=zeokeel-harness-server
+IMAGE=sanyunbuddy-server
 CHANNEL=<本栈渠道 id>          # ← 与镜像内烘焙的渠道标记一致
-STACK=/opt/zeokeel            # ← 本栈部署目录
-CT=zeokeel-server             # ← 本栈 server 容器名
+STACK=/opt/sanyunbuddy            # ← 本栈部署目录
+CT=sanyunbuddy-server             # ← 本栈 server 容器名
 
 # 0) 把**升级前正在跑的**镜像固化成回滚锚点 —— "运行中容器"唯一正当的用途：
 #    它此刻代表的是**旧版本**，所以只能记成**旧版本**的渠道 tag。
 #    ⚠ 变量名不要用 GID / UID：远端 shell 是 zsh 时它们是只读特殊变量。
-docker exec "$CT" cat /opt/zeokeel/CHANNEL        # 先确认这一栈此刻跑的确实是本渠道
+docker exec "$CT" cat /opt/sanyunbuddy/CHANNEL        # 先确认这一栈此刻跑的确实是本渠道
 ROLLBACK_IMAGE_ID="$(docker inspect "$CT" --format '{{.Image}}')"
 docker tag "$ROLLBACK_IMAGE_ID" "${IMAGE}:${CHANNEL}-${OLD}"
 
@@ -229,7 +250,7 @@ test -n "$NEW_IMAGE_ID"
 test "$NEW_IMAGE_ID" != "$ROLLBACK_IMAGE_ID"       # 新旧必须是两份不同的镜像
 docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' \
   "${IMAGE}:${CHANNEL}-${VER}"                     # 应等于 ${VER}
-docker run --rm --entrypoint cat "${IMAGE}:${CHANNEL}-${VER}" /opt/zeokeel/CHANNEL   # == ${CHANNEL}
+docker run --rm --entrypoint cat "${IMAGE}:${CHANNEL}-${VER}" /opt/sanyunbuddy/CHANNEL   # == ${CHANNEL}
 
 # 3) 本栈 .env 指向渠道 tag（不要留裸 `v<版本>`）
 cd "$STACK"
@@ -241,8 +262,8 @@ docker compose up -d server
 ENV_TAG="$(sed -n 's/^SERVER_IMAGE=//p' .env)"
 test "$(docker image inspect --format '{{.Id}}' "$ENV_TAG")" = "$NEW_IMAGE_ID"   # .env 的 tag 指向新镜像
 docker inspect "$CT" --format '{{.Image}}'         # == $NEW_IMAGE_ID ← 最关键的一条
-docker exec "$CT" /app/zeokeel-server --version   # == 目标版本（看二进制自报，不看 tag）
-docker exec "$CT" cat /opt/zeokeel/CHANNEL        # == $CHANNEL
+docker exec "$CT" /app/sanyunbuddy-server --version   # == 目标版本（看二进制自报，不看 tag）
+docker exec "$CT" cat /opt/sanyunbuddy/CHANNEL        # == $CHANNEL
 curl -sk "https://<本栈域名>/api/client/v2/channel" | head -c 300   # channel_id 与之一致
 ```
 
@@ -258,13 +279,13 @@ curl -sk "https://<本栈域名>/api/client/v2/channel" | head -c 300   # channe
 
 旧包（不带渠道 tag 的归档，即 2026-09-24 之前）只能退回裸 tag：`docker load` 之后**立刻**用
 `docker image inspect --format '{{.Id}}' ${IMAGE}:${VER}` 取 id，并当场核对镜像内烘焙的渠道
-（`docker run --rm --entrypoint cat ${IMAGE}:${VER} /opt/zeokeel/CHANNEL` 应等于 `${CHANNEL}`），
+（`docker run --rm --entrypoint cat ${IMAGE}:${VER} /opt/sanyunbuddy/CHANNEL` 应等于 `${CHANNEL}`），
 通过后再贴成渠道 tag。首次部署（还没有运行中的容器）没有第 0 步，第 1–4 步照做。
 
 ### 6. 升级后验证（三项全过才算成功）
 
 ```bash
-cd /opt/zeokeel
+cd /opt/sanyunbuddy
 DOMAIN=$(grep '^DOMAIN=' .env | cut -d= -f2-)
 
 # (a) 健康检查
@@ -275,7 +296,7 @@ for i in $(seq 1 40); do
 done
 
 # (b) 运行版本 == 目标版本（权威判据：看二进制自报，不看 tag）
-docker exec zeokeel-server /app/zeokeel-server --version
+docker exec sanyunbuddy-server /app/sanyunbuddy-server --version
 
 # (c) 数据仍在（迁移已应用）
 docker exec zeokeel-postgres psql -U zeokeel -d zeokeel -c 'select count(*) from users;'
@@ -297,22 +318,23 @@ curl -sk -o /dev/null -w '%{http_code}\n' --resolve "$DOMAIN:443:127.0.0.1" \
 ### 7. 收尾
 
 ```bash
-cd /opt/zeokeel
+cd /opt/sanyunbuddy
 echo "$VER" > VERSION                       # 若第 5 步没重新导出，这里手动更新
 docker compose ps                           # 三容器 Up
 # 旧镜像先留着（回滚锚点）；确认稳定运行 1～2 天后再清理：
-# docker image rm zeokeel-harness-server:<旧版本>
+# docker image rm sanyunbuddy-server:<旧版本>
 ```
 
 客户端会在下次检查时看到新版本并提示员工升级（升级源就是这台服务器）。
 
 ## 回滚
 
-**先判断新版本引入了哪一类迁移**，两种情形做法完全不同。
+跨品牌回滚先停掉新栈并恢复[存量部署切换](#存量部署切换到三云buddy)保存的原布局、配置和镜像。
+检查数据库迁移类型，再决定是否恢复数据库。以下命令使用三云Buddy 部署布局。
 
 | 情形 | 判据 | 做法 |
 |---|---|---|
-| **同代回滚** | 新旧二进制可见的迁移集合**完全相同** | 可以只换镜像：库结构仍是新的，旧二进制不引用新列 |
+| **同代回滚** | 新旧二进制可见的迁移集合**完全相同** | 确认部署配置兼容且挂载指向原数据后切回镜像 |
 | **跨代回滚** | 库比二进制**新**（`schema_migrations` 里有当前二进制不认识的版本） | **不能只换镜像**：2026-09-25 起的二进制在启动期就拒绝启动（`SchemaMismatchError`）。必须 **停服 → 恢复升级前的 `pg_dump` → 回退镜像 → 客户端一起回退** |
 | **含不可逆迁移的版本线** | 引入了 `0073`（删表）/ `0074`（改写存量配置）这类迁移 | 同上四步；只回退镜像会让没有双向对账判据的旧二进制逐请求报 `42P01`（`undefined_table`），症状是"服务能起来、健康检查通过，但应用相关请求运行期 500" |
 
@@ -330,9 +352,9 @@ docker compose ps                           # 三容器 Up
 > 并回填内容摘要。
 
 ```bash
-cd /opt/zeokeel
+cd /opt/sanyunbuddy
 OLD=<升级前的版本>
-IMAGE=zeokeel-harness-server
+IMAGE=sanyunbuddy-server
 CHANNEL=<本栈渠道 id>          # ← 与镜像内烘焙的渠道标记一致
 
 # 1) 切回旧镜像 —— 用多栈章节第 0 步固化出来的**渠道 tag**（回滚锚点就是那一个）
@@ -345,13 +367,13 @@ docker compose up -d
 # 2) 验证旧版本健康（版本 + 渠道两面）
 DOMAIN=$(grep '^DOMAIN=' .env | cut -d= -f2-)
 curl -sk -o /dev/null -w '%{http_code}\n' --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/healthz"
-docker exec zeokeel-server /app/zeokeel-server --version      # 应等于 OLD
-docker exec zeokeel-server cat /opt/zeokeel/CHANNEL           # 应等于 $CHANNEL（防静默换品牌）
+docker exec sanyunbuddy-server /app/sanyunbuddy-server --version      # 应等于 OLD
+docker exec sanyunbuddy-server cat /opt/sanyunbuddy/CHANNEL           # 应等于 $CHANNEL（防静默换品牌）
 echo "$OLD" > VERSION
 
 # 3) 仅当应用数据被破坏时才恢复（会丢数据，需明确同意）
 # docker compose stop server
-# tar xzf deploy-backup/zeokeel-data-<TS>.tar.gz -C zeokeel-data
+# tar xzf deploy-backup/sanyunbuddy-data-<TS>.tar.gz -C sanyunbuddy-data
 # docker compose start server
 #
 # 4) 跨代回滚 / 含不可逆迁移的版本线：必须做这一步（会丢数据，需明确同意）
@@ -369,8 +391,8 @@ echo "$OLD" > VERSION
 |---|---|
 | 备份有效 | 两条 `[ -s … ]` 都不告警，且文件大小是可信量级 |
 | 镜像可信 | `sha256sum -c SHA256SUMS` 输出 `OK` |
-| 运行版本正确 | `docker exec zeokeel-server /app/zeokeel-server --version` == 目标版本 |
-| 渠道正确（多栈必查） | 容器 image id == 新镜像 id；`/opt/zeokeel/CHANNEL` == `${CHANNEL}`；`/api/client/v2/channel` 的 `channel_id` 与之一致 |
+| 运行版本正确 | `docker exec sanyunbuddy-server /app/sanyunbuddy-server --version` == 目标版本 |
+| 渠道正确（多栈必查） | 容器 image id == 新镜像 id；`/opt/sanyunbuddy/CHANNEL` == `${CHANNEL}`；`/api/client/v2/channel` 的 `channel_id` 与之一致 |
 | 服务可用 | `/healthz` 返回 200 |
 | 数据在 | `select count(*) from users;` 有结果；迁移已应用到当前区间 |
 | 客户端链路 | 清单 `client.version` 已变化；安装包可下载（206） |
@@ -383,7 +405,7 @@ echo "$OLD" > VERSION
 | 升级后容器反复重启 | 日志里 `SchemaMismatchError` | **跨代回滚**：按第 7 节四步顺序（停服 → 恢复 `pg_dump` → 回退镜像 → 客户端回退） |
 | 升级后容器反复重启 | 日志里"WASM 应用平台启动自检失败…拒绝启动" | 可用内存 < 4GiB：容器起不来时控制台也进不去，只能走逃生口 —— `.env` 写 `ZEOKEEL_WASM_MEMORY_PROFILE=small` 后 `docker compose up -d server`；起来后到控制台「运维 → 系统配置」把档位存成 `small` 并删掉这一行 |
 | `--version` 与 `.env` 声称的版本不一致 | 二进制自报值 ≠ 目标版本 | 说明容器没换到新镜像：多栈场景按第 5 节五项断言重做（关键看 `docker inspect <容器> --format '{{.Image}}'`） |
-| 升级后品牌变了 / 门户变成厂商品牌 | `/opt/zeokeel/CHANNEL` ≠ `/api/client/v2/channel` 的 `channel_id` | 用错渠道镜像：改 `.env` 指回本渠道的渠道 tag 后重建；不要继续用它升级 |
+| 升级后品牌变了 / 门户变成厂商品牌 | `/opt/sanyunbuddy/CHANNEL` ≠ `/api/client/v2/channel` 的 `channel_id` | 用错渠道镜像：改 `.env` 指回本渠道的渠道 tag 后重建；不要继续用它升级 |
 | healthz 一直非 200 | `docker compose ps` / `logs` | 先确认 postgres healthy 与迁移是否仍在跑（首次 1–2 分钟）；仍不通按第 7 节回滚 |
 | 备份为空 | `[ -s … ]` 打印 `!!!` | **停止升级**：修 `pg_dump`（容器名/用户/库名/磁盘）后重做备份并重新校验 |
 | 回滚后旧版本能起来但请求 500 | 日志里 `42P01`（`undefined_table`） | 这是"只换镜像、没回退数据库"的形态（没有双向对账判据的旧二进制）：停服 → 恢复升级前 `pg_dump` → 再启动 |
@@ -395,7 +417,7 @@ echo "$OLD" > VERSION
 - [ ] 远端版本 > 当前 `VERSION`
 - [ ] PG 布局检查通过（无 `pg-data/PG_VERSION`），磁盘余量足够
 - [ ] 行为变化清单逐条有结论（限流缺省、内存档位、客户端行为、不可逆迁移）
-- [ ] 备份已完成且**非空**（`zeokeel-data/` + `pg_dump`）
+- [ ] 备份已完成且**非空**（`sanyunbuddy-data/` + `pg_dump`）
 - [ ] 新镜像已导入并校验 `SHA256SUMS`
 - [ ] 多栈宿主机：升级前镜像已固化成**旧版本**的渠道 tag
 - [ ] `.env` 的 `SERVER_IMAGE` 指向新版本（多栈用渠道 tag）

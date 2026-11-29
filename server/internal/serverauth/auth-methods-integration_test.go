@@ -204,10 +204,10 @@ func browserLoginFlow(t *testing.T, r http.Handler, idp *fakeIDP, name string, a
 		t.Fatalf("%s callback status = %d body=%s", name, w.Code, w.Body.String())
 	}
 	loc := w.Header().Get("Location")
-	if !strings.HasPrefix(loc, "zeokeel://auth?token=") {
+	if !strings.HasPrefix(loc, "sanyunbuddy://auth?token=") {
 		t.Fatalf("%s deep link = %q", name, loc)
 	}
-	dlink := urlParse(t, strings.Replace(loc, "zeokeel://auth", "https://auth.example", 1))
+	dlink := urlParse(t, strings.Replace(loc, "sanyunbuddy://auth", "https://auth.example", 1))
 	tok := dlink.Query().Get("token")
 	if tok == "" {
 		t.Fatalf("%s deep link lacks token: %s", name, loc)

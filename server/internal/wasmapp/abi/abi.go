@@ -272,7 +272,7 @@ const (
 	AuthModeLogin AuthMode = "login"
 	// AuthModeWhitelist 表示要求登录 + 名单准入：**平台不比对名单**（R24）——
 	// 它只把模式告诉应用；名单在应用配置文件的 `whitelist` 里，由应用
-	// `assets.read("zeokeel.app.json")` 读出来自己判。
+	// `assets.read("sanyunbuddy.app.json")` 读出来自己判。
 	AuthModeWhitelist AuthMode = "whitelist"
 )
 

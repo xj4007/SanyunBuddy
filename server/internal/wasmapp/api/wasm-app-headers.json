@@ -22,8 +22,8 @@
     "response_body_bytes_max": 172032
   },
   "platform_headers": {
-    "proof_request": "X-ZeoKeel-App-Proof",
-    "app_version_response": "X-ZeoKeel-App-Version",
+    "proof_request": "X-SanyunBuddy-App-Proof",
+    "app_version_response": "X-SanyunBuddy-App-Version",
     "request_id_response": "X-Request-Id"
   }
 }

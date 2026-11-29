@@ -3,7 +3,7 @@ title: Client delivery & updates
 description: 'Client installers ship inside the server image: employees download and auto-upgrade from their own enterprise server, with no internet access required.'
 ---
 
-ZeoKeel Harness clients are **not released separately**: the installers for the three platforms are
+SanyunBuddy clients are **not released separately**: the installers for the three platforms are
 packaged into the server image and served by the server itself. Employee machines need no internet
 access at all, so the client version naturally follows the server version — a state where "the client
 was upgraded but the server was not" is structurally impossible.
@@ -56,7 +56,7 @@ costs far more than upgrading a few minutes later.
 ## Distribution chain
 
 ```
-official update server release.zeokeel.com/<channel>/   ← server images only (administrators upgrade the server)
+official update server download.sanyunbuddy.sycjlht.com/<channel>/   ← server images only (administrators upgrade the server)
         │ administrator fetches the image and deploys
         ▼
 enterprise server (the target of this deployment)        ← the image already contains installers for the three platforms
@@ -87,9 +87,9 @@ Manifest structure (example; URLs are assembled by the server from the request):
   "client": {
     "version": "<version>",
     "assets": {
-      "win-x64":       { "url": "https://harness.example.com/updates/client/ZeoKeel-Harness-<version>-x64-Setup.exe", "sha256": "…", "size": 123456789 },
-      "mac-universal": { "url": "https://harness.example.com/updates/client/ZeoKeel-Harness-<version>-mac.dmg",        "sha256": "…", "size": 123456789 },
-      "linux-x64":     { "url": "https://harness.example.com/updates/client/ZeoKeel-Harness-<version>-x86_64.AppImage", "sha256": "…", "size": 123456789 }
+      "win-x64":       { "url": "https://harness.example.com/updates/client/SanyunBuddy-<version>-x64-Setup.exe", "sha256": "…", "size": 123456789 },
+      "mac-universal": { "url": "https://harness.example.com/updates/client/SanyunBuddy-<version>-mac.dmg",        "sha256": "…", "size": 123456789 },
+      "linux-x64":     { "url": "https://harness.example.com/updates/client/SanyunBuddy-<version>-x86_64.AppImage", "sha256": "…", "size": 123456789 }
     }
   }
 }
@@ -193,7 +193,7 @@ content is described in [Channels & white-label](/en/deployment/channels/).
 
 | # | Criterion | How |
 |---|---|---|
-| 1 | The manifest is reachable and well-formed | `schema` is `1`, `channel_id` matches `/opt/zeokeel/CHANNEL`, `server.version` is the running version |
+| 1 | The manifest is reachable and well-formed | `schema` is `1`, `channel_id` matches `/opt/sanyunbuddy/CHANNEL`, `server.version` is the running version |
 | 2 | Download URLs are safe | `client.assets.*.url` is **absolute https**; `client_unavailable` is a failure — handle its stated reason |
 | 3 | The installer downloads completely | fetch it and compare against the `sha256` and `size` in the manifest |
 | 4 | Resume works | a request with `Range: bytes=0-99` returns **206** with a 100-byte body |

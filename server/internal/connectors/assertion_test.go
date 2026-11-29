@@ -255,7 +255,7 @@ func TestAutoAuthModeContractMatchesBootstrap(t *testing.T) {
 //
 // 依据（真实跨仓探针，RBAC 9210d04 真 handler）：同一份 claims、只差 header 有没有
 // `"ver":"v1"` —— 无 ver 的形态回 400 `invalid_grant` "ver 必须是 v1"（整条静默
-// 授权不可用），补上 ver 回 200 并签发 access_token。本用例把"ZeoKeel 签出的 header"
+// 授权不可用），补上 ver 回 200 并签发 access_token。本用例把"SanyunBuddy 签出的 header"
 // 钉成 fixture，并把旧形态（只有 alg/typ）作为反例：改回旧 header ⇒ 本用例红，
 // 不必等联调才发现。
 func TestAssertionHeaderContractVectors(t *testing.T) {

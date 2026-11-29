@@ -4,7 +4,7 @@ import type { RendererErrorReport } from './renderer-error-contract.ts'
 import type { DesktopUpdateErrorCategory } from './desktop-update-contract.ts'
 import type { UpdateCheckResult, UpdateRequest } from './update-checker.ts'
 
-/** Electron platforms supported by the ZeoKeel Harness native adapter. */
+/** Electron platforms supported by the SanyunBuddy native adapter. */
 export type DesktopPlatform = 'darwin' | 'win32' | 'linux'
 
 /**
@@ -363,7 +363,7 @@ export interface DesktopRuntime {
   prepareToQuit(): void
 
   /**
-   * Install the handler for `zeokeel://` deep links (auth callback etc.).
+   * Install the handler for `sanyunbuddy://` deep links (auth callback etc.).
    * The launcher captures protocol invocations via `open-url` (macOS),
    * `second-instance`/argv (Windows/Linux); already-received links are
    * delivered to the handler when it is installed.
@@ -385,7 +385,7 @@ export interface DesktopRuntime {
 
 declare module '@deepseek-ai/cordis' {
   interface Context {
-    /** Electron adapter provided by the ZeoKeel Harness launcher. */
+    /** Electron adapter provided by the SanyunBuddy launcher. */
     desktopRuntime: DesktopRuntime
   }
 }

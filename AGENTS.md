@@ -1,4 +1,4 @@
-# AGENTS.md — ZeoKeel Harness
+# AGENTS.md — SanyunBuddy
 
 本文件是**给 coding agent 与人类开发者共用**的操作手册。格式遵循 AGENTS.md 约定：
 先给可执行命令与硬规则，再给理由；长文下沉到 `docs/agent/`。
@@ -11,7 +11,7 @@
 
 ## 0. 铁律 0：渠道与客户身份**永不进本仓**（唯一"先问再写"的规则）
 
-**本仓是公开仓**（GitHub `zeokeel/ZeoKeel-Harness`）。渠道 / 客户身份属**私有仓** `zeokeel/channels`，
+**本仓是公开仓**（GitHub `xj4007/SanyunBuddy`）。渠道 / 客户身份属**私有仓** `zeokeel/channels`，
 本仓只保留占位符。
 
 **禁止出现**（任何位置、任何形态）：
@@ -224,7 +224,7 @@ community/fabric        ← 文档脚手架，不得声明可加载入口
 ## 8. CI 与发布（要点，细节见 `docs/agent/release.md`）
 
 - 非 docs-only 提交产出 Artifacts：`desktop-Linux`（AppImage；deb 不归集）、
-  `desktop-Windows-installer`、`desktop-macOS`、`zeokeel-server-linux-amd64`；
+  `desktop-Windows-installer`、`desktop-macOS`、`sanyunbuddy-server-linux-amd64`；
   docs-only 由 `changes` job 判定并跳过 `gate`/`server`/打包，但 `gate-guards` **永不跳过**。
 - 测试只在 PR / master push 跑；tag 只编译+打包+发布（tag 永远打在已跑过全量 CI 的提交上）。
   tag 上允许跳过的步骤登记在 `scripts/check-workflows.mjs` 的

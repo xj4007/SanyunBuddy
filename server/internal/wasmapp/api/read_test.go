@@ -272,7 +272,7 @@ func TestCatalogListsEveryAppWithAccessAndState(t *testing.T) {
 		t.Fatalf("目录行必须有 名称/一句话说明/负责人: %+v", row)
 	}
 	if row["responsible"] != "张伟" {
-		t.Fatalf("负责人取自 zeokeel.app.json 的 owner: %v", row["responsible"])
+		t.Fatalf("负责人取自 sanyunbuddy.app.json 的 owner: %v", row["responsible"])
 	}
 	// ⚠️ 目录行**不再有** `entry_url`（W4 删除；总纲 §8.4/§5.2 冻结契约）。
 	if v, ok := row["entry_url"]; ok {

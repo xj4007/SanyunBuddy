@@ -1,10 +1,10 @@
 /**
- * Product home resolution for ZeoKeel Harness.
+ * Product home resolution for SanyunBuddy.
  *
  * The product owns its data directory: the default Harness home under the
- * OS home is `~/.zeokeel-harness` instead of the upstream `~/.dsh`.
+ * OS home is `~/.sanyunbuddy` instead of the upstream `~/.dsh`.
  *
- * 该目录**随渠道**（2026-09-11）：官方渠道仍是 `~/.zeokeel-harness`（逐字节
+ * 该目录**随渠道**（2026-09-11）：官方渠道仍是 `~/.sanyunbuddy`（逐字节
  * 不变），渠道客户端用自己的目录（`channelDshHomeDir()` 是唯一派生点）。此前
  * 所有渠道共用一个数据根，于是同一台机器上的两个渠道会共享登录 token、
  * settings 与会话（跨租户），并互相顶掉单实例锁。
@@ -45,7 +45,7 @@ export const DSH_HOME_ENV = 'DSH_HOME'
 export const PRODUCT_DSH_HOME_ENV = 'ZEOKEEL_DSH_HOME'
 
 /** Directory name of the product default Harness home under the OS home. */
-export const PRODUCT_DSH_HOME_DIR = '.zeokeel-harness'
+export const PRODUCT_DSH_HOME_DIR = '.sanyunbuddy'
 
 /** Stable user-facing display form for the default product home. */
 export const DEFAULT_DSH_HOME_DISPLAY = `~/${PRODUCT_DSH_HOME_DIR}`
@@ -120,7 +120,7 @@ export function expandHomePath(path: string, home: string = homedir()): string {
  * Resolve the single-root product Harness home.
  *
  * Precedence, highest first: an explicit configured path, `$DSH_HOME`, then
- * `~/.zeokeel-harness`. The product keeps all user data under one root. An
+ * `~/.sanyunbuddy`. The product keeps all user data under one root. An
  * empty or whitespace-only `$DSH_HOME` is treated as unset.
  *
  * 审计 2026-08-25 P2-3:DSH_HOME 是完全可注入的环境变量(同机进程可设置后

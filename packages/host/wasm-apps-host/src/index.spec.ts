@@ -32,7 +32,7 @@ import { WASM_APP_LIFECYCLE_EVENT } from './wasm-apps.ts'
 import { AI_CONSENT_FILE_NAME } from './ai-authorization.ts'
 import type { AppSchemeRequestHandler, WasmAppsHostAdapter } from './electron-adapter.ts'
 import { serverPartitionHash } from './partition.ts'
-import type { AppSession, ZeoKeelSessionLike } from './session.ts'
+import type { AppSession, SanyunBuddySessionLike } from './session.ts'
 
 /** 记录注册面与事件的假 Cordis 上下文（只实现本插件真正用到的成员）。 */
 function fakeContext(options: {
@@ -97,7 +97,7 @@ function fakeContext(options: {
       getSession: () => session,
       isRestored: () => options.restored ?? true,
       clear: vi.fn(),
-    } satisfies ZeoKeelSessionLike],
+    } satisfies SanyunBuddySessionLike],
     ['desktopRuntime', { locale: options.locale ?? 'zh' }],
     ['connection', options.fence === null ? undefined : (options.fence ?? { requestRejection: () => undefined })],
     [WASM_APPS_AI_RUNNER_SERVICE, options.aiRunner],
@@ -371,7 +371,7 @@ describe('deep links', () => {
     await flush()
     expect(h.emitted).toContainEqual({
       event: WASM_APP_OPEN_EVENT,
-      payload: { app_id: 'my-notes', url: 'zeokeel-app://my-notes/' },
+      payload: { app_id: 'my-notes', url: 'sanyunbuddy-app://my-notes/' },
     })
   })
 
@@ -379,13 +379,13 @@ describe('deep links', () => {
     const h = fakeContext({ session: ALICE })
     apply(h.ctx, { deepLinkScheme: 'acmeai' })
     h.fireDeepLink('acmeai://auth?token=t')
-    h.fireDeepLink('zeokeel://app/my-notes')
+    h.fireDeepLink('sanyunbuddy://app/my-notes')
     h.fireDeepLink('acmeai://app/my-notes/extra')
     // 等待闸门往返落地：这条断言是**否定**的，"还没开始处理"与"处理完没打开"必须区分
     // （否则异步化之后它会恒真）。
     await flush()
     expect(h.emitted.filter(entry => entry.event === WASM_APP_OPEN_EVENT)).toEqual([])
-    // `zeokeel://app/my-notes` 是**异渠道**链接（J13）⇒ 一条事件 + 一条 scheme 不符 warn；
+    // `sanyunbuddy://app/my-notes` 是**异渠道**链接（J13）⇒ 一条事件 + 一条 scheme 不符 warn；
     // 另外两条是"不是 app 深链"，各记一条。三条都**不回落**任何默认动作。
     expect(h.warnings.filter(message => message.includes('not an app link')).length).toBe(2)
     expect(h.warnings.filter(message => message.includes('another channel')).length).toBe(1)
@@ -406,7 +406,7 @@ describe('deep links', () => {
  *
  * 修复前 `openGate.check` 只有本机打开路由调：深链（与登录后的队列消费）直接建窗
  * ⇒ ① 拿不到 `changed`，不清版本缓存，而 `handler.ts` 会把宿主的旧版本写进
- * `X-ZeoKeel-App-Version` **覆盖平台下发的版本头**；② 不产生打开计数；
+ * `X-SanyunBuddy-App-Version` **覆盖平台下发的版本头**；② 不产生打开计数；
  * ③ 404/410 的生命周期反应（关窗 + 清缓存）与"版本无法确认则不打开"的硬闸门都不执行。
  *
  * 判据（都能咬到实现）：深链必须产生**恰好一次** `/open`；本机路由同样**恰好一次**
@@ -491,7 +491,7 @@ describe('local open route', () => {
     await flush()
     expect(state.status).toBe(200)
     const proof = (JSON.parse(state.body) as { proof: string }).proof
-    return { 'x-zeokeel-host-proof': proof }
+    return { 'x-sanyunbuddy-host-proof': proof }
   }
 
   /**
@@ -520,7 +520,7 @@ describe('local open route', () => {
     // ② 渲染层用同一枚令牌取渠道信息（分享入口据此渲染）。
     const channel = fakeResponse()
     routeOf(h).handler(
-      fakeRequest('GET', undefined, { 'x-zeokeel-host-proof': issued.proof }, WASM_APP_CHANNEL_ROUTE),
+      fakeRequest('GET', undefined, { 'x-sanyunbuddy-host-proof': issued.proof }, WASM_APP_CHANNEL_ROUTE),
       channel.res,
     )
     await flush()
@@ -534,7 +534,7 @@ describe('local open route', () => {
     // ③ 同一枚令牌打开应用。
     const opened = fakeResponse()
     routeOf(h).handler(
-      fakeRequest('POST', '{"app_id":"my-notes"}', { 'x-zeokeel-host-proof': issued.proof }),
+      fakeRequest('POST', '{"app_id":"my-notes"}', { 'x-sanyunbuddy-host-proof': issued.proof }),
       opened.res,
     )
     await flush()
@@ -632,10 +632,10 @@ describe('local open route', () => {
     routeOf(h).handler(fakeRequest('POST', '{"app_id":"my-notes"}', headers), res)
     await flush()
     expect(state.status).toBe(200)
-    expect(JSON.parse(state.body)).toEqual({ window: 'opened', app_id: 'my-notes', url: 'zeokeel-app://my-notes/' })
+    expect(JSON.parse(state.body)).toEqual({ window: 'opened', app_id: 'my-notes', url: 'sanyunbuddy-app://my-notes/' })
     expect(h.emitted).toContainEqual({
       event: WASM_APP_OPEN_EVENT,
-      payload: { app_id: 'my-notes', url: 'zeokeel-app://my-notes/' },
+      payload: { app_id: 'my-notes', url: 'sanyunbuddy-app://my-notes/' },
     })
   })
 
@@ -676,8 +676,8 @@ describe('local open route', () => {
    */
   it('broadcasts a queued event when a signed-out deep link is remembered (U-07)', async () => {
     const h = fakeContext({ session: null })
-    apply(h.ctx, { deepLinkScheme: 'zeokeel' })
-    h.fireDeepLink('zeokeel://app/my-notes?path=/notes')
+    apply(h.ctx, { deepLinkScheme: 'sanyunbuddy' })
+    h.fireDeepLink('sanyunbuddy://app/my-notes?path=/notes')
     await flush()
     // ① 入队可见：恰好一条 `queued` 事件，且没有打开窗口。
     expect(h.emitted.filter(entry => entry.event === WASM_APP_QUEUED_EVENT)).toEqual([
@@ -692,7 +692,7 @@ describe('local open route', () => {
     expect(queuedEvents).toContainEqual({ event: WASM_APP_QUEUED_EVENT, payload: { app_id: 'my-notes', state: 'opening' } })
     expect(h.emitted).toContainEqual({
       event: WASM_APP_OPEN_EVENT,
-      payload: { app_id: 'my-notes', url: 'zeokeel-app://my-notes/notes' },
+      payload: { app_id: 'my-notes', url: 'sanyunbuddy-app://my-notes/notes' },
     })
     const openingIndex = h.emitted.findIndex(entry => entry.event === WASM_APP_QUEUED_EVENT && (entry.payload as { state?: string }).state === 'opening')
     const openIndex = h.emitted.findIndex(entry => entry.event === WASM_APP_OPEN_EVENT)
@@ -702,8 +702,8 @@ describe('local open route', () => {
 
   it('never emits the queued event when a signed-in deep link opens directly', async () => {
     const h = fakeContext({ session: ALICE })
-    apply(h.ctx, { deepLinkScheme: 'zeokeel' })
-    h.fireDeepLink('zeokeel://app/my-notes')
+    apply(h.ctx, { deepLinkScheme: 'sanyunbuddy' })
+    h.fireDeepLink('sanyunbuddy://app/my-notes')
     await flush()
     expect(h.emitted.filter(entry => entry.event === WASM_APP_QUEUED_EVENT)).toHaveLength(0)
     expect(h.emitted.filter(entry => entry.event === WASM_APP_OPEN_EVENT)).toHaveLength(1)
@@ -711,8 +711,8 @@ describe('local open route', () => {
 
   it('queues a deep link while signed out and opens it after login (§7.6 / §23.2 N8)', async () => {
     const h = fakeContext({ session: null })
-    apply(h.ctx, { deepLinkScheme: 'zeokeel' })
-    h.fireDeepLink('zeokeel://app/my-notes?path=/notes')
+    apply(h.ctx, { deepLinkScheme: 'sanyunbuddy' })
+    h.fireDeepLink('sanyunbuddy://app/my-notes?path=/notes')
     await flush()
     expect(h.emitted.filter(entry => entry.event === WASM_APP_OPEN_EVENT)).toHaveLength(0)
     h.setSession(ALICE)
@@ -720,7 +720,7 @@ describe('local open route', () => {
     await flush()
     expect(h.emitted).toContainEqual({
       event: WASM_APP_OPEN_EVENT,
-      payload: { app_id: 'my-notes', url: 'zeokeel-app://my-notes/notes' },
+      payload: { app_id: 'my-notes', url: 'sanyunbuddy-app://my-notes/notes' },
     })
   })
 
@@ -744,12 +744,12 @@ describe('local open route', () => {
 
   it('drops a deep link whose path tries to escape the app origin (§23.2 N8 净化)', async () => {
     const h = fakeContext({ session: ALICE })
-    apply(h.ctx, { deepLinkScheme: 'zeokeel' })
-    h.fireDeepLink('zeokeel://app/my-notes?path=//evil.example/x')
+    apply(h.ctx, { deepLinkScheme: 'sanyunbuddy' })
+    h.fireDeepLink('sanyunbuddy://app/my-notes?path=//evil.example/x')
     await flush()
     expect(h.emitted).toContainEqual({
       event: WASM_APP_OPEN_EVENT,
-      payload: { app_id: 'my-notes', url: 'zeokeel-app://my-notes/' },
+      payload: { app_id: 'my-notes', url: 'sanyunbuddy-app://my-notes/' },
     })
   })
 
@@ -770,7 +770,7 @@ describe('local open route', () => {
     expect(JSON.parse(state.body)).toEqual({
       window: 'opened',
       app_id: 'my-notes',
-      url: 'zeokeel-app://my-notes/',
+      url: 'sanyunbuddy-app://my-notes/',
       opens: { today: { pv: 7, uv: 3 } },
     })
   })
@@ -894,7 +894,7 @@ describe('local open route', () => {
     const gone = await openOnce()
     expect(gone.status).toBe(410)
     expect(closed).toEqual(['demo'])
-    expect(h.clearCalls).toEqual([{ partition: ALICE_PARTITION, origin: 'zeokeel-app://demo' }])
+    expect(h.clearCalls).toEqual([{ partition: ALICE_PARTITION, origin: 'sanyunbuddy-app://demo' }])
     // 缓存也被丢掉：同一个应用再次打开时**不再**信旧版本（knownVersions 已清）。
     expect(h.warnings.join('\n')).toContain('closing its window and dropping its cache')
 
@@ -946,7 +946,7 @@ describe('local open route', () => {
     // 404 `app_not_found`（同码同状态、只有 reason 不同）同样要清存储：对这个应用而
     // 言它已经"没了"，同名重发不得读回旧值。
     expect(h.clearCalls).toHaveLength(2)
-    expect(h.clearCalls[1]).toEqual({ partition: ALICE_PARTITION, origin: 'zeokeel-app://demo' })
+    expect(h.clearCalls[1]).toEqual({ partition: ALICE_PARTITION, origin: 'sanyunbuddy-app://demo' })
     expect(JSON.parse(missing.body)).toMatchObject({
       error: { code: `${PLATFORM_REFUSAL_CODE_PREFIX}NOT_FOUND`, platform_reason: 'app_not_found' },
     })
@@ -982,7 +982,7 @@ describe('local open route', () => {
 
     h.emitEvent(WASM_APP_LIFECYCLE_EVENT, { app_id: 'demo', action: 'unpublish' })
     await untilVisible(() => h.clearCalls.length === 1, '生命周期事件触发存储清理')
-    expect(h.clearCalls).toEqual([{ partition: ALICE_PARTITION, origin: 'zeokeel-app://demo' }])
+    expect(h.clearCalls).toEqual([{ partition: ALICE_PARTITION, origin: 'sanyunbuddy-app://demo' }])
 
     // 不可信 app_id（路径穿越形态 / 空串 / 非字符串）：**一次都不许清** ——
     // 拼错的标识会去清另一个 origin 的存储，那是不可逆的删数据。
@@ -1151,7 +1151,7 @@ describe('local open route', () => {
   })
 
   it('builds the app URL from the parsed app id only', () => {
-    expect(wasmAppUrl('zeokeel-app', 'my-notes')).toBe('zeokeel-app://my-notes/')
+    expect(wasmAppUrl('sanyunbuddy-app', 'my-notes')).toBe('sanyunbuddy-app://my-notes/')
     // 渠道参数化（§7.8/§10）：URL 由注入的 scheme 决定，不写死官方值。
     expect(wasmAppUrl('example-harness-app', 'my-notes', '/notes?page=2')).toBe('example-harness-app://my-notes/notes?page=2')
   })
@@ -1198,7 +1198,7 @@ describe('应用 AI 桥（§21）：授权路由 → 闸门 → SSE，且不转�
     routeOf(h).handler(fakeRequest('GET', undefined, {}, `${WASM_APPS_LOCAL_PREFIX}/host-proof`), res)
     await flush()
     expect(state.status).toBe(200)
-    return { 'x-zeokeel-host-proof': (JSON.parse(state.body) as { proof: string }).proof }
+    return { 'x-sanyunbuddy-host-proof': (JSON.parse(state.body) as { proof: string }).proof }
   }
 
   const consent = async (
@@ -1224,7 +1224,7 @@ describe('应用 AI 桥（§21）：授权路由 → 闸门 → SSE，且不转�
     body: unknown,
   ): Promise<Response> => {
     expect(h.handler, 'the app protocol handler must be registered').toBeDefined()
-    return await h.handler!(new Request(`zeokeel-app://demo${AI_CHAT_PATH}`, {
+    return await h.handler!(new Request(`sanyunbuddy-app://demo${AI_CHAT_PATH}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
@@ -1513,7 +1513,7 @@ describe('F-01（P0）客户端页 origin 的应用 AI：路由真的注册且�
     routeOf(h).handler(fakeRequest('GET', undefined, {}, `${WASM_APPS_LOCAL_PREFIX}/host-proof`), res)
     await untilVisible(() => state.status !== 0, 'host-proof 写完响应')
     expect(state.status).toBe(200)
-    return { 'x-zeokeel-host-proof': (JSON.parse(state.body) as { proof: string }).proof }
+    return { 'x-sanyunbuddy-host-proof': (JSON.parse(state.body) as { proof: string }).proof }
   }
 
   /** 记录执行面调用的假 runner（增量 + 最终正文）。 */
@@ -1855,7 +1855,7 @@ describe('接线缺口回归（B1 surface / B2 窗口几何 / B3 内容缓存）
     proof: string,
   ): Promise<{ status: number, body: string }> => {
     const { res, state } = fakeResponse()
-    routeOf(h).handler(fakeRequest('POST', body, { 'x-zeokeel-host-proof': proof }), res)
+    routeOf(h).handler(fakeRequest('POST', body, { 'x-sanyunbuddy-host-proof': proof }), res)
     for (let i = 0; i < 300; i++) {
       if (state.status !== 0 && state.body !== '') return state
       await flush()
@@ -2080,7 +2080,7 @@ describe('接线缺口回归（B1 surface / B2 窗口几何 / B3 内容缓存）
     expect(await second.text()).toBe('payload-1')
     // 缓存命中 ⇒ 一次都不回源（F11 的性能承诺）。
     expect(requestCalls).toBe(1)
-    expect(second.headers.get('x-zeokeel-app-version')).toBe('3.1.4')
+    expect(second.headers.get('x-sanyunbuddy-app-version')).toBe('3.1.4')
     // 落盘位置在 `<userData>/wasm-apps-cache`（诊断/清理口径）。
     expect(existsSync(join(userDataDir, 'wasm-apps-cache'))).toBe(true)
 
@@ -2124,7 +2124,7 @@ describe('U-08 会话过期的应用窗口 / U-06 版本更新提示（2026-10-2
     proof: string,
   ): Promise<{ status: number, body: string }> => {
     const { res, state } = fakeResponse()
-    routeOf(h).handler(fakeRequest('POST', body, { 'x-zeokeel-host-proof': proof }), res)
+    routeOf(h).handler(fakeRequest('POST', body, { 'x-sanyunbuddy-host-proof': proof }), res)
     for (let i = 0; i < 300; i++) {
       if (state.status !== 0 && state.body !== '') return state
       await flush()

@@ -1,6 +1,6 @@
 ---
 title: 运维与排障
-description: ZeoKeel Harness 服务端的日常运维：备份与恢复、探针与日志、共享反代、从单二进制迁移、安全要点与常见故障定位。
+description: 三云Buddy 服务端的日常运维：备份与恢复、探针与日志、共享反代、从单二进制迁移、安全要点与常见故障定位。
 ---
 
 本页是**在跑的部署**要用的东西：数据在哪、怎么备份与恢复、状态怎么看、出问题从哪查。
@@ -12,16 +12,16 @@ description: ZeoKeel Harness 服务端的日常运维：备份与恢复、探针
 以及每一种常见故障的**判据**（怎么确认是这个问题）与**恢复动作**。
 
 **前提**：服务端已按[容器化部署](/deployment/compose/)跑起来，三容器 Up 且 `/healthz` 返回 200。
-本页命令默认部署目录是 `/opt/zeokeel`、容器名是 `zeokeel-server` / `zeokeel-postgres`。
+本页命令默认部署目录是 `/opt/sanyunbuddy`、容器名是 `sanyunbuddy-server` / `zeokeel-postgres`。
 
 ## 设计取舍
 
 **为什么备份就是"打包几个目录"。** 所有持久数据都在部署目录下的 bind mount 里
 （见[部署总览](/deployment/)），所以备份不需要数据库特有的导出格式，也不需要停机：
-`zeokeel-data/` 打包 + `pg_dump` 在线导出就是完整退路。反过来，"有没有备份"这件事
+`sanyunbuddy-data/` 打包 + `pg_dump` 在线导出就是完整退路。反过来，"有没有备份"这件事
 可以**在文件系统上直接证伪**（文件在不在、非不非空），不依赖任何外部服务的状态。
 
-**为什么 `master.key` 要单独强调。** 它是**唯一的**解密根：`zeokeel-data/master.key` 丢了以后，
+**为什么 `master.key` 要单独强调。** 它是**唯一的**解密根：`sanyunbuddy-data/master.key` 丢了以后，
 数据库里所有 `enc:v1:` 密文（上游 API Key）永久无法解密，只能重新录入。所以它既要跟着
 应用数据备份，也要**单独长期保留**一份。
 
@@ -39,20 +39,20 @@ description: ZeoKeel Harness 服务端的日常运维：备份与恢复、探针
 
 | 目录 | 内容 | 丢失后果 |
 |---|---|---|
-| `zeokeel-data/` | 应用数据 + **`master.key`** | 数据库中加密的上游密钥**永久无法解密** |
+| `sanyunbuddy-data/` | 应用数据 + **`master.key`** | 数据库中加密的上游密钥**永久无法解密** |
 | `pg-data/` | PostgreSQL 18 数据 | 账号、用量、审批、审计全部丢失 |
 | `caddy-data/` `caddy-config/` | Caddy 证书库与配置 | `auto` 模式需重新签发 |
 | `certs/` | 手动证书（`manual` 模式） | 需重新放置证书 |
 
 ```bash
-cd /opt/zeokeel
+cd /opt/sanyunbuddy
 TS=$(date +%Y%m%d-%H%M%S); OUT=deploy-backup; mkdir -p "$OUT"
 
-docker exec zeokeel-server sh -c 'tar czf - -C /data .' > "$OUT/zeokeel-data-$TS.tar.gz"
+docker exec sanyunbuddy-server sh -c 'tar czf - -C /data .' > "$OUT/sanyunbuddy-data-$TS.tar.gz"
 docker exec zeokeel-postgres pg_dump -U zeokeel -Fc zeokeel > "$OUT/pg-data-$TS.dump"
 [ -d caddy-data ] && tar czf "$OUT/caddy-data-$TS.tar.gz" -C . caddy-data
 
-[ -s "$OUT/zeokeel-data-$TS.tar.gz" ] || echo "!!! 应用数据备份为空"
+[ -s "$OUT/sanyunbuddy-data-$TS.tar.gz" ] || echo "!!! 应用数据备份为空"
 [ -s "$OUT/pg-data-$TS.dump" ]          || echo "!!! 数据库备份为空"
 ls -lh "$OUT" | tail -5
 ```
@@ -64,9 +64,9 @@ ls -lh "$OUT" | tail -5
 
 恢复步骤见[升级、备份与回滚](/deployment/upgrade/)的回滚节：**同代**回滚只换镜像；
 **跨代**回滚必须 **停服 → 恢复 `pg_dump` → 回退镜像 → 客户端一起回退**。
-`zeokeel-data/` 的恢复只在应用数据被破坏时才做（会丢升级后写入的数据，需明确同意）。
+`sanyunbuddy-data/` 的恢复只在应用数据被破坏时才做（会丢升级后写入的数据，需明确同意）。
 
-**迁移到新机器**：整个部署目录可以直接拷走（保持文件权限，尤其是 `zeokeel-data/` 与 `certs/`），
+**迁移到新机器**：整个部署目录可以直接拷走（保持文件权限，尤其是 `sanyunbuddy-data/` 与 `certs/`），
 再改 `.env` 的 `DOMAIN` 与证书模式；「对外访问地址」在新机器的控制台「运维 → 网关」页重新确认一遍
 （`.env` 的 `ZEOKEEL_PUBLIC_BASE_URL` 是它的覆盖口）。
 
@@ -81,7 +81,7 @@ ls -lh "$OUT" | tail -5
 并入现有反代的上游：
 
 ```bash
-cd /opt/zeokeel
+cd /opt/sanyunbuddy
 # 1) 只拉起 server + postgres，不启动栈内 caddy
 cat > docker-compose.override.yml <<'EOF'
 services:
@@ -134,7 +134,7 @@ harness.example.com {
 2. **老库导入新栈的内置 PG**：
    `gunzip -c dump.sql.gz | docker exec -i zeokeel-postgres psql -U zeokeel -d zeokeel`；
    **老库容器保持原样不动**（它是数据库回滚锚点）；
-3. **应用数据**复制进 `/opt/zeokeel/zeokeel-data/`（核对哈希一致）；
+3. **应用数据**复制进 `/opt/sanyunbuddy/sanyunbuddy-data/`（核对哈希一致）；
 4. 先让容器监听一个**临时端口**（如 `172.20.0.1:8085`），逐项验证：`/healthz`、
    `/api/client/v2/channel`、`/api/client/v2/updates/manifest`；
 5. `systemctl stop` + `disable` 旧服务（**保留 unit 与二进制**做回滚锚点），把容器改回原端口并
@@ -149,8 +149,8 @@ harness.example.com {
 | 容器状态 | `docker compose ps` | 三容器 Up，`zeokeel-postgres` 为 healthy |
 | 执行面健康 | `curl -sk --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/healthz"` | `{"ok":true,…}` |
 | 资源与发布面 | `curl -sk --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/readyz"` | `ok` 为真；`mem_budget_ok` / `mem_budget_known` 正常；`compile_cache_bytes` 未触顶 |
-| 版本 | `docker exec zeokeel-server /app/zeokeel-server --version` | 等于 `cat VERSION` |
-| 渠道 | `docker exec zeokeel-server cat /opt/zeokeel/CHANNEL` | 与本栈渠道一致（见[渠道与白标](/deployment/channels/)） |
+| 版本 | `docker exec sanyunbuddy-server /app/sanyunbuddy-server --version` | 等于 `cat VERSION` |
+| 渠道 | `docker exec sanyunbuddy-server cat /opt/sanyunbuddy/CHANNEL` | 与本栈渠道一致（见[渠道与白标](/deployment/channels/)） |
 | 后台调度器 | `docker compose logs server \| grep 'scheduler status'` | 启动/关停各打一行：`name=… started=… runs=… errors=… last_error=…` |
 | 数据库迁移 | `docker compose logs server \| grep -i 'migrate:'` | 每条迁移前后各一行；出现 `migrate: SLOW migration` 说明这次升级锁表时间偏长 |
 | 磁盘 | `df -h /opt` | 余量足够放下一个镜像包 + 一份备份 |
@@ -185,7 +185,7 @@ harness.example.com {
 |---|---|---|
 | 服务可用吗？ | `/healthz` 返回 200，且三容器 Up | `docker compose ps` + `curl -sk --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/healthz"` |
 | 资源与发布面有余量吗？ | `/readyz` 的 `ok` 为真、内存档位判定正常、编译缓存未触顶 | `curl -sk --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/readyz"` |
-| 跑的版本与渠道对吗？ | `VERSION` == `--version`，且 `/opt/zeokeel/CHANNEL` == `/api/client/v2/channel` 的 `channel_id` | `cat VERSION`、`docker exec zeokeel-server /app/zeokeel-server --version`、`curl -sk …/api/client/v2/channel` |
+| 跑的版本与渠道对吗？ | `VERSION` == `--version`，且 `/opt/sanyunbuddy/CHANNEL` == `/api/client/v2/channel` 的 `channel_id` | `cat VERSION`、`docker exec sanyunbuddy-server /app/sanyunbuddy-server --version`、`curl -sk …/api/client/v2/channel` |
 | 还有退路吗？ | 最近一次备份存在且**非空**，磁盘余量放得下新镜像 + 一份备份 | `ls -lh deploy-backup \| tail -5` + `df -h /opt` |
 
 **怎么算失败**：`/healthz` 非 200、`/readyz` 报出发布阻塞项、版本或渠道两处不一致、备份为空、
@@ -219,21 +219,21 @@ harness.example.com {
 | 证书告警 / 客户端连不上 | 仅 `internal` / `auto` 模式 | `internal` 需把 Caddy 本地 CA 分发给员工机器；`auto` 必须域名直连本机且 80/443 对公网开放（经 CDN 会失败） |
 | 员工端"检查更新永远说已是最新" | 清单里有 `client_unavailable` | 在控制台「运维 → 网关」页填「对外访问地址」（保存即生效；`.env` 的 `ZEOKEEL_PUBLIC_BASE_URL` 是覆盖口，写了要重建 server），见[客户端分发与升级](/deployment/client-delivery/) |
 | 管理后台"发现新版本"不出现 | 启动日志 `channel resolved: …` 与 `manifest channel "…" != …` | 渠道三值不自洽或端点被设成 `off`；服务端有 6 小时缓存，刚发版属正常延迟 |
-| 应用能打开但发布新版本被拒 | `/readyz` 的发布阻塞项与 `actions` | 常见是应用平台编译缓存触顶：清理 `<部署目录>/zeokeel-data/_compile-cache/` 下的派生缓存（不需要重启），再重试发布 |
+| 应用能打开但发布新版本被拒 | `/readyz` 的发布阻塞项与 `actions` | 常见是应用平台编译缓存触顶：清理 `<部署目录>/sanyunbuddy-data/_compile-cache/` 下的派生缓存（不需要重启），再重试发布 |
 | 忘记超管**密码** | 是否还有**其他超管** | 有：让其在管理后台「用户管理 → 重置密码」重置（重置即吊销该账号全部会话，并强制下次登录改密）。没有：`--reset-mfa <user>` **不重置密码**（它只清 MFA 并吊销会话），唯一超管且密码也丢了时只能在库上改写该账号的 `users.password_hash`（Argon2id 编码串，格式见 `server/internal/util/password.go`）并把 `password_must_change` 置 1，改完立即登录改密；**动手前先做备份** |
-| 磁盘吃紧 | `df -h /opt`、`du -sh pg-data zeokeel-data` | `pg-data/` 会持续增长；先确认余量能放下"新镜像 + 一份备份"。**不要**用 `docker volume prune` / `docker system prune --volumes` 清理 |
+| 磁盘吃紧 | `df -h /opt`、`du -sh pg-data sanyunbuddy-data` | `pg-data/` 会持续增长；先确认余量能放下"新镜像 + 一份备份"。**不要**用 `docker volume prune` / `docker system prune --volumes` 清理 |
 
 ## 常用命令
 
 ```bash
-cd /opt/zeokeel
+cd /opt/sanyunbuddy
 
 docker compose ps                                  # 三个容器状态
 docker compose logs --tail=200 server              # 服务端日志
 docker compose logs -f --tail=50 caddy             # Caddy 日志（证书问题看这里）
-docker exec zeokeel-server sh -c 'ls -l /data'    # 应用数据与 master.key
+docker exec sanyunbuddy-server sh -c 'ls -l /data'    # 应用数据与 master.key
 docker exec zeokeel-postgres psql -U zeokeel -d zeokeel -c '\dt' | head   # 库表
-docker exec zeokeel-server /app/zeokeel-server --version                    # 运行版本
+docker exec sanyunbuddy-server /app/sanyunbuddy-server --version                    # 运行版本
 
 # 健康与分发自检
 DOMAIN=$(grep '^DOMAIN=' .env | cut -d= -f2-)

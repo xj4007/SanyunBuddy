@@ -122,7 +122,7 @@ describe('conn-3: the Windows spellings from the R5 field report still compare e
   })
 
   it('accepts one unreadable app.asar file spelled with an extended-length prefix', () => {
-    const plain = 'C:\\Program Files\\ZeoKeel Harness\\resources\\app.asar\\node_modules\\@modelcontextprotocol\\client\\dist\\index.mjs'
+    const plain = 'C:\\Program Files\\SanyunBuddy\\resources\\app.asar\\node_modules\\@modelcontextprotocol\\client\\dist\\index.mjs'
     // Identical spellings: same file, byte for byte.
     expect(decideMcpTargets(unreadable(plain, true), unreadable(plain, true), true).kind).toBe('ok')
     // One spelling carries the extended-length prefix the packaged app adds.

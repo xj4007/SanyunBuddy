@@ -2,12 +2,12 @@
 
 ## 1. Makefile 目标
 
-服务端是 ZeoKeel Harness 平台的企业管控面,接入方(企业客户端 `packages/host/enterprise` 及第三方 HTTP 客户端)经 `/api/client/v2/*` 与 `/v1/*` 网关接入。
+服务端是 三云Buddy 平台的企业管控面,接入方(企业客户端 `packages/host/enterprise` 及第三方 HTTP 客户端)经 `/api/client/v2/*` 与 `/v1/*` 网关接入。
 
 ```bash
 make test              # go test ./... -count=1(服务端全量;不依赖数据库——无 PG 时 DB 用例自动 Skip,有 PG_DSN_TEST 时全量跑)
 make test-server       # 服务端各业务域测试(显式枚举全部包,见 Makefile)
-make build-server      # make webadmin + go build -o bin/zeokeel-server
+make build-server      # make webadmin + go build -o bin/sanyunbuddy-server
 make webadmin          # cd webadmin && npm run build(产物嵌入服务端二进制)
 make docker-image      # 服务端 Docker 镜像(本地自建;**发布镜像只走更新服务器,GHCR 已于 2026-09-10 下线**)
 make check             # gofmt 校验 + go vet + make test-server + webadmin 测试与构建
@@ -26,7 +26,7 @@ make build-server
 ### 运行参数
 
 ```bash
-ZEOKEEL_ADMIN_PASSWORD=xxx bin/zeokeel-server \
+ZEOKEEL_ADMIN_PASSWORD=xxx bin/sanyunbuddy-server \
   -addr :8080 \
   -data ./data \
   -db-driver pg -pg-dsn 'postgres://zeokeel:pass@127.0.0.1:5432/zeokeel?sslmode=disable' \
@@ -64,7 +64,7 @@ ZEOKEEL_ADMIN_PASSWORD=xxx bin/zeokeel-server \
 ### 生产建议
 
 - 服务端放在企业内网,前置 HTTPS(反向代理终结 TLS);登录页拒绝非 HTTPS 远程地址。
-- 迁移/备份:PG 数据在 pg-data/;备份 = 打包 zeokeel-data/(master key)+ pg_dump,步骤见 ../../docs/deploy/AI-DEPLOY.md §6.3;
+- 迁移/备份:PG 数据在 pg-data/;备份 = 打包 sanyunbuddy-data/(master key)+ pg_dump,步骤见 ../../docs/deploy/AI-DEPLOY.md §6.3;
   外部 PG 用企业既有备份策略。
 - 假上游联调:无外网/无 key 环境 `go run scripts/mock-upstream.go` 起 mock 上游,验证网关链路。
 - **容器化部署(推荐)**:见 [../../docs/deploy/AI-DEPLOY.md](../../docs/deploy/AI-DEPLOY.md)(唯一部署说明);设计细节(compose 私有网段+固定 IP、Caddy 三证书模式、数据目录)见 [docs/DEPLOY.md](DEPLOY.md)。
@@ -83,7 +83,7 @@ ZEOKEEL_ADMIN_PASSWORD=xxx bin/zeokeel-server \
 make docker-image                 # 本地单平台(版本=VERSION,默认 git describe)
 make docker-image TAG=v2.4.6      # 指定版本
 docker buildx build --platform linux/amd64 \
-  --build-arg VERSION=2.4.6 -t zeokeel-harness-server:v2.4.6 .
+  --build-arg VERSION=2.4.6 -t sanyunbuddy-server:v2.4.6 .
 # ⚠️ 不要 --push 到镜像仓库:GHCR 已于 2026-09-10 下线,发布面 = tag 流水线从源码
 #    构建镜像 → docker save|zip → 挂 GitHub Release + 上传更新服务器(<channel>/releases/<v>/)。
 ```
@@ -95,10 +95,10 @@ docker buildx build --platform linux/amd64 \
 - 触发:`push tag v*`;渠道集与「是否对外发布」由 `scripts/ci-release-policy.sh` **单点判定**(gate 第一步执行,未知 tag 形态当场红);
 - 前置:`release` job 的 `needs: [server, desktop-linux, desktop-windows, desktop-macos]` —— 四路全绿才构建镜像;
 - 从**源码**按渠道构建镜像(`scripts/ci-build-channel-images.sh`:打进该渠道的客户端安装包与渠道内容)
-  → `docker save | zip` 成 `zeokeel-server-<版本>-amd64.zip`;单平台 `linux/amd64`(2026-08-26 起移除 arm64,不再 QEMU 模拟);
+  → `docker save | zip` 成 `sanyunbuddy-server-<版本>-amd64.zip`;单平台 `linux/amd64`(2026-08-26 起移除 arm64,不再 QEMU 模拟);
 - 分发两条腿:**GitHub Release 只挂 beta/official**(品牌渠道是客户定制交付,不进公开 Releases);
   每个渠道的镜像包另由 `scripts/ci-publish-update-server.sh` 上传到
-  `https://release.zeokeel.com/<channel>/releases/<版本>/`(同目录 `SHA256SUMS`,保留最近 3 版),
+  `https://download.sanyunbuddy.sycjlht.com/<channel>/releases/<版本>/`(同目录 `SHA256SUMS`,保留最近 3 版),
   `<channel>/latest.json` 是更新清单;
 - **不经任何镜像仓库**:GHCR 已于 2026-09-10 下线,镜像只从更新服务器取(`image.tar` → `docker load`
   → 按渠道重打 tag → 写回 `.env` 的 `SERVER_IMAGE`)。

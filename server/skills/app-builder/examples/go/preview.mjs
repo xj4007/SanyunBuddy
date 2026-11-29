@@ -57,7 +57,7 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const FRAME_MAGIC = 0x1e
 
 /** 平台保留资源：由平台在发布期写入，包内不允许有同名段。 */
-const RESERVED_ASSET_NAME = 'zeokeel.app.json'
+const RESERVED_ASSET_NAME = 'sanyunbuddy.app.json'
 /** 工具链元数据段名：平台按元数据分流，不会当成资源（与 pack-assets.mjs 同源）。 */
 const TOOLCHAIN_SECTION_NAMES = new Set([
   'name', 'producers', 'target_features', 'dylink', 'dylink.0', 'linking',
@@ -176,14 +176,14 @@ async function runFakeHost() {
   const args = parseArgs(process.argv.slice(2))
   if (!args.wasm) {
     console.error('用法: node preview.mjs <app.wasm> [--path /] [--method GET] [--body ...] [--user zhangwei] ' +
-      '[--anonymous] [--config <zeokeel.app.json>] [--db <file>] [--data-dir <dir>] [--fresh] [--dump-tables]')
+      '[--anonymous] [--config <sanyunbuddy.app.json>] [--db <file>] [--data-dir <dir>] [--fresh] [--dump-tables]')
     process.exit(2)
   }
   const wasmPath = resolve(args.wasm)
   // 配置来源：**保留资源由平台在发布期写进版本资源目录**，本地预览就用一份磁盘上的
   // 同名文件顶替。缺省读本目录示例的那一份；`--config` 可以让别的应用预览自己的配置
   // （否则演示应用会拿着示例的 access/whitelist 跑，名单场景根本演示不出来）。
-  const configPath = args.config ? resolve(args.config) : join(HERE, 'zeokeel.app.json')
+  const configPath = args.config ? resolve(args.config) : join(HERE, 'sanyunbuddy.app.json')
   let config
   try {
     config = JSON.parse(readFileSync(configPath, 'utf8'))
@@ -617,7 +617,7 @@ class FakeHost {
         return ok({ accepted: 1 })
       case 'assets.read': {
         const logical = String(params.path ?? '')
-        // 保留资源由平台在发布期写入：本地用磁盘上的 zeokeel.app.json 顶替。
+        // 保留资源由平台在发布期写入：本地用磁盘上的 sanyunbuddy.app.json 顶替。
         if (logical === RESERVED_ASSET_NAME) {
           const text = JSON.stringify(this.config)
           return ok({ content_type: 'application/json', size: Buffer.byteLength(text), encoding: 'text', text })

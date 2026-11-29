@@ -95,11 +95,11 @@ describe('channel speech deployment → sensevoice row', () => {
 
   it('carries a pre-placed model directory and VAD file as absolute paths', () => {
     const config = speechConfig({
-      speech_model_dir: '/opt/zeokeel/speech/sensevoice',
-      speech_vad_path: '/opt/zeokeel/speech/silero_vad.onnx',
+      speech_model_dir: '/opt/sanyunbuddy/speech/sensevoice',
+      speech_vad_path: '/opt/sanyunbuddy/speech/silero_vad.onnx',
     })
-    expect(config.modelDirectory).toBe('/opt/zeokeel/speech/sensevoice')
-    expect(config.vadModelPath).toBe('/opt/zeokeel/speech/silero_vad.onnx')
+    expect(config.modelDirectory).toBe('/opt/sanyunbuddy/speech/sensevoice')
+    expect(config.vadModelPath).toBe('/opt/sanyunbuddy/speech/silero_vad.onnx')
     // 没配的字段不出现（不是 undefined 值）。
     expect(config).not.toHaveProperty('modelOrigin')
   })
@@ -107,14 +107,14 @@ describe('channel speech deployment → sensevoice row', () => {
   it('accepts a per-platform map and picks this platform, then default', () => {
     const config = speechConfig({
       speech_model_dir: {
-        default: '/opt/zeokeel/speech/sensevoice',
-        win32: 'C:\\ProgramData\\ZeoKeel\\speech\\sensevoice',
+        default: '/opt/sanyunbuddy/speech/sensevoice',
+        win32: 'C:\\ProgramData\\SanyunBuddy\\speech\\sensevoice',
         linux: '/srv/zeokeel/speech/sensevoice',
       },
     })
     const expected = process.platform === 'win32'
-      ? 'C:\\ProgramData\\ZeoKeel\\speech\\sensevoice'
-      : process.platform === 'linux' ? '/srv/zeokeel/speech/sensevoice' : '/opt/zeokeel/speech/sensevoice'
+      ? 'C:\\ProgramData\\SanyunBuddy\\speech\\sensevoice'
+      : process.platform === 'linux' ? '/srv/zeokeel/speech/sensevoice' : '/opt/sanyunbuddy/speech/sensevoice'
     expect(config.modelDirectory).toBe(expected)
   })
 
@@ -141,19 +141,19 @@ describe('channel speech deployment → sensevoice row', () => {
       fileURLToPath(new URL('cordis.patch.yml', bundleRoot)),
     ) ?? []
     const channelPatches = channelProfilePatches(
-      profileWith({ speech_model_dir: '/opt/zeokeel/speech/sensevoice' }),
+      profileWith({ speech_model_dir: '/opt/sanyunbuddy/speech/sensevoice' }),
       VOICE_ROWS,
       HOME,
     )
     const rows = composeEntries([[bundlePatches, channelPatches].flat()]) as Array<{ id?: string, config?: Record<string, unknown> }>
     const sensevoice = rows.find(row => row.id === 'speech-to-text-sensevoice')
     expect(sensevoice?.config?.dataRoot).toBe(`${HOME}/speech-to-text/sensevoice`)
-    expect(sensevoice?.config?.modelDirectory).toBe('/opt/zeokeel/speech/sensevoice')
+    expect(sensevoice?.config?.modelDirectory).toBe('/opt/sanyunbuddy/speech/sensevoice')
   })
 
   it('keeps the vendor brand out of the injected config', () => {
     // 渠道 config 里不得出现厂商名（公开仓纪律 + 白标要求）。
-    expect(JSON.stringify(speechConfig({ speech_model_dir: '/opt/zeokeel/speech/sensevoice' })))
-      .not.toContain('ZeoKeel')
+    expect(JSON.stringify(speechConfig({ speech_model_dir: '/opt/sanyunbuddy/speech/sensevoice' })))
+      .not.toContain('SanyunBuddy')
   })
 })

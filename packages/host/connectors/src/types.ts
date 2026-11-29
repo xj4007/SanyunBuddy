@@ -117,7 +117,7 @@ export interface ConnectorDef {
   /**
    * Server-issued opt-in for silent authorization: when the catalog row carries
    * `auto_auth=rbac-assertion`, the runtime may obtain the credential from the
-   * signed-in session (ZeoKeel assertion -> RBAC token exchange) BEFORE falling
+   * signed-in session (SanyunBuddy assertion -> RBAC token exchange) BEFORE falling
    * back to the interactive OAuth flow. Absent on older servers/clients.
    *
    * TRUST POINT: only the bootstrap catalog ROW may set this. A definition JSON

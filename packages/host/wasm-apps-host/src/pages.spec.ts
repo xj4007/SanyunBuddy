@@ -22,24 +22,24 @@ import { appErrorPage, sessionExpiredPage, signInRequiredPage } from './pages.ts
 describe('F-04：宿主页面有可点的动作槽（重试 / 重新登录）', () => {
   it('会话过期页：两个动作都渲染，文案来自 app-window-copy，href 原样', () => {
     const html = sessionExpiredPage('zh', {
-      retryHref: 'zeokeel-app://demo/notes?tab=2',
+      retryHref: 'sanyunbuddy-app://demo/notes?tab=2',
       signInHref: 'http://127.0.0.1:41234/login',
     })
     // ① 文案真源是 `app-window-copy.ts`（不许在页面里另写一份）。
     expect(html).toContain(retryAction('zh'))
     expect(html).toContain(signInAgainAction('zh'))
     // ② 两个都是真正可点的链接（页面无脚本 ⇒ 交互只能是导航）。
-    expect(html).toContain('href="zeokeel-app://demo/notes?tab=2"')
+    expect(html).toContain('href="sanyunbuddy-app://demo/notes?tab=2"')
     expect(html).toContain('href="http://127.0.0.1:41234/login"')
     expect(html.match(/<a class="action/g)?.length).toBe(2)
     // ③ 英文界面拿到的是英文动作文案（按调用解析，不冻结）。
-    const en = sessionExpiredPage('en', { retryHref: 'zeokeel-app://demo/', signInHref: 'http://127.0.0.1:1/login' })
+    const en = sessionExpiredPage('en', { retryHref: 'sanyunbuddy-app://demo/', signInHref: 'http://127.0.0.1:1/login' })
     expect(en).toContain(retryAction('en'))
     expect(en).toContain(signInAgainAction('en'))
   })
 
   it('拿不到登录页地址 ⇒ 不渲染「重新登录」（不造一个点了没反应的按钮）', () => {
-    const html = sessionExpiredPage('zh', { retryHref: 'zeokeel-app://demo/' })
+    const html = sessionExpiredPage('zh', { retryHref: 'sanyunbuddy-app://demo/' })
     expect(html).toContain(retryAction('zh'))
     // 只看**链接**（正文里本来就有"请重新登录"这句话，它是说明不是按钮）。
     expect(html).not.toContain(`>${signInAgainAction('zh')}</a>`)
@@ -49,7 +49,7 @@ describe('F-04：宿主页面有可点的动作槽（重试 / 重新登录）', 
   })
 
   it('未登录页同样能自救（重试 + 重新登录）', () => {
-    const html = signInRequiredPage('zh', { retryHref: 'zeokeel-app://demo/', signInHref: 'http://127.0.0.1:41234/login' })
+    const html = signInRequiredPage('zh', { retryHref: 'sanyunbuddy-app://demo/', signInHref: 'http://127.0.0.1:41234/login' })
     expect(html).toContain(retryAction('zh'))
     expect(html).toContain(signInAgainAction('zh'))
   })
@@ -71,7 +71,7 @@ describe('F-04：宿主页面有可点的动作槽（重试 / 重新登录）', 
 
   it('一切插值都转义（href/文案来自不可信输入）', () => {
     const html = sessionExpiredPage('zh', {
-      retryHref: 'zeokeel-app://demo/"><script>alert(1)</script>',
+      retryHref: 'sanyunbuddy-app://demo/"><script>alert(1)</script>',
       signInHref: 'http://127.0.0.1:41234/login?a=1&b=2',
     })
     expect(html).not.toContain('"><script>')

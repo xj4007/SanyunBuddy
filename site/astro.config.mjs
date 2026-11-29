@@ -5,14 +5,14 @@ import sitemap from '@astrojs/sitemap'
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://www.zeokeel.com',
+  site: 'https://sanyunbuddy.sycjlht.com',
   integrations: [
     sitemap({
       filter: page => !page.includes('/404'),
     }),
     starlight({
-      title: 'ZeoKeel Wiki',
-      description: 'ZeoKeel Harness 部署、使用与开发文档',
+      title: 'SanyunBuddy Wiki',
+      description: '三云Buddy 部署、使用与开发文档',
       logo: {
         light: '../brands/official/logo.svg',
         dark: '../brands/official/logo-dark.svg',

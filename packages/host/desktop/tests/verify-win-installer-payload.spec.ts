@@ -12,12 +12,12 @@ import {
   verifyInstallerPayload,
 } from '../scripts/verify-win-installer-payload.mjs'
 
-const INSTALLER = '/tmp/ZeoKeel-Harness-2.9.0-x64-Setup.exe'
+const INSTALLER = '/tmp/SanyunBuddy-2.9.0-x64-Setup.exe'
 const PAYLOAD_ARCHIVE = '$PLUGINSDIR/app-64.zip'
 const GOOD_PAYLOAD = [
   'resources/LICENSE',
   'resources/THIRD_PARTY_NOTICES.md',
-  'ZeoKeel Harness.exe',
+  'SanyunBuddy.exe',
 ]
 
 /** A fake extractor: installer → payload archive, archive → payload files. */
@@ -59,7 +59,7 @@ describe('安装器载荷内容', () => {
     await expect(verifyInstallerPayload(INSTALLER, {
       sevenZip: '7z',
       staging: '/tmp/fake-staging',
-      extract: extractor(['resources/LICENSE', 'ZeoKeel Harness.exe']),
+      extract: extractor(['resources/LICENSE', 'SanyunBuddy.exe']),
       size: () => 1024,
       cleanup: () => {},
     })).rejects.toThrow(/missing resources\/THIRD_PARTY_NOTICES\.md/u)

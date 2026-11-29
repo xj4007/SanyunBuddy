@@ -32,16 +32,16 @@ describe('desktop npm launcher', () => {
   })
 
   it('names the installed product and selected profile behavior', () => {
-    expect(DESKTOP_CLI_HELP).toContain('ZeoKeel Harness')
+    expect(DESKTOP_CLI_HELP).toContain('SanyunBuddy')
     expect(DESKTOP_CLI_HELP).toContain('selected Web-capable profile')
     expect(DESKTOP_CLI_HELP).toContain('--export-diagnostics')
   })
 
   it('resolves the packaged Desktop user-data directory without Electron', () => {
     expect(defaultDesktopUserDataDirectory('win32', { APPDATA: 'C:\\Users\\Example\\AppData\\Roaming' }, 'ignored'))
-      .toBe('C:\\Users\\Example\\AppData\\Roaming\\ZeoKeel Harness')
+      .toBe('C:\\Users\\Example\\AppData\\Roaming\\SanyunBuddy')
     expect(defaultDesktopUserDataDirectory('darwin', {}, '/Users/example'))
-      .toBe('/Users/example/Library/Application Support/ZeoKeel Harness')
+      .toBe('/Users/example/Library/Application Support/SanyunBuddy')
   })
 
   it('exports diagnostics without launching Electron', async () => {

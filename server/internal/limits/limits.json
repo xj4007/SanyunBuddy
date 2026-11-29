@@ -104,7 +104,7 @@
       "Unit": "bytes",
       "Section": "§4.2",
       "Title": "应用配置文件上限",
-      "Note": "zeokeel.app.json，不计入 wasm 上限"
+      "Note": "sanyunbuddy.app.json，不计入 wasm 上限"
     },
     {
       "Key": "app_config_whitelist_max",

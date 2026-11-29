@@ -1,8 +1,8 @@
-# AGENTS.md — ZeoKeel Harness 服务端
+# AGENTS.md — 三云Buddy 服务端
 
 > 本文件是给 AI 编码代理的项目级指令。先读它,再读服务端文档(`server/docs/01-architecture.md` 与 `server/docs/03-api-reference.md`)。代码与文档冲突时以代码为准,并同步修订文档。
 >
-> 服务端是 ZeoKeel Harness 平台的企业管控面,与桌面客户端(`packages/host/desktop`、`packages/host/*` 与 `packages/client/*`)同属一个仓库;员工/第三方客户端经 HTTP 接口(`/api/client/v2/*` 与 `/v1/*` 网关)接入。
+> 服务端是 三云Buddy 平台的企业管控面,与桌面客户端(`packages/host/desktop`、`packages/host/*` 与 `packages/client/*`)同属一个仓库;员工/第三方客户端经 HTTP 接口(`/api/client/v2/*` 与 `/v1/*` 网关)接入。
 
 ## 1. 项目是什么(一句话)
 
@@ -25,7 +25,7 @@
 4. **每任务结束必须 commit**,提交信息 `feat:|fix:|test:|docs:|chore:` 单行 ≤72 字符。
 5. **安全边界不得绕过**:凭证 AES-GCM 加密、API token 只存哈希、TOFU 证书校验(客户端接入方)、限流/审计——一律不许为省事而移除。
 6. **管理端 HTTP 走 `/api/server/admin/*`(session + CSRF)**:错误统一信封 `{"error":{"code":"ERR_CODE","message":"..."}}`。
-7. **对外内容只走渠道配置(2026-09-10)**:客户端登录页/界面与服务端门户看到的一切（名称、标语、欢迎语、标识、主题色）来自**渠道配置**（镜像内 `/opt/zeokeel/channel/`，构建时由私有仓 `zeokeel/channels` 注入，见 `internal/channel`）。**不要再新增在线编辑这些内容的接口** —— 改内容 = 改渠道配置并重新构建镜像，这样内容可审计。旧的 `internal/brand`（上传/快照/开关）与 `brand:*` 权限已删除。
+7. **对外内容只走渠道配置(2026-09-10)**:客户端登录页/界面与服务端门户看到的一切（名称、标语、欢迎语、标识、主题色）来自**渠道配置**（镜像内 `/opt/sanyunbuddy/channel/`，构建时由私有仓 `zeokeel/channels` 注入，见 `internal/channel`）。**不要再新增在线编辑这些内容的接口** —— 改内容 = 改渠道配置并重新构建镜像，这样内容可审计。旧的 `internal/brand`（上传/快照/开关）与 `brand:*` 权限已删除。
 8. **镜像只从更新服务器分发**：不经任何镜像仓库（GHCR 已下线）。客户端安装包随服务端镜像发布，由服务端自身下发（`internal/clientrelease`）。
 9. **运行期配置只走 `internal/deployconfig`(2026-10-23)**：部署期旋钮（登录失败上限 / 遥测限流 / 单用户并发 / 审计链间隔 / OIDC 信任主机 / 应用平台档位与隔离档……）**一律先在 `server/internal/deployconfig/keys.go` 的注册表里声明**（settings 键 + 历史 env 覆盖口 + 类型/默认值/取值域/生效时机），读取一律走 `deployconfig.Resolve/String/Int/Bool/Duration/CSV`；**禁止**在业务包里新增裸的 `os.Getenv("ZEOKEEL_*")`（存量读取点已全部接线，`cmd/server/compose_env_test.go` 的两个方向判据会拦住"文档说可调、部署够不到"和"注册表有、compose 断供"）。优先级固定为**显式 env > 控制台 settings > 内置默认**（升级安全 + 启动闸门逃生口 + 被覆盖时控制台与启动日志都点名），控制台出口 = webadmin「运维 → 系统配置」页（`GET/PUT /api/server/admin/config`，权限 `config:read|write` 仅 super_admin）。**引导必需项刻意不入库**：PG DSN/`PG_PASSWORD`、主密钥、初始超管密码、镜像内渠道声明与资产路径、`TZ`、连接池上限、启动期迁移预算、网络拓扑（可信代理/固定 IP/网段）—— 判据是"库还不可用时要读它 / 进库等于把秘密复制进它保护的库 / 描述的是进程外事实"，详见 `docs/decisions/2026-10-23-db-backed-deployment-config.md`。
 
@@ -105,14 +105,14 @@ make test              # go test ./... -count=1(服务端全量;不依赖数据�
 make test-server       # 服务端各业务域测试(目录通配 internal/... + cmd/...;-p $(TEST_PARALLEL) 默认 4)
 make test-server-fast  # 同 test-server 但不带 -count=1 → 无改动时整轮命中 go test 结果缓存(实测全仓 0.3s)
 make webadmin          # cd webadmin && npm run build(产物内嵌进服务端二进制)
-make build-server      # make webadmin + go build -o bin/zeokeel-server
+make build-server      # make webadmin + go build -o bin/sanyunbuddy-server
 make docker-image      # 本地构建服务端镜像(发布镜像走更新服务器,不经镜像仓库)
 make check             # gofmt + go vet + test-server + webadmin 测试与构建(发布门禁)
 make check-fast        # 开发循环:gofmt + vet + test-server-fast + webadmin 单测(不建 webadmin 产物,实测 15.6s)
-# 测试库:每个 DB 用例从模板库 zeokeel_tmpl_<迁移哈希> 克隆(见 internal/serverstore/dbtest.go),
+# 测试库:每个 DB 用例从模板库 sanyunbuddy_tmpl_<迁移哈希> 克隆(见 internal/serverstore/dbtest.go),
 #   不再逐用例重放 83 个迁移(单用例固定开销 1.5s → ~0.1s);换迁移/跨月会自动生成新模板库,
 #   模板不可用时自动回落到"空库 + 全量迁移"。提速实测见 ../../docs/decisions/2026-09-10-verification-speedup.md。
-ZEOKEEL_ADMIN_PASSWORD=x bin/zeokeel-server -addr :8080 -data ./data --bootstrap-admin admin
+ZEOKEEL_ADMIN_PASSWORD=x bin/sanyunbuddy-server -addr :8080 -data ./data --bootstrap-admin admin
 go run scripts/mock-upstream.go 起假上游  # 无外网/无 key 环境验证网关
 # 生产部署:按 ../../docs/deploy/AI-DEPLOY.md 执行(脚本已下线,交付物=一个镜像)
 # 数据库: PostgreSQL 唯一。-db-driver 仅接受 pg(默认;pg-external 为历史兼容别名,部署层已不用),-pg-dsn 必填;

@@ -126,7 +126,7 @@ function harness(withFence = true, platform: 'darwin' | 'win32' = 'darwin'): Har
   const runtime = {
     platform,
     locale: 'en',
-    productName: 'ZeoKeel Harness',
+    productName: 'SanyunBuddy',
     updates: {
       isPackaged: true,
       canDownload: true,

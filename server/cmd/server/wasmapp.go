@@ -301,7 +301,7 @@ func setupWasmPlatform(ctx context.Context, db *sql.DB, dataDir string) *wasmPla
 	eventCleanup := events.NewCleanupScheduler(eventSink, events.CleanupSchedulerOptions{Logger: log.Printf})
 	eventCleanup.Start(ctx)
 
-	// 编译子系统缺一个可选的辅助二进制（zeokeel-app-compile）不该让**整个**
+	// 编译子系统缺一个可选的辅助二进制（sanyunbuddy-app-compile）不该让**整个**
 	// 服务端起不来 —— 登录/网关/审计/客户端面都与它无关。因此这里**不 Fatalf**：
 	// 失败时把 compiler 留 nil，发布链路会以可读的错误 fail-closed
 	// （api.requireCompiler 对 nil Compiler 返回明确信封 + AllowPublish 还会因
@@ -333,7 +333,7 @@ func setupWasmPlatform(ctx context.Context, db *sql.DB, dataDir string) *wasmPla
 				"但编译子系统不可用（隔离无从谈起），拒绝启动：%v", cerr)
 		}
 		log.Printf("wasm: ⚠️ 编译子系统不可用，发布链路将被禁用（其余功能正常）：%v", cerr)
-		log.Printf("wasm: ⚠️ 修复方式：构建 cmd/zeokeel-app-compile 并与 zeokeel-server 放在同一目录；" +
+		log.Printf("wasm: ⚠️ 修复方式：构建 cmd/sanyunbuddy-app-compile 并与 sanyunbuddy-server 放在同一目录；" +
 			"生产镜像还需安装 bubblewrap（见 server/Dockerfile）")
 		compiler = nil
 	} else {

@@ -188,7 +188,7 @@ var zeokeelEnvExemptions = map[string]string{
 	"ZEOKEEL_CHANNEL_DIR":        "镜像内渠道内容目录（Dockerfile ENV ZEOKEEL_CHANNEL_DIR）",
 	"ZEOKEEL_CLIENT_RELEASE_DIR": "镜像内客户端安装包目录（Dockerfile ENV ZEOKEEL_CLIENT_RELEASE_DIR）",
 	"ZEOKEEL_CHANNEL_FILE":       "镜像内渠道声明文件路径（Dockerfile 落盘，见 updatecheck）",
-	"ZEOKEEL_DEMO_APPS_DIR":      "镜像内内置演示应用目录（Dockerfile 打进 /opt/zeokeel/demo-apps）",
+	"ZEOKEEL_DEMO_APPS_DIR":      "镜像内内置演示应用目录（Dockerfile 打进 /opt/sanyunbuddy/demo-apps）",
 	// 编译子进程内部参数：由 verify/compile 的实参传递，父进程环境里的同名值**不被读取**
 	// （见 internal/wasmapp/compile/env.go 的注释），所以它不是部署旋钮。
 	"ZEOKEEL_COMPILE_MEMORY_PAGES": "编译子进程的内存上限（由父进程以实参注入，父环境同名值不生效）",

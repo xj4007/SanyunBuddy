@@ -84,5 +84,5 @@
 - id: desktop-shell
   config:
     mode: compatibility
-    productName: 'ZeoKeel Harness'
-    windowTitle: 'ZeoKeel Harness'
+    productName: 'SanyunBuddy'
+    windowTitle: 'SanyunBuddy'

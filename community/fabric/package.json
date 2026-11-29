@@ -10,12 +10,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/zeokeel/ZeoKeel-Harness.git",
+    "url": "git+https://github.com/xj4007/SanyunBuddy.git",
     "directory": "community/fabric"
   },
-  "homepage": "https://github.com/zeokeel/ZeoKeel-Harness/tree/master/community/fabric#readme",
+  "homepage": "https://github.com/xj4007/SanyunBuddy/tree/master/community/fabric#readme",
   "bugs": {
-    "url": "https://github.com/zeokeel/ZeoKeel-Harness/issues"
+    "url": "https://github.com/xj4007/SanyunBuddy/issues"
   },
   "type": "module",
   "files": [

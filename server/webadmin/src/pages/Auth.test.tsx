@@ -24,7 +24,7 @@ const AUTH_SAMPLE = {
       issuer: 'https://idp.example.com',
       client_id: 'webadmin-client',
       client_secret: '***',
-      redirect_url: 'https://zeokeel.example.com/api/auth/oidc/callback',
+      redirect_url: 'https://sanyunbuddy.example.com/api/auth/oidc/callback',
     },
     openid: { issuer: '', client_id: '', client_secret: '', redirect_url: '' },
     // 2026-11-03 扫码登录:读面 secret 已存 = *** (掩码,只标记已设置,不回填)
@@ -32,12 +32,12 @@ const AUTH_SAMPLE = {
       corp_id: 'ww1234567890abcdef',
       agent_id: '1000002',
       secret: '***',
-      redirect_url: 'https://zeokeel.example.com/api/client/v2/auth/wecom/callback',
+      redirect_url: 'https://sanyunbuddy.example.com/api/client/v2/auth/wecom/callback',
     },
     dingtalk: {
       client_id: 'dingabcdef',
       client_secret: '***',
-      redirect_url: 'https://zeokeel.example.com/api/client/v2/auth/dingtalk/callback',
+      redirect_url: 'https://sanyunbuddy.example.com/api/client/v2/auth/dingtalk/callback',
     },
     // 2026-11-03 外部权限源(RBAC):默认关闭时不影响扫码；这里给一份已启用配置。
     identity: {
@@ -191,7 +191,7 @@ describe('Auth 认证配置页(v3b Tab 重设计)', () => {
     expect(screen.getByLabelText(/自建应用 AgentId/)).toHaveValue('1000002')
     expect(screen.getByLabelText(/自建应用 Secret/)).toHaveValue('')
     expect(screen.getByLabelText(/回调地址\(Redirect URL\)/))
-      .toHaveValue('https://zeokeel.example.com/api/client/v2/auth/wecom/callback')
+      .toHaveValue('https://sanyunbuddy.example.com/api/client/v2/auth/wecom/callback')
 
     // 回调地址 = location.origin + /api/client/v2/auth/wecom/callback(复制给服务商后台登记)
     const expected = `${window.location.origin}/api/client/v2/auth/wecom/callback`
@@ -209,7 +209,7 @@ describe('Auth 认证配置页(v3b Tab 重设计)', () => {
     expect(screen.getByLabelText(/AppKey/)).toHaveValue('dingabcdef')
     expect(screen.getByLabelText(/AppSecret/)).toHaveValue('')
     expect(screen.getByLabelText(/回调地址\(Redirect URL\)/))
-      .toHaveValue('https://zeokeel.example.com/api/client/v2/auth/dingtalk/callback')
+      .toHaveValue('https://sanyunbuddy.example.com/api/client/v2/auth/dingtalk/callback')
     expect(screen.getByText(`${window.location.origin}/api/client/v2/auth/dingtalk/callback`)).toBeInTheDocument()
   })
 
@@ -254,12 +254,12 @@ describe('Auth 认证配置页(v3b Tab 重设计)', () => {
         corp_id: 'ww1234567890abcdef',
         agent_id: '1000002',
         secret: '***',
-        redirect_url: 'https://zeokeel.example.com/api/client/v2/auth/wecom/callback',
+        redirect_url: 'https://sanyunbuddy.example.com/api/client/v2/auth/wecom/callback',
       })
       expect(body.dingtalk).toEqual({
         client_id: 'dingabcdef',
         client_secret: '***',
-        redirect_url: 'https://zeokeel.example.com/api/client/v2/auth/dingtalk/callback',
+        redirect_url: 'https://sanyunbuddy.example.com/api/client/v2/auth/dingtalk/callback',
       })
     })
   })
@@ -383,7 +383,7 @@ describe('Auth 认证配置页(v3b Tab 重设计)', () => {
       expect(within(panel).getByRole('checkbox', { name: /企业微信/ })).toBeChecked()
       expect(within(panel).getByRole('checkbox', { name: /钉钉/ })).toBeChecked()
       expect(within(panel).getByLabelText(/超时/)).toHaveValue(3000)
-      expect(within(panel).getByRole('switch', { name: '用 RBAC 部门替换 ZeoKeel 组' }))
+      expect(within(panel).getByRole('switch', { name: '用 RBAC 部门替换 SanyunBuddy 组' }))
         .toHaveAttribute('aria-checked', 'true')
     })
 

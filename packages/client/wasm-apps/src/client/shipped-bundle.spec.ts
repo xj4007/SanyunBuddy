@@ -142,10 +142,10 @@ describe('随包产物：发给客户端的 bundle 里是 access 三模式', () 
     expect(bundle).toContain('这个链接属于另一家企业的客户端')
     // 渠道参数来自宿主只读路由（scheme 参数化：产物里**不得**有写死的 app scheme）。
     expect(bundle).toContain('/api/zeokeel/wasm-apps/channel')
-    expect(bundle).not.toContain("'zeokeel-app:'")
+    expect(bundle).not.toContain("'sanyunbuddy-app:'")
     // 本机持有性证明（R2-X-1，P0）：引导路径与请求头都必须在产物里 ——
-    // 少了它们，"点打开"必 401（本机路由要求 X-ZeoKeel-Host-Proof）。
+    // 少了它们，"点打开"必 401（本机路由要求 X-SanyunBuddy-Host-Proof）。
     expect(bundle).toContain('/api/zeokeel/wasm-apps/host-proof')
-    expect(bundle).toContain('X-ZeoKeel-Host-Proof')
+    expect(bundle).toContain('X-SanyunBuddy-Host-Proof')
   })
 })

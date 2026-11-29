@@ -47,13 +47,13 @@ const APP_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9.-]*$/u
 
 /** 官方渠道的编译期默认值 = 改造前 package.json build 块里的字面量。 */
 export const OFFICIAL_BUILD_DEFAULTS = {
-  productName: 'ZeoKeel Harness',
-  appId: 'com.zeokeel.harness',
-  slug: 'ZeoKeel-Harness',
-  shortcutName: 'ZeoKeel Harness',
-  linuxMaintainer: 'zeokeel',
-  linuxSynopsis: 'ZeoKeel Harness',
-  deepLinkScheme: 'zeokeel',
+  productName: 'SanyunBuddy',
+  appId: 'com.sanyunbuddy.app',
+  slug: 'SanyunBuddy',
+  shortcutName: 'SanyunBuddy',
+  linuxMaintainer: 'sanyunbuddy',
+  linuxSynopsis: 'SanyunBuddy',
+  deepLinkScheme: 'sanyunbuddy',
 } as const
 
 /** 安装包名模板：`${version}`/`${arch}`/`${ext}` 由 electron-builder 展开。 */
@@ -476,7 +476,7 @@ export function prepareChannelBuilderOverrides(
  * 用官方默认值。
  *
  * **为什么验证脚本必须走它**：窗口标题/应用名是白标最直观的一面，历史上
- * 多处验证脚本硬编码 `'ZeoKeel Harness'` 或只读 `package.json` —— 渠道构建下
+ * 多处验证脚本硬编码 `'SanyunBuddy'` 或只读 `package.json` —— 渠道构建下
  * 那是客户的名字，于是这些"门禁"要么永远红（渠道矩阵被卡死），要么把厂商名
  * 反向锁进发布链。断言应当对齐"这次构建声明了什么"，而不是某个具体品牌。
  * @param buildDir - `packages/host/desktop/build` 目录（默认仓库内该目录）。

@@ -11,7 +11,7 @@
 // 刻意覆盖了一篇应用代码必须处理好的八件事：
 //
 //  1. 读请求帧（RS + 十进制长度 + '\n' + JSON）→ 取当前使用者 `user`；
-//  2. 读自己的配置 `zeokeel.app.json`（assets.read）→ 白名单判定；
+//  2. 读自己的配置 `sanyunbuddy.app.json`（assets.read）→ 白名单判定；
 //  3. 无权限页**显示本人账号**（作者发现名单拼错的唯一途径）；
 //  4. 入口 `/` 由 wasm 自己答（先判名单，再 assets.read("index.html")），
 //     `/static/*` 由宿主直出（apps 里的资源存在就直出，不执行 wasm）；
@@ -54,7 +54,7 @@ const frameMagic byte = 0x1e
 const maxFrameBytes = 1 << 20
 
 // appConfigFile 是随包提交的配置文件名（平台在发布期把它抽到资源目录里）。
-const appConfigFile = "zeokeel.app.json"
+const appConfigFile = "sanyunbuddy.app.json"
 
 // indexFile 是入口页在包内的逻辑路径：入口**必须由 wasm 自己答**（先判名单），
 // 所以它不能用"宿主直出"那条路（宿主对入口文档一律交给 wasm）。
@@ -765,7 +765,7 @@ type assetsReadParams struct {
 	Path string `json:"path"`
 }
 
-// appConfig 是 zeokeel.app.json 的结构（字段集合封闭：多一个字段平台就拒发布；
+// appConfig 是 sanyunbuddy.app.json 的结构（字段集合封闭：多一个字段平台就拒发布；
 // 完整字段规格见 skill 的 references/app-config.md）。
 //
 // access 写侧只有两个取值（平台一律要求登录）：login 要求登录、登录后全员可用

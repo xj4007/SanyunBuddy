@@ -188,7 +188,7 @@ export function connectorScopePath(
  * `<dshHome>/users/<encoded-user>/connectors`.
  *
  * It is the pre-2026-09-24 layout and the target of {@link migrateLegacyStore}
- * (the even older single-user `~/.zeokeel/connectors`). Nothing resolves it as
+ * (the even older single-user `~/.sanyunbuddy/connectors`). Nothing resolves it as
  * a live scope any more: the plugin only asks whether these files exist, so it
  * can tell the user "this connector needs a fresh authorization" instead of
  * quietly using a secret of unknown provenance. Those bytes must never be

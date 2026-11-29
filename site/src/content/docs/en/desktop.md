@@ -261,7 +261,7 @@ them, and deliver their prompt back to that session.
   quitting the app stops delivery.
 - On the next launch, due tasks for the **currently signed-in account** are delivered (not all
   historical occurrences).
-- Catalog, history, updates, and deletes are filtered by the current ZeoKeel account
+- Catalog, history, updates, and deletes are filtered by the current SanyunBuddy account
   (server + username). Other accounts' tasks are invisible, immutable, and never delivered;
   unowned legacy rows are also hidden in an account-aware host.
 - A task is never delivered to another account's session.
@@ -424,7 +424,7 @@ Cross-session long-term memory, built into the product (vendored community plugi
 
 ### Access modes
 
-The `access` field of an app's `zeokeel.app.json` decides who can open it:
+The `access` field of an app's `sanyunbuddy.app.json` decides who can open it:
 
 | Value | Meaning |
 |---|---|

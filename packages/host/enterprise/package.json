@@ -1,7 +1,7 @@
 {
   "name": "@zeokeel/dsh-enterprise",
   "version": "0.1.0",
-  "description": "Enterprise login + server-side LLM gateway for ZeoKeel Harness",
+  "description": "Enterprise login + server-side LLM gateway for SanyunBuddy",
   "license": "MIT",
   "type": "module",
   "main": "lib/index.js",

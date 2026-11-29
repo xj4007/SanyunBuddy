@@ -35,12 +35,16 @@ describe('安装器迁移垫片（scripts/installer-shim.nsh）', () => {
     expect(shim).toContain('!define ZK_LEGACY_APP_GUID "85820364-4c28-594e-b046-8896b3669248"')
     expect(shim).toContain('ReadRegStr $1 HKLM "Software\\${ZK_LEGACY_APP_GUID}" "InstallLocation"')
     expect(shim).toContain('ReadRegStr $1 HKCU "Software\\${ZK_LEGACY_APP_GUID}" "InstallLocation"')
+    // 改名前的上一代产品同样不能被静默并存。
+    expect(shim).toContain('!define ZK_PREVIOUS_APP_GUID "32e9e1af-301a-5c43-9c00-ff00f8ecd7ff"')
+    expect(shim).toContain('ReadRegStr $1 HKLM "Software\\${ZK_PREVIOUS_APP_GUID}" "InstallLocation"')
+    expect(shim).toContain('ReadRegStr $1 HKCU "Software\\${ZK_PREVIOUS_APP_GUID}" "InstallLocation"')
     // 没有命中时必须继续安装，而不是无条件中止。
     expect(shim).toContain('Goto zk_no_legacy_install')
   })
 
   it('命中后写诊断 + 非零退出码；静默模式不弹框也不阻塞', () => {
-    expect(shim).toContain('zeokeel-harness-legacy-install.txt')
+    expect(shim).toContain('sanyunbuddy-legacy-install.txt')
     expect(shim).toContain('FileWrite')
     // 静默更新必须直接走 abort 标签，否则 NSIS 会弹框并永久挂住无人值守更新。
     expect(shim).toContain('IfSilent zk_legacy_abort')

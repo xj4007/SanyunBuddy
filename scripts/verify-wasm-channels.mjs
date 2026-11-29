@@ -147,7 +147,7 @@ function fakeChannelRepo(specs) {
         app_id: `com.example.${id.replaceAll('-', '')}`,
         home_dir: `.${id}-harness`,
       }),
-      ...(id === 'beta' ? { home_dir: '.zeokeel-harness' } : {}),
+      ...(id === 'beta' ? { home_dir: '.sanyunbuddy' } : {}),
       deep_link_scheme: deepLinkScheme,
       ...(spec.appOriginScheme === undefined || spec.appOriginScheme === null
         ? {}
@@ -210,8 +210,8 @@ function sameSet(actual, expected) {
 /** 夹具基线：三渠道，official/beta 共用命名空间，品牌渠道各自唯一。 */
 function baselineSpecs() {
   return [
-    { id: 'official', appOriginScheme: 'zeokeel-app' },
-    { id: 'beta', appOriginScheme: 'zeokeel-app' },
+    { id: 'official', appOriginScheme: 'sanyunbuddy-app' },
+    { id: 'beta', appOriginScheme: 'sanyunbuddy-app' },
     { id: 'example-brand', appOriginScheme: 'examplebrand-app' },
   ]
 }
@@ -332,39 +332,39 @@ section(`4. ${APP_SCHEME_FIELD} 负例（每条都必须让渠道 CI 非 0 退�
 
   expectAbort('official 缺字段（公共渠道没有豁免）', [
     { id: 'official', appOriginScheme: null },
-    { id: 'beta', appOriginScheme: 'zeokeel-app' },
+    { id: 'beta', appOriginScheme: 'sanyunbuddy-app' },
     { id: 'example-brand', appOriginScheme: 'examplebrand-app' },
-  ], ['zeokeel-app'])
+  ], ['sanyunbuddy-app'])
 
   expectAbort('非法形状（大写 + 分隔符位置不合法）', [
-    { id: 'official', appOriginScheme: 'ZeoKeel-App' },
-    { id: 'beta', appOriginScheme: 'zeokeel-app' },
+    { id: 'official', appOriginScheme: 'SanyunBuddy-App' },
+    { id: 'beta', appOriginScheme: 'sanyunbuddy-app' },
     { id: 'example-brand', appOriginScheme: 'examplebrand-app' },
-  ], ['ZeoKeel-App'])
+  ], ['SanyunBuddy-App'])
 
   expectAbort('超长（>32 字符，验证上界 {1,31} 真的生效）', [
     { id: 'official', appOriginScheme: `a${'b'.repeat(40)}` },
-    { id: 'beta', appOriginScheme: 'zeokeel-app' },
+    { id: 'beta', appOriginScheme: 'sanyunbuddy-app' },
     { id: 'example-brand', appOriginScheme: 'examplebrand-app' },
   ], [`a${'b'.repeat(40)}`])
 
   expectAbort('与 deep_link_scheme 同值（origin 与深链必须可分）', [
     { id: 'official', appOriginScheme: 'officiallink', deepLinkScheme: 'officiallink' },
-    { id: 'beta', appOriginScheme: 'zeokeel-app' },
+    { id: 'beta', appOriginScheme: 'sanyunbuddy-app' },
     { id: 'example-brand', appOriginScheme: 'examplebrand-app' },
   ], ['officiallink'])
 
   expectAbort('保留 scheme（https）', [
     { id: 'official', appOriginScheme: 'https' },
-    { id: 'beta', appOriginScheme: 'zeokeel-app' },
+    { id: 'beta', appOriginScheme: 'sanyunbuddy-app' },
     { id: 'example-brand', appOriginScheme: 'examplebrand-app' },
   ], [])
 
   expectAbort('跨渠道重复（品牌渠道与公共渠道撞名）', [
-    { id: 'official', appOriginScheme: 'zeokeel-app' },
-    { id: 'beta', appOriginScheme: 'zeokeel-app' },
-    { id: 'example-brand', appOriginScheme: 'zeokeel-app' },
-  ], ['zeokeel-app'])
+    { id: 'official', appOriginScheme: 'sanyunbuddy-app' },
+    { id: 'beta', appOriginScheme: 'sanyunbuddy-app' },
+    { id: 'example-brand', appOriginScheme: 'sanyunbuddy-app' },
+  ], ['sanyunbuddy-app'])
 }
 
 // ---------------------------------------------------------------------------

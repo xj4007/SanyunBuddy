@@ -253,7 +253,7 @@ func TestUploadFlowEqualsOneShotPublish(t *testing.T) {
 		t.Fatalf("current_release_id 未指向新版本: app=%+v err=%v", app, err)
 	}
 	// 库内权威：宿主解析后的应用配置落在**版本行**（config_json）—— 2026-09-20 起
-	// 随包资源不再抽到磁盘，应用读到的那份 zeokeel.app.json 由运行期
+	// 随包资源不再抽到磁盘，应用读到的那份 sanyunbuddy.app.json 由运行期
 	// assets.Build 用库内这份 config_json 注入内存资源集（决策文档
 	// docs/decisions/2026-09-20-wasm-assets-in-memory.md）。
 	var storedCfg appcfg.Config

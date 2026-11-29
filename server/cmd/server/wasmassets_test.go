@@ -147,7 +147,7 @@ func TestAssetsAreServedFromMemoryWithoutAnyExtraction(t *testing.T) {
 	}
 	// 只有应用自己用 assets.read 读得到的保留资源：宿主永不直出。
 	if rec := get("/" + limits.AppConfigFileName); rec.Code == 200 && strings.Contains(rec.Body.String(), "whitelist") {
-		t.Fatal("保留资源 zeokeel.app.json 不得被宿主直出")
+		t.Fatal("保留资源 sanyunbuddy.app.json 不得被宿主直出")
 	}
 
 	// 服务过程**不得**产生任何新的资源目录（历史那个是我们自己造的，只等清理）。

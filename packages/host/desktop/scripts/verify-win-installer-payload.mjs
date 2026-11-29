@@ -117,7 +117,7 @@ export async function verifyInstallerPayload(installerPath, options = {}) {
     if (missing.length > 0) {
       throw new Error(`installer payload is missing resources/${missing.join(', resources/')}`)
     }
-    const executable = payloadFiles.find(file => /(?:^|\/)ZeoKeel Harness\.exe$/u.test(file))
+    const executable = payloadFiles.find(file => /(?:^|\/)SanyunBuddy\.exe$/u.test(file))
     if (executable === undefined) throw new Error('installer payload does not contain the application executable')
     return { payloadArchive, files: [...REQUIRED_PAYLOAD_FILES] }
   } finally {

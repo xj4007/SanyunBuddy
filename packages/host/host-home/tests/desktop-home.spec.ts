@@ -27,9 +27,9 @@ import {
 } from '../src/index.ts'
 
 describe('resolveDshHome (product home)', () => {
-  it('defaults to ~/.zeokeel-harness (product home, not upstream ~/.dsh)', () => {
+  it('defaults to ~/.sanyunbuddy (product home, not upstream ~/.dsh)', () => {
     expect(resolveDshHome(undefined, {}, '/home/user')).toBe(join('/home/user', PRODUCT_DSH_HOME_DIR))
-    expect(PRODUCT_DSH_HOME_DIR).toBe('.zeokeel-harness')
+    expect(PRODUCT_DSH_HOME_DIR).toBe('.sanyunbuddy')
   })
 
   it('prefers an explicit DSH_HOME environment variable over the default', () => {
@@ -91,7 +91,7 @@ describe('channelDshHomeDir (渠道数据隔离的唯一派生点)', () => {
       { homeDir: '../escape' },
       { homeDir: '/abs' },
       { homeDir: '.UPPER' },
-      { slug: 'ZeoKeel-Harness' },
+      { slug: 'SanyunBuddy' },
       { slug: '../../etc' },
       { slug: 42 },
     ]) {
@@ -117,7 +117,7 @@ describe('dshHomePath and display', () => {
   })
 
   it('labels the default home symbolically', () => {
-    expect(DEFAULT_DSH_HOME_DISPLAY).toBe('~/.zeokeel-harness')
+    expect(DEFAULT_DSH_HOME_DISPLAY).toBe('~/.sanyunbuddy')
   })
 })
 
@@ -131,7 +131,7 @@ describe('expandHomePath', () => {
 
 describe('isSafeDshHome (审计 P2-3 系统目录拒绝)', () => {
   it('allows the product default and /tmp-based homes (e2e/sandbox use)', () => {
-    expect(isSafeDshHome('/home/user/.zeokeel-harness')).toBe(true)
+    expect(isSafeDshHome('/home/user/.sanyunbuddy')).toBe(true)
     expect(isSafeDshHome('/tmp/dsh-desktop-profile-abc')).toBe(true)
     expect(isSafeDshHome('/tmp')).toBe(true)
   })
@@ -230,12 +230,12 @@ describe('isSystemWorkingDirectory (P2-34: packaged cwd guard)', () => {
       ProgramData: 'C:\\ProgramData',
     }
     expect(isSystemWorkingDirectory('C:\\Windows\\System32', env)).toBe(true)
-    expect(isSystemWorkingDirectory('C:\\Program Files\\ZeoKeel', env)).toBe(true)
-    expect(isSystemWorkingDirectory('C:\\ProgramData\\ZeoKeel', env)).toBe(true)
+    expect(isSystemWorkingDirectory('C:\\Program Files\\SanyunBuddy', env)).toBe(true)
+    expect(isSystemWorkingDirectory('C:\\ProgramData\\SanyunBuddy', env)).toBe(true)
   })
 
   it('allows ordinary project directories', () => {
-    expect(isSystemWorkingDirectory('/data/zeokeel-harness')).toBe(false)
+    expect(isSystemWorkingDirectory('/data/sanyunbuddy')).toBe(false)
     expect(isSystemWorkingDirectory('/home/user/projects/app')).toBe(false)
     expect(isSystemWorkingDirectory('/tmp/workspace')).toBe(false)
   })

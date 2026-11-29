@@ -1,6 +1,6 @@
 package api
 
-// 本文件是**作者声明敏感列**（`zeokeel.app.json` 的 `sensitive_columns`，§5.9 第 8 点
+// 本文件是**作者声明敏感列**（`sanyunbuddy.app.json` 的 `sensitive_columns`，§5.9 第 8 点
 // 后半）在**脱敏面**（`GET …/rows`）的行为判据。
 //
 // 判据（每条都能被单独打坏）：

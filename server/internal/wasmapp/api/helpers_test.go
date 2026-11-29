@@ -96,7 +96,7 @@ func testCompileChild(t *testing.T) string {
 			return
 		}
 		out := filepath.Join(childDir, compile.ChildBinaryName)
-		cmd := exec.Command("go", "build", "-o", out, "./cmd/zeokeel-app-compile")
+		cmd := exec.Command("go", "build", "-o", out, "./cmd/sanyunbuddy-app-compile")
 		cmd.Dir = testServerRoot(t)
 		cmd.Env = append(os.Environ(), "CGO_ENABLED=0")
 		if b, err := cmd.CombinedOutput(); err != nil {

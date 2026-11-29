@@ -161,7 +161,7 @@ func testDBTemplateName() (string, error) {
 	}
 	_, end := testPartitionWindow()
 	fmt.Fprintf(h, "partitions|%s\n", end.Format("2006-01"))
-	return "zeokeel_tmpl_" + hex.EncodeToString(h.Sum(nil))[:12], nil
+	return "sanyunbuddy_tmpl_" + hex.EncodeToString(h.Sum(nil))[:12], nil
 }
 
 // ensureTestDBTemplate 确保模板库存在且已完成迁移:advisory lock 串行化

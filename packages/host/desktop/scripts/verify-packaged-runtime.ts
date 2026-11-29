@@ -245,11 +245,11 @@ export const REQUIRED_PACKAGED_RUNTIME_ENTRIES = [
   // 平台内置技能（作者手册，2026-09-19 起叫 `app-builder`）**不在本清单里**，也不在包里：
   // 它的源目录已从本 vendored 包搬到服务端仓库的 `server/skills/app-builder/`，随服务端
   // 镜像发布、由员工在能力中心按需安装（`server/Dockerfile` 直接 COPY，客户端产物里
-  // 没有它）。曾经在这里逐条钉住的 11 个条目（`skills/zeokeel-app-builder/**`）随搬迁
+  // 没有它）。曾经在这里逐条钉住的 11 个条目（`skills/sanyunbuddy-app-builder/**`）随搬迁
   // 一并删除；`tests/verify-packaged-runtime.spec.ts` 的「清单必须覆盖 vendored 源目录
   // 每个文件、且不得留死条目」用例会自动要求这次同步 —— 源目录里没有它了，清单里也
   // 就不能再有它。要核对它随镜像分发，改看 scripts/ci-build-channel-images.sh 的
-  // verify_image（镜像内断言 /opt/zeokeel/skills/app-builder/SKILL.md）。
+  // verify_image（镜像内断言 /opt/sanyunbuddy/skills/app-builder/SKILL.md）。
   //
   // 自有插件（@zeokeel/*）必须随包（P2，2026-09-19）。它们**不在** `verify:closure` 的
   // 覆盖里：`scripts/runtime-closure.mjs:3` 的 `FIRST_PARTY_PREFIX = '@deepseek-ai/'` 只走

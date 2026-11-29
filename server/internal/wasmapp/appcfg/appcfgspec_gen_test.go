@@ -315,7 +315,7 @@ func TestAccessContractMatchesABIAndDesign(t *testing.T) {
 	if !strings.Contains(design, "### 4.2 上传与包") {
 		t.Fatal("设计基线里找不到 §4.2 章节（文档结构变了？门禁要跟着改）")
 	}
-	row := rowContaining(t, design, "应用配置文件", "zeokeel.app.json")
+	row := rowContaining(t, design, "应用配置文件", "sanyunbuddy.app.json")
 	for _, needle := range []string{`"public"`, `"login"`, `"whitelist"`, "access", "缺省"} {
 		if !strings.Contains(row, needle) {
 			t.Errorf("设计基线 §4.2 的配置文件行里没有 %q —— 变更必须就地反映到文档：\n  %s", needle, clip(row))
@@ -543,7 +543,7 @@ func loadSpecArtifact(t *testing.T) specArtifact {
 	if doc.ABIVersion != abi.ABIVersion {
 		t.Errorf("%s 的 abi_version = %q, want %q（与 abi 包同源）", appcfgJSONRelPath, doc.ABIVersion, abi.ABIVersion)
 	}
-	if doc.ConfigFile != "zeokeel.app.json" {
+	if doc.ConfigFile != "sanyunbuddy.app.json" {
 		t.Errorf("%s 的 config_file = %q", appcfgJSONRelPath, doc.ConfigFile)
 	}
 	return doc

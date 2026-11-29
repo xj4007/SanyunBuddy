@@ -391,7 +391,7 @@ describe('sync() 状态映射(P0-3)', () => {
     const status = getErrorReportingStatus()
     expect(
       infos.some((m) =>
-        m.startsWith(`error-reporting: 已启用(dsn=${status.dsnHost}, release=zeokeel-desktop@`)
+        m.startsWith(`error-reporting: 已启用(dsn=${status.dsnHost}, release=sanyunbuddy-desktop@`)
         && m.endsWith(', level=warning)')),
     ).toBe(true)
     // 绝不打印完整 DSN / public key。
@@ -502,7 +502,7 @@ describe('状态上报(P1-3/D7)', () => {
     const first = reported.filter((r) => r.path === '/api/client/v2/telemetry/error-reporting')
     expect(first.length).toBe(1)
     expect(first[0]!.body).toMatchObject({ state: 'ready', dsn_host: 'glitchtip.example.com' })
-    expect(first[0]!.body.release).toContain('zeokeel-desktop@')
+    expect(first[0]!.body.release).toContain('sanyunbuddy-desktop@')
     // 同一状态再报一次被去重(每次登录都刷 = 噪音)。
     sessionListener!(SESSION)
     await new Promise((resolve) => setTimeout(resolve, 0))

@@ -1,9 +1,9 @@
 ---
 title: System Architecture
-description: 'The three layers of ZeoKeel Harness — desktop client, local Harness service, enterprise server: responsibilities, assembly, model path, data layout, and extension points.'
+description: 'The three layers of SanyunBuddy — desktop client, local Harness service, enterprise server: responsibilities, assembly, model path, data layout, and extension points.'
 ---
 
-ZeoKeel Harness is a three-layer system: **desktop client / local Harness service / enterprise server**. In one sentence: **the experience and the execution stay on the employee machine, the control plane and the keys stay on the server**. This page is written for two audiences — administrators and operators deciding whether and how to deploy, where the data lives, and how to diagnose incidents; and developers who need to know the contract boundaries. Every endpoint is listed in [API Reference](/en/api-reference/); deployment forms are in [Private Deployment](/en/deployment/).
+SanyunBuddy is a three-layer system: **desktop client / local Harness service / enterprise server**. In one sentence: **the experience and the execution stay on the employee machine, the control plane and the keys stay on the server**. This page is written for two audiences — administrators and operators deciding whether and how to deploy, where the data lives, and how to diagnose incidents; and developers who need to know the contract boundaries. Every endpoint is listed in [API Reference](/en/api-reference/); deployment forms are in [Private Deployment](/en/deployment/).
 
 ## Design goals
 
@@ -125,7 +125,7 @@ The five owned bundle layers for connectors, the built-in browser, scheduled job
 
 - The product manages **exactly one profile**: there is no profile picker and no web default entry;
 - Upstream reserves the name: the CLI rejects `dsh --profile desktop` and `dsh plugin --profile desktop` (it reports that the profile is managed exclusively by the Electron application);
-- Third-party plugins therefore are **not installed through the CLI**; they are written into the user patch layer `~/.zeokeel-harness/cordis.patch.yml` (the data root varies by channel, see [Channels & white-labelling](/en/deployment/channels/)). The launcher merges that layer on every start;
+- Third-party plugins therefore are **not installed through the CLI**; they are written into the user patch layer `~/.sanyunbuddy/cordis.patch.yml` (the data root varies by channel, see [Channels & white-labelling](/en/deployment/channels/)). The launcher merges that layer on every start;
 - **Plugin changes require a client restart** to enter the composition: the desktop's plugin surface is its own bundle enable/disable service (state under `plugin-management/` in the user data directory) and does not rely on upstream profile hot-reload;
 - The local service listens on `127.0.0.1` only; the port is randomly assigned by default (to avoid conflicts) and can be pinned in settings when a stable origin is needed.
 
@@ -179,7 +179,7 @@ Desktop client            Enterprise server                 Upstream vendor
 
 ## Client delivery path
 
-Client installers **ship with the server image** (inside the image at `/opt/zeokeel/client/`) and are served by the server itself. The client therefore fetches packages from **the server it signed in to**: employee machines need no internet access, and the client version naturally follows the server version — "the client was upgraded but the server wasn't" is structurally impossible.
+Client installers **ship with the server image** (inside the image at `/opt/sanyunbuddy/client/`) and are served by the server itself. The client therefore fetches packages from **the server it signed in to**: employee machines need no internet access, and the client version naturally follows the server version — "the client was upgraded but the server wasn't" is structurally impossible.
 
 The manifest comes from `GET /api/client/v2/updates/manifest` and has the shape `{schema, channel_id, server:{version}, client:{version, assets}}`; assets are keyed by platform (`mac-universal` / `win-x64` / `linux-x64`) and each entry carries `url`, `sha256` and `size`. When no **absolute https** download address can be produced, the manifest explicitly reports why the client is unavailable instead of falling back to an http link.
 

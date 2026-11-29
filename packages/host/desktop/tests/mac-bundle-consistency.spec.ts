@@ -32,7 +32,7 @@ import {
 import { writeValidMacBundle } from './helpers/mac-bundle-fixture.ts'
 
 const temporaryRoots: string[] = []
-const PRODUCT = 'ZeoKeel Harness'
+const PRODUCT = 'SanyunBuddy'
 
 afterEach(() => {
   for (const root of temporaryRoots.splice(0)) rmSync(root, { recursive: true, force: true })
@@ -96,7 +96,7 @@ async function buildBundle(options: { readonly iconBytes?: Buffer, readonly patc
   const digest = asarHeaderDigest(readFileSync(asarPath), asarPath)
   const infoPlistPath = join(contents, 'Info.plist')
   const text = xmlPlist([
-    ['CFBundleIdentifier', 'com.zeokeel.harness'],
+    ['CFBundleIdentifier', 'com.sanyunbuddy.app'],
     ['CFBundleExecutable', PRODUCT],
     ['CFBundleIconFile', 'icon.icns'],
     ['CFBundleName', PRODUCT],
@@ -325,7 +325,7 @@ describe('assertMacBundleConsistency', () => {
   it('accepts a real bundle and cross-checks the header digest against @electron/asar itself', async () => {
     const bundle = await buildBundle()
     const summary = assertMacBundleConsistency(bundle.appPath)
-    expect(summary.identifier).toBe('com.zeokeel.harness')
+    expect(summary.identifier).toBe('com.sanyunbuddy.app')
     expect(summary.icon).toBe('icon.icns')
     expect(summary.asar?.packedEntries).toBeGreaterThan(0)
     expect(summary.asarIntegrity).toBe(bundle.asarDigest)
@@ -415,17 +415,17 @@ describe('assertMacBundleConsistency', () => {
 
     // 命中：同一份包，期望值取自"本次构建声明"。
     expect(
-      assertMacBundleConsistency(bundle.appPath, undefined, { expectedIdentifier: 'com.zeokeel.harness' }).identifier,
-    ).toBe('com.zeokeel.harness')
+      assertMacBundleConsistency(bundle.appPath, undefined, { expectedIdentifier: 'com.sanyunbuddy.app' }).identifier,
+    ).toBe('com.sanyunbuddy.app')
 
     // 不传期望值 = 不判身份（上线时行为，避免调用方漏传就变假红）。
-    expect(assertMacBundleConsistency(bundle.appPath).identifier).toBe('com.zeokeel.harness')
+    expect(assertMacBundleConsistency(bundle.appPath).identifier).toBe('com.sanyunbuddy.app')
 
     // 不命中：包声称的身份与本次构建声明的身份不同 ⇒ 必须红，且文案点出两个值。
     expect(() => assertMacBundleConsistency(bundle.appPath, undefined, {
       expectedIdentifier: 'com.example-vendor.harness',
     })).toThrow(
-      /declares CFBundleIdentifier=com\.zeokeel\.harness but this build declares com\.example-vendor\.harness/u,
+      /declares CFBundleIdentifier=com\.sanyunbuddy\.app but this build declares com\.example-vendor\.harness/u,
     )
   })
 

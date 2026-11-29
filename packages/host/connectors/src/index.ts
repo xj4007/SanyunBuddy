@@ -1578,7 +1578,7 @@ export function apply(ctx: Context, options: ConnectorsOptions = {}): void {
   /** Rebuild per-user store/runtime after a login/logout/switch. */
   const reconfigureUser = (eventServerURL?: string | null): void => {
     const username = currentUser()
-    // Migrate legacy `~/.zeokeel/connectors` once (first login after
+    // Migrate legacy `~/.sanyunbuddy/connectors` once (first login after
     // upgrade): A's pre-upgrade credentials must not be lost silently.
     migrateLegacyStore(username)
     if (!options.storeBaseDir) {
@@ -4268,7 +4268,7 @@ export function apply(ctx: Context, options: ConnectorsOptions = {}): void {
 export type { ConnectorDef, ConnectorState, ConnectorAuthRequest } from './types.ts'
 
 /**
- * One-time migration of the pre-2026-08 legacy store dir `~/.zeokeel/connectors`
+ * One-time migration of the pre-2026-08 legacy store dir `~/.sanyunbuddy/connectors`
  * into the per-user scope. Runs on every session change but only acts when a
  * real user is logged in, the legacy dir exists, and the target dir does not.
  * Best-effort: a failure leaves the legacy dir in place (the next login
@@ -4281,7 +4281,7 @@ export type { ConnectorDef, ConnectorState, ConnectorAuthRequest } from './types
  * its files are never adopted: `restoreAll` probes them for existence, reports
  * "needs a fresh authorization" and leaves the bytes alone. Migrating still
  * earns its keep — it moves the files under the account that can see them (and
- * into the log line that lists them) instead of stranding them in `~/.zeokeel`.
+ * into the log line that lists them) instead of stranding them in `~/.sanyunbuddy`.
  *
  * TOCTOU hardening (2026-08-22): outside the `existsSync(target)` check the
  * claim is serialized through an atomic marker file created with `wx`
@@ -4293,7 +4293,7 @@ export type { ConnectorDef, ConnectorState, ConnectorAuthRequest } from './types
 function migrateLegacyStore(username: string | null): void {
   if (username === null || username.length === 0) return
   try {
-    const legacy = join(homedir(), '.zeokeel', 'connectors')
+    const legacy = join(homedir(), '.sanyunbuddy', 'connectors')
     if (!existsSync(legacy)) return
     const target = unscopedConnectorPath(username)
     if (existsSync(target)) return

@@ -1,7 +1,7 @@
 {
   "name": "@zeokeel/dsh-cron",
   "version": "0.1.0",
-  "description": "Host cron scheduler for ZeoKeel Harness: 5-field cron parsing, Host-authoritative job ledger, missed-trigger semantics, and a scheduled job executor (task / prompt actions)",
+  "description": "Host cron scheduler for SanyunBuddy: 5-field cron parsing, Host-authoritative job ledger, missed-trigger semantics, and a scheduled job executor (task / prompt actions)",
   "license": "MIT",
   "type": "module",
   "main": "lib/index.js",

@@ -21,7 +21,7 @@
  * 登记的事实：写这个标记需要技能库内的写权限（同权者本来就能直删），而**随包之外
  * 的写入路径都到不了这里** —— 归档自带的溯源标记在解包后被安装器独占面清掉
  * （审计 A13 的 `rmInstallerOwnedMarkers`），下面第 2 条用例把这个前提钉住：
- * 一旦哪天归档能伪造 `.zeokeel/release.json`，这一档就从 P3 升级为可利用的越权。
+ * 一旦哪天归档能伪造 `.sanyunbuddy/release.json`，这一档就从 P3 升级为可利用的越权。
  */
 import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
@@ -174,7 +174,7 @@ describe('R19A-S2-08：`channel: plugin` 只能由库内写者落下（归档伪
     const archive = await skillArchive({
       'SKILL.md': skillMd('forged', 'FROM-ARCHIVE'),
       // 归档试图自带一份"随包"溯源：若能落地，卸载就可以零确认（A13 的形态）。
-      '.zeokeel/release.json': JSON.stringify({ appId: 'forged', version: '9.9.9', channel: 'plugin', installedAt: '' }),
+      '.sanyunbuddy/release.json': JSON.stringify({ appId: 'forged', version: '9.9.9', channel: 'plugin', installedAt: '' }),
       '.install-version': '9.9.9',
     })
     // 故意**不给** version：安装器就不会覆写 `.install-version`，归档那份是否还在盘上

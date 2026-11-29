@@ -133,7 +133,7 @@ func (h *Handlers) diagnosticsPayload(c *gin.Context, appID string, app *servers
 	access := string(appcfg.AccessOfConfigJSON(app.ConfigJSON))
 	if access == string(appcfg.AccessWhitelist) {
 		hints = append(hints, "access=whitelist 只描述作者自判的名单：平台不比对白名单（R24），"+
-			"任何登录用户都能打开本应用；需要真正限制时请应用前端读取随包 zeokeel.app.json 的 whitelist "+
+			"任何登录用户都能打开本应用；需要真正限制时请应用前端读取随包 sanyunbuddy.app.json 的 whitelist "+
 			"自行判定，并对名单外用户给出明确的拒绝页（平台不会替应用做这一步）")
 	}
 	return gin.H{
@@ -770,7 +770,7 @@ func (h *Handlers) catalog(c *gin.Context) {
 		if a.FrozenAt != nil && !ownedByViewer {
 			continue
 		}
-		// 负责人 = zeokeel.app.json 的 owner（§4.2 的"负责人"声明）；平台归属
+		// 负责人 = sanyunbuddy.app.json 的 owner（§4.2 的"负责人"声明）；平台归属
 		// （apps.owner）只是兜底 —— 两者同名不同物，不做互相推导（appcfg 包注释）。
 		//
 		// 首版行读**那一版**的配置（见上面的定案）：待审版本自己的 access/purpose/

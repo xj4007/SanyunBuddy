@@ -133,7 +133,7 @@ func ValidateWithWhitelist(data []byte, whitelist []ImportSpec) (*ModuleInfo, er
 			WithDetail("size", len(data)).
 			WithDetail("limit", limits.WasmMaxBytes).
 			WithHint("平台上限是 32 MiB：请内联资源是必要的，但不要把大块二进制塞进自定义段",
-				"静态资源应走 zeokeel.app.json 声明的 assets（≤ 4 MiB 自定义段），而不是重复内嵌")
+				"静态资源应走 sanyunbuddy.app.json 声明的 assets（≤ 4 MiB 自定义段），而不是重复内嵌")
 	}
 	info, err := Parse(data)
 	if err != nil {

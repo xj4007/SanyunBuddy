@@ -48,15 +48,15 @@ func TestFileDownloadHeadersAreExplicit(t *testing.T) {
 	// 而平台必须按**扩展名**声明安装包类型。
 	const htmlBytes = "<html><script>alert(1)</script></html>"
 	withReleaseDir(t, testInfo(t, "2.7.0", nil), map[string]string{
-		"ZeoKeel-2.7.0.dmg": htmlBytes,
-		"Setup-2.7.0.exe":   htmlBytes,
-		"app.AppImage":      htmlBytes,
-		"zeokeel.deb":       htmlBytes,
-		"win.zip":           htmlBytes,
-		"pkg.tar.gz":        htmlBytes,
-		"installer.msi":     htmlBytes,
-		"mac.pkg":           htmlBytes,
-		"ZeoKeel-2.7.0.DMG": htmlBytes, // 扩展名大小写不敏感
+		"SanyunBuddy-2.7.0.dmg": htmlBytes,
+		"Setup-2.7.0.exe":       htmlBytes,
+		"app.AppImage":          htmlBytes,
+		"zeokeel.deb":           htmlBytes,
+		"win.zip":               htmlBytes,
+		"pkg.tar.gz":            htmlBytes,
+		"installer.msi":         htmlBytes,
+		"mac.pkg":               htmlBytes,
+		"SanyunBuddy-2.7.0.DMG": htmlBytes, // 扩展名大小写不敏感
 	})
 	r := newRouter("2.7.0")
 
@@ -64,8 +64,8 @@ func TestFileDownloadHeadersAreExplicit(t *testing.T) {
 		name     string
 		wantType string
 	}{
-		{"ZeoKeel-2.7.0.dmg", "application/x-apple-diskimage"},
-		{"ZeoKeel-2.7.0.DMG", "application/x-apple-diskimage"},
+		{"SanyunBuddy-2.7.0.dmg", "application/x-apple-diskimage"},
+		{"SanyunBuddy-2.7.0.DMG", "application/x-apple-diskimage"},
 		{"Setup-2.7.0.exe", "application/vnd.microsoft.portable-executable"},
 		{"app.AppImage", "application/vnd.appimage"},
 		{"zeokeel.deb", "application/vnd.debian.binary-package"},

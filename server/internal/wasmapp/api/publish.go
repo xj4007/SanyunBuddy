@@ -168,7 +168,7 @@ type staged struct {
 // 跨端契约：客户端侧的同一个字面量在
 // `packages/host/enterprise/src/wasm-apps.ts` 的 `CLIENT_BUDGET_HEADER`，由
 // `tests/wasm-apps.spec.ts` 的一条**读本文件**的对拍用例钉住（缺任一侧即失败）。
-const ClientBudgetHeader = "X-ZeoKeel-Client-Budget-Ms"
+const ClientBudgetHeader = "X-SanyunBuddy-Client-Budget-Ms"
 
 // parseClientBudgetHint 解析 `ClientBudgetHeader`；`ok=false` = "没有可用声明"（回落总预算）。
 //
@@ -464,7 +464,7 @@ func (h *Handlers) prepare(c *gin.Context, appID string, wasm []byte, rawConfig 
 		// 平台侧的权威副本 = **解析并归一化之后**的配置（whitelist 去重/去空白、
 		// access 的缺省落定；旧 schema 的 login_required/visible 在这里被映射掉，
 		// 因此重新发布后写出的就是新 schema）。写原始字节会让应用读到的名单与平台校验过的
-		// 名单出现看不见的差异（§4.2：「应用用 assets.read("zeokeel.app.json") 读」）。
+		// 名单出现看不见的差异（§4.2：「应用用 assets.read("sanyunbuddy.app.json") 读」）。
 		canon, merr := json.Marshal(cfg)
 		if merr != nil {
 			return nil, internalErr("应用配置序列化失败", merr)
@@ -510,7 +510,7 @@ func (h *Handlers) prepare(c *gin.Context, appID string, wasm []byte, rawConfig 
 	// （否则非法资源名会先占掉一个版本号），且要指到具体哪个段（details.section）。
 	st.sections, st.skipped = assets.SplitSections(sections)
 	// 重名闸门只罩**保留下来的资源段**：工具链元数据（`name`/`producers`/…）与平台
-	// 独占的 `zeokeel.app.json` 本来就可能重复出现或被忽略，对它们报错没有意义。
+	// 独占的 `sanyunbuddy.app.json` 本来就可能重复出现或被忽略，对它们报错没有意义。
 	if aerr := checkDuplicateSections(st.sections, sectionCounts); aerr != nil {
 		return nil, aerr
 	}
@@ -619,7 +619,7 @@ func checkReservedPathPrefix(sections map[string][]byte) *apperr.Error {
 // `assets.Store.Write` 的"拒绝覆盖"用的码；磁盘版删除后，这里是它唯一的触发点）。
 //
 // 判据只罩 `kept`（真正会成为资源的段）：工具链元数据段（`name`/`producers`/…）与
-// 平台独占的 `zeokeel.app.json` 本来就可能重复出现或被忽略，对它们报错没有意义。
+// 平台独占的 `sanyunbuddy.app.json` 本来就可能重复出现或被忽略，对它们报错没有意义。
 func checkDuplicateSections(kept map[string][]byte, counts map[string]int) *apperr.Error {
 	var dup []string
 	dupCounts := make(map[string]int)
@@ -657,7 +657,7 @@ func checkDuplicateSections(kept map[string][]byte, counts map[string]int) *appe
 //     分流用的 `assets.IsLogicalAssetPath` 只是**纯字符串预判**，不做长度校验 ——
 //     超长段名会走到这里才被拒。错误码沿用 `ASSET_DENIED`（与 assets 包同一个语义）。
 //  2. 单文件与总量 ≤ `limits.SectionTotalMaxBytes`。总量口径与 `assets.Build` 逐字
-//     一致 = 全部资源之和，**再加平台注入的 `zeokeel.app.json`**（它也是资源集里的
+//     一致 = 全部资源之和，**再加平台注入的 `sanyunbuddy.app.json`**（它也是资源集里的
 //     一条，配置同样占额度）。
 func checkPublishAssets(kept map[string][]byte, cfgJSON []byte) *apperr.Error {
 	var total int64
@@ -1397,7 +1397,7 @@ func (h *Handlers) publishCore(c *gin.Context, u *serverstore.User, in publishIn
 	warnings := []string{}
 	if st.config.Access == appcfg.AccessWhitelist {
 		warnings = append(warnings, "access=whitelist：平台不比对白名单（R24），任何登录用户都能打开本应用；"+
-			"需要真正限制时请应用前端读取随包 zeokeel.app.json 的 whitelist 自行判定，并对名单外用户给出明确的拒绝页")
+			"需要真正限制时请应用前端读取随包 sanyunbuddy.app.json 的 whitelist 自行判定，并对名单外用户给出明确的拒绝页")
 	}
 	raw, merr := json.Marshal(gin.H{
 		"app": app,

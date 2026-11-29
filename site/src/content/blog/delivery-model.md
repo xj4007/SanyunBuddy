@@ -1,14 +1,14 @@
 ---
 title: 交付方式：一个镜像完成私有化部署
-description: ZeoKeel Harness 当前的交付形态——服务端与客户端同包发版、从更新服务器取镜像、渠道白标与数据隔离，以及升级与回滚的边界。
+description: 三云Buddy 当前的交付形态——服务端与客户端同包发版、从更新服务器取镜像、渠道白标与数据隔离，以及升级与回滚的边界。
 pubDate: 2026-09-11
-author: ZeoKeel Team
+author: SanyunBuddy Team
 tags:
   - 产品
   - 部署
 ---
 
-过去一年里 ZeoKeel Harness 的交付方式换过一次骨架：从"服务端、客户端、更新通道各自发布"，
+过去一年里三云Buddy 的交付方式换过一次骨架：从"服务端、客户端、更新通道各自发布"，
 收敛成**一个镜像 + 一份说明**。这篇说明当前这套交付形态长什么样、为什么这么设计，
 以及运维需要知道的边界。完整的操作步骤见 [私有化部署](/deployment/)。
 
@@ -17,7 +17,7 @@ tags:
 镜像里装好了部署所需的一切，部署机上不需要克隆仓库、不需要外网拉配置，也没有任何安装脚本：
 
 ```
-zeokeel-harness-server:<版本>
+sanyunbuddy-server:<版本>
   ├─ 服务端二进制（webadmin 管理后台内嵌）
   ├─ 三平台客户端安装包 + CLIENT-RELEASE.json
   ├─ docker-compose.yml + Caddyfile.{internal,autocert,manual} + .env.example
@@ -27,8 +27,8 @@ zeokeel-harness-server:<版本>
 一条命令把部署文件导出到部署目录：
 
 ```sh
-docker run --rm -v /opt/zeokeel:/out -e ZEOKEEL_UNPACK_STACK=/out \
-  zeokeel-harness-server:<版本>
+docker run --rm -v /opt/sanyunbuddy:/out -e ZEOKEEL_UNPACK_STACK=/out \
+  sanyunbuddy-server:<版本>
 ```
 
 导出是**替换语义**：`compose`、`Caddyfile.*`、`client/` 会先清旧再写，
@@ -36,11 +36,11 @@ docker run --rm -v /opt/zeokeel:/out -e ZEOKEEL_UNPACK_STACK=/out \
 
 ## 二、镜像从更新服务器取，不经镜像仓库
 
-每个渠道在 `release.zeokeel.com/<渠道>/` 下有一套独立目录：
+每个渠道在 `download.sanyunbuddy.sycjlht.com/<渠道>/` 下有一套独立目录：
 
 ```
 <渠道>/latest.json                                                  ← 版本清单（服务端升级检查也读它）
-<渠道>/releases/<版本>/zeokeel-server-<版本>-amd64.zip
+<渠道>/releases/<版本>/sanyunbuddy-server-<版本>-amd64.zip
 <渠道>/releases/<版本>/SHA256SUMS                                   ← 下载后校验
 ```
 
@@ -79,13 +79,13 @@ docker run --rm -v /opt/zeokeel:/out -e ZEOKEEL_UNPACK_STACK=/out \
 
 ## 五、运维要记住的边界
 
-- **数据都在部署目录的 bind mount 里**：`zeokeel-data/`（含 `master.key`）与 `pg-data/`，
-  升级只换镜像、不动数据；`master.key` 丢失会导致库内加密的上游密钥永久无法解密，必须单独备份；
+- **数据都在部署目录的 bind mount 里**。升级前核对 `/data` 与 PostgreSQL 仍挂载原数据。从改名前升级时，先按
+  [存量部署切换](/deployment/upgrade/#存量部署切换到三云buddy)搬移数据。单独备份 `master.key`，丢失后库内加密的上游密钥将无法解密。
 - **数据库迁移不可逆**：回滚镜像不会把数据库降回旧结构，出问题优先向前修复，或恢复数据库备份；
 - **四条数据安全约定**：不执行带 `-v` 的卷清理、不使用 `latest` 标签、升级前必须备份且校验非空、
   不覆盖已有部署目录的 `.env`；
 - **升级后有明确判据**：健康探针 200、`--version` 等于目标版本、数据可查，三项全过才算成功。
 
 一步一步的首次部署、升级、回滚与排障，见 [私有化部署](/deployment/) 章节；
-仓库内的 [`docs/deploy/AI-DEPLOY.md`](https://github.com/zeokeel/ZeoKeel-Harness/blob/master/docs/deploy/AI-DEPLOY.md)
+仓库内的 [`docs/deploy/AI-DEPLOY.md`](https://github.com/xj4007/SanyunBuddy/blob/master/docs/deploy/AI-DEPLOY.md)
 是同一套流程的 AI 执行版。

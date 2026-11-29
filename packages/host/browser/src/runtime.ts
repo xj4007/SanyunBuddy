@@ -820,7 +820,7 @@ export class BrowserRuntime {
       textLimit: options.textLimit ?? TEXT_DEFAULT_LIMIT,
       screenshotMaxWidth: options.screenshotMaxWidth ?? 1280,
       screenshotQuality: options.screenshotQuality ?? 70,
-      downloadDir: options.downloadDir ?? '.zeokeel-downloads',
+      downloadDir: options.downloadDir ?? '.sanyunbuddy-downloads',
       credentialWindowTtlMs: Number.isFinite(options.credentialWindowTtlMs) && (options.credentialWindowTtlMs ?? 0) > 0
         ? options.credentialWindowTtlMs as number
         : CREDENTIAL_ORIGIN_WINDOW_TTL_MS,

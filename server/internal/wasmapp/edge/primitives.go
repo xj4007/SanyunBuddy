@@ -238,7 +238,7 @@ const HostReferrerPolicy = "same-origin"
 //
 // 定义在 edge（而不是 api 或 appserver）的唯一理由：两个包都要写它，而
 // `api → appserver → edge` 是既有依赖方向，常量只能住在被双方共享的最下游包。
-const AppVersionHeader = "X-ZeoKeel-App-Version"
+const AppVersionHeader = "X-SanyunBuddy-App-Version"
 
 // ApplyHostSecurityHeaders 写宿主独占的响应安全头（§4.8）。
 //

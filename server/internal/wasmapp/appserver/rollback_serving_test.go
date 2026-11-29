@@ -9,7 +9,7 @@ package appserver
 //
 // 本文件就是那条判据。三条断言缺一不可：
 //  1. 静态资源（`/app.js`）返回**旧版本字节**；
-//  2. 响应头 `X-ZeoKeel-App-Version` = 旧版本（客户端的缓存键唯一来源）；
+//  2. 响应头 `X-SanyunBuddy-App-Version` = 旧版本（客户端的缓存键唯一来源）；
 //  3. wasm 请求路径（`/`，经 `/request` 管线）也报旧版本 —— 它走的是同一个
 //     serve 入口，但版本头由 versionHeaderWriter 在另一条出口写，漏一处就是
 //     "某一类响应没有版本"。

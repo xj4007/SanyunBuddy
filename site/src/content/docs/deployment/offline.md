@@ -1,6 +1,6 @@
 ---
 title: 离线部署
-description: 服务器或员工机器不能访问外网时的 ZeoKeel Harness 部署与升级：旁路取包、校验、内网镜像与更新检查的开关语义。
+description: 服务器或员工机器不能访问外网时的三云Buddy 部署与升级：旁路取包、校验、内网镜像与更新检查的开关语义。
 ---
 
 产品的主要形态就是企业内网部署，所以"能不能离线"要分成两件事看：**员工侧本来就零外网**，
@@ -25,7 +25,7 @@ description: 服务器或员工机器不能访问外网时的 ZeoKeel Harness �
 | 谁 | 是否需要外网 | 说明 |
 |---|---|---|
 | **员工电脑** | **完全不需要** | 客户端安装包与更新包都由企业服务器下发（见[客户端分发与升级](/deployment/client-delivery/)） |
-| **企业服务器** | 只有"检查更新 + 下载镜像"需要 | 能访问 `release.zeokeel.com` 即可；完全隔离时按本页旁路取包 |
+| **企业服务器** | 只有"检查更新 + 下载镜像"需要 | 能访问 `download.sanyunbuddy.sycjlht.com` 即可；完全隔离时按本页旁路取包 |
 | 已部署的运行时 | 不需要 | 服务端不依赖任何外部服务；上游模型由管理员在网关页配置 |
 
 ## 设计取舍
@@ -44,7 +44,7 @@ description: 服务器或员工机器不能访问外网时的 ZeoKeel Harness �
 **为什么只保留 2 个版本。** 更新服务器上每个渠道**只保留最近 2 个版本**（最新版 + 上一个
 版本）：镜像包很大（每个版本 1 GB 级，内含三平台客户端安装包），而更新服务器的免费额度是
 10 GB —— `保留数 × 渠道数` 直接决定占用。保留"上一版"这一格就够回滚，更早的版本从
-[GitHub Release](https://github.com/zeokeel/ZeoKeel-Harness/releases) 取（公开渠道的完整历史归档）。
+[GitHub Release](https://github.com/xj4007/SanyunBuddy/releases) 取（公开渠道的完整历史归档）。
 
 ## 操作步骤
 
@@ -52,13 +52,13 @@ description: 服务器或员工机器不能访问外网时的 ZeoKeel Harness �
 
 ```bash
 # 1) 读版本（权威字段：server.version / server.image_tag）
-curl -fsS https://release.zeokeel.com/<渠道>/latest.json
+curl -fsS https://download.sanyunbuddy.sycjlht.com/<渠道>/latest.json
 
 # 2) 下载镜像包与校验文件
 VER=<版本>            # ← 用清单里的 server.version（不带 v）
-curl -fL -o zeokeel-server-${VER}-amd64.zip \
-  "https://release.zeokeel.com/<渠道>/releases/${VER}/zeokeel-server-${VER}-amd64.zip"
-curl -fL -O "https://release.zeokeel.com/<渠道>/releases/${VER}/SHA256SUMS"
+curl -fL -o sanyunbuddy-server-${VER}-amd64.zip \
+  "https://download.sanyunbuddy.sycjlht.com/<渠道>/releases/${VER}/sanyunbuddy-server-${VER}-amd64.zip"
+curl -fL -O "https://download.sanyunbuddy.sycjlht.com/<渠道>/releases/${VER}/SHA256SUMS"
 
 # 3) 校验（在出网机器上先校一次，带进内网后再校一次）
 sha256sum -c SHA256SUMS
@@ -74,19 +74,19 @@ sha256sum -c SHA256SUMS
 
 ```bash
 # 拷贝到目标机（示例：scp；U 盘/跳板机同理）
-scp zeokeel-server-${VER}-amd64.zip SHA256SUMS <user>@<目标机>:/tmp/
+scp sanyunbuddy-server-${VER}-amd64.zip SHA256SUMS <user>@<目标机>:/tmp/
 
 # 在目标机上：先校验，再导入
 ssh <user>@<目标机>
 cd /tmp && sha256sum -c SHA256SUMS
-unzip -p zeokeel-server-${VER}-amd64.zip image.tar | docker load
+unzip -p sanyunbuddy-server-${VER}-amd64.zip image.tar | docker load
 ```
 
 没有 `unzip` 的机器可以用 Python 的标准库代替：
 
 ```bash
 python3 -c 'import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extract("image.tar")' \
-  zeokeel-server-${VER}-amd64.zip
+  sanyunbuddy-server-${VER}-amd64.zip
 docker load -i image.tar
 ```
 
@@ -94,7 +94,7 @@ docker load -i image.tar
 升级流程见[升级、备份与回滚](/deployment/upgrade/)，区别只在于第 4 步的镜像来源换成
 "从外部带进来的 zip"。
 
-**判据**：`docker run --rm --entrypoint /app/zeokeel-server zeokeel-harness-server:<版本> --version`
+**判据**：`docker run --rm --entrypoint /app/sanyunbuddy-server sanyunbuddy-server:<版本> --version`
 输出等于 `<版本>`。不要用 `docker images` 的 IMAGE ID 判断版本。
 
 ### 3. 关闭或改造更新检查
@@ -122,8 +122,8 @@ docker load -i image.tar
 完全隔离的部署没有"新版本提示"，版本锚点靠两处人工核对：
 
 ```bash
-cat /opt/zeokeel/VERSION                                     # 当前部署版本
-docker exec zeokeel-server /app/zeokeel-server --version    # 运行中的版本
+cat /opt/sanyunbuddy/VERSION                                     # 当前部署版本
+docker exec sanyunbuddy-server /app/sanyunbuddy-server --version    # 运行中的版本
 ```
 
 两者都应等于上次升级时写入的目标版本。两者不一致说明上次升级只改了文件或只换了容器之一，

@@ -191,13 +191,13 @@ const REGISTERED_GUARD_ENTRIES = new Map([
   // 预算登记表** `CI_JOB_BUDGET_MINUTES = { server: 60 }` —— 预算被静默削低（60→45，
   // 此前 exit 0）现在当场判红，合成负例 `b14-timeout-budget-below-registered` 是这条
   // 判据的钉子。⇒ 该守卫脚本内容变了，摘要按本表上方的纪律在同一批里复算更新。
-  ['check:workflows', { script: 'node scripts/check-workflows.mjs', argvTail: [], digest: '7d5847a9f65302d76096aa66f5dc362d2fdaa34b842ff106f2c824e314405e2e' }],
+  ['check:workflows', { script: 'node scripts/check-workflows.mjs', argvTail: [], digest: '29723c48c4c1f1fca47daf1ffc6ec646b81d3614d90263da9567ef1c8deb4b79' }],
   // 2026-10-26（渠道品牌字节判据）：`check-channel-json.mjs` 新增"公共渠道素材必须是
   // brands/official/* 的逐字节副本"⇒ 本守卫的夹具跟着改（1. SVG 扫描用例改用品牌渠道、
   // 2. 官方模板夹具补 logo-dark.svg）⇒ 脚本内容变了，摘要按 `sha256sum` 复算同步。
   // 2026-11-03：渠道目录数下限 2→3→4（私有渠道仓补齐品牌渠道）改到本守卫的判据说明与
   // 夹具注释 ⇒ 摘要按 `node scripts/check-guard-parser-integrity.mjs --print-digests` 复算同步。
-  ['check:ci-scripts', { script: 'node scripts/verify-ci-scripts.mjs', argvTail: [], digest: '8889852551c68651c41858bf81623c0987d95584d7d5d9c184abd6c4f3151e07' }],
+  ['check:ci-scripts', { script: 'node scripts/verify-ci-scripts.mjs', argvTail: [], digest: '73a86f2270dd07f3c5a075634f88d5e4bded1878bc0aa22e98d0515a86f1e6aa' }],
   ['check:patch-resolutions', { script: 'node scripts/verify-patch-resolutions.mjs', argvTail: [], digest: '6dcde2281311235a57722608d91e6a1fa59734411ad65cda76ea2bdc43145c83' }],
   ['check:patch-pin', { script: 'node scripts/check-patch-pin.mjs', argvTail: [], digest: '032f939468b5e77f74b2cf8996a9115f45f9441787fbd4744223fc8b7f21a524' }],
   ['check:patches', { script: 'node scripts/verify-patches.mjs', argvTail: [], digest: 'f83e7255215c990a455ae8f0ba1fed01030f39b157b0c3f0cbb3e44dc00c9d67' }],
@@ -207,8 +207,8 @@ const REGISTERED_GUARD_ENTRIES = new Map([
   ['check:check-workspaces', { script: 'node scripts/verify-check-workspaces.mjs', argvTail: [], digest: '9981d2830ea77afb3a61b8fb822bfad18af8cadf1a688e29be0900a2490bf4a8' }],
   ['check:no-leftover-mutants', { script: 'node scripts/check-no-leftover-mutants.mjs', argvTail: [], digest: 'c1a84c22a47bea2c1368bfba32f33b20feca66deb30abcbbc0eb40318f807285' }],
   ['check:migration-range', { script: 'node scripts/check-migration-range.mjs', argvTail: [], digest: 'b764a0a1f02289ebed7627560a29b2305eda0199fd96844ffba6cd6eeedc90b1' }],
-  ['check:doc-claims', { script: 'node scripts/check-doc-claims.mjs', argvTail: [], digest: 'e2fcf535a987fe29ffc7c24183ce22323982289b681f779b01aedecfa5806cbc' }],
-  ['check:no-real-domains', { script: 'node scripts/check-no-real-domains.mjs', argvTail: [], digest: '51ba0117e57c7b8b9e630c6edf48aea7dd55c12585726dc456689a40d772ab67' }],
+  ['check:doc-claims', { script: 'node scripts/check-doc-claims.mjs', argvTail: [], digest: '4b6d51facc5a0aed2a6947d05647dc60dab9d53f4390d32a0ff54d8464fa0c35' }],
+  ['check:no-real-domains', { script: 'node scripts/check-no-real-domains.mjs', argvTail: [], digest: '4ab9a35ab47ac669d18d121cb19e334355c3c944f6995b7d60340678e7e1730d' }],
   // `--portable`：只跑便携子集（需要真 PG / 显示器的组归 server job 与 W6 三平台）。
   // FIX-48③ 起：本脚本 run-id 化（证据目录 `temp/wasm-client-only/runs/<run-id>/`），
   // 摘要在同一个 PR 里同步（可评审的 diff）。
@@ -216,7 +216,7 @@ const REGISTERED_GUARD_ENTRIES = new Map([
   // 2026-10-26（F-12）：`check-integration-tests.mjs` 新增第三条契约用例（能力生命周期 E2E）
   // 的登记面（CONTRACT_TESTS/CONTRACT_CRITERIA/INTEGRATION_ENTRIES/SKIP 原因码/聚合层对拍）
   // ⇒ 守卫脚本内容变了，摘要按本表上方的纪律在同一改动里同步（取值 = `--print-digests` 现算）。
-  ['check:integration-tests', { script: 'node scripts/check-integration-tests.mjs', argvTail: [], digest: '50ff0ed7a2275a5eacb4079b7077a7b2e36115ffdced03e5489bd3f81caab108' }],
+  ['check:integration-tests', { script: 'node scripts/check-integration-tests.mjs', argvTail: [], digest: 'ee368e19ed1c24eef59068cee406448726c828c0d829d39945c99b08522adf2f' }],
   // 2026-10-25：根脚本的类型面（`allowJs + checkJs + noUnused*`，TS 7）。它是第 18 条根守卫 ——
   // 判据本体是 `scripts/check-scripts-types.mjs`（调 `tsc -p tsconfig.scripts.json`），
   // 所以它的内容摘要同样进这张表：改写它 = 改写"根脚本类型面"这个结论。
@@ -252,7 +252,10 @@ const REGISTERED_GUARD_ENTRIES = new Map([
   // 2026-10-26（F-12）：install-integrity 补登 `integration-tests/capability-lifecycle.py`
   // ⇒ 本文件内嵌的 install-integrity 摘要更新 ⇒ 本判据脚本自身内容再变，摘要同步
   // （取值 = 工作树那份：`sha256sum scripts/check-guard-parser-integrity.mjs`）。
-  ['check:guard-parser-integrity', { script: 'node scripts/check-guard-parser-integrity.mjs', argvTail: [], digest: 'b974e29dcd96c28fabf6720a2f8ba05e38741690dfe6754cc67059877922d489' }],
+  // 2026-11-28（品牌改名）：install-integrity 的 `EXECUTION_FACE_REGISTRY` 补登
+  // `scripts/brand-residue.mjs`（规则式品牌残留检查）⇒ 本文件内嵌的 install-integrity
+  // 摘要更新 ⇒ 本判据脚本自身内容再变，摘要同步（取值 = 工作树那份，`sha256sum`）。
+  ['check:guard-parser-integrity', { script: 'node scripts/check-guard-parser-integrity.mjs', argvTail: [], digest: '2ac83603f1dda2c723e3c53e520af602ddb4c5ff16768b1149a6f449dc5867e0' }],
 ])
 
 /**

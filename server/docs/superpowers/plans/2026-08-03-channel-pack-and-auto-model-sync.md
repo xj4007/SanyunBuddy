@@ -1071,7 +1071,7 @@ git commit -m "feat: webadmin channel select, model caps display, manual sync"
 
 ```bash
 # 起服务端
-ZEOKEEL_ADMIN_PASSWORD='x' bin/zeokeel-server -addr :8080 -data /tmp/ds --bootstrap-admin admin &
+ZEOKEEL_ADMIN_PASSWORD='x' bin/sanyunbuddy-server -addr :8080 -data /tmp/ds --bootstrap-admin admin &
 # 建 provider(渠道 deepseek + 真实 key)
 curl -s -X POST http://127.0.0.1:8080/api/admin/providers -H '...' -d '{"name":"deepseek","channel":"deepseek","api_key":"sk-..."}'
 # 立即同步

@@ -1,5 +1,5 @@
 /**
- * 应用配置的**字段规格**（`zeokeel.app.json` 的 access 三模式契约）。
+ * 应用配置的**字段规格**（`sanyunbuddy.app.json` 的 access 三模式契约）。
  *
  * 为什么单独立一个模块：这套常量有**两份消费者** —— 发布表单的前端预校验
  * （`validatePublishDraft`）与 `/api/zeokeel/apps/wasm` 的目录解析（`AppCenterPanel`）。
@@ -88,7 +88,7 @@ export const WHITELIST_MAX = 2000
  */
 export const WASM_MAX_BYTES = 32 * 1024 * 1024
 
-/** 首版必填的声明字段（`title` 是请求体字段，其余在 `zeokeel.app.json` 里）。 */
+/** 首版必填的声明字段（`title` 是请求体字段，其余在 `sanyunbuddy.app.json` 里）。 */
 export const FIRST_RELEASE_REQUIRED_FIELDS = ['title', 'purpose', 'data_sensitivity', 'owner'] as const
 
 // ---------------------------------------------------------------------------
@@ -179,7 +179,7 @@ function isPixelSize(value: unknown): value is number {
 }
 
 
-/** `zeokeel.app.json` 的字段名集合（`access` 取代了 `visible` + `login_required`）。 */
+/** `sanyunbuddy.app.json` 的字段名集合（`access` 取代了 `visible` + `login_required`）。 */
 export const APP_CONFIG_FIELDS = ['access', 'whitelist', 'purpose', 'data_sensitivity', 'owner', 'window', 'sensitive_columns'] as const
 
 /**
@@ -216,7 +216,7 @@ export const PUBLISH_PAYLOAD_FIELDS = ['app_id', 'version', 'wasm_base64', 'conf
  * {@link CATALOG_ROW_AUTHOR_FIELDS}。
  *
  * 2026-09-19：`entry_url` **已从两侧删除**（冻结契约 §4.5：应用只在客户端内以
- * `zeokeel-app://<app_id>/` 打开，服务端不再下发入口链接；可分享形态 = 深链
+ * `sanyunbuddy-app://<app_id>/` 打开，服务端不再下发入口链接；可分享形态 = 深链
  * `<渠道 scheme>://app/<app_id>`）。客户端不再认识这个字段 —— 它出现也只是被忽略
  * （{@link ./AppCenterPanel.parseCatalog} 不映射）。
  *

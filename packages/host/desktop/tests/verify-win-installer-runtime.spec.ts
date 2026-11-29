@@ -16,10 +16,10 @@ import {
   verifyInstallerRuntime,
 } from '../scripts/verify-win-installer-runtime.mjs'
 
-const INSTALLER = 'C:\\Downloads\\ZeoKeel-Harness-2.9.0-x64-Setup.exe'
+const INSTALLER = 'C:\\Downloads\\SanyunBuddy-2.9.0-x64-Setup.exe'
 const LOCAL_APP_DATA = 'C:\\Users\\runner\\AppData\\Local'
 const INSTALL_DIR = `${LOCAL_APP_DATA}\\Programs\\dsh-plugin-desktop`
-const UNINSTALLER = `${INSTALL_DIR}\\Uninstall ZeoKeel Harness.exe`
+const UNINSTALLER = `${INSTALL_DIR}\\Uninstall SanyunBuddy.exe`
 const DIAGNOSTIC = `C:\\Temp\\${LEGACY_DIAGNOSTIC_FILE}`
 
 interface FakeWorld {
@@ -52,7 +52,7 @@ function world(options: { legacyExitCode?: number, installExitCode?: number } = 
       return state.files.has(normalize(path))
     },
     size: () => 10,
-    list: () => ['Uninstall ZeoKeel Harness.exe', 'ZeoKeel Harness.exe'],
+    list: () => ['Uninstall SanyunBuddy.exe', 'SanyunBuddy.exe'],
     remove: (path: string, recursive: boolean) => {
       void recursive
       if (normalize(path) === normalize(INSTALL_DIR)) state.installDir = false
@@ -78,7 +78,7 @@ function world(options: { legacyExitCode?: number, installExitCode?: number } = 
       }
       if ((options.installExitCode ?? 0) !== 0) return { code: options.installExitCode, stdout: '', stderr: '' }
       state.installDir = true
-      state.files.add(normalize(`${INSTALL_DIR}\\ZeoKeel Harness.exe`))
+      state.files.add(normalize(`${INSTALL_DIR}\\SanyunBuddy.exe`))
       state.files.add(normalize(`${INSTALL_DIR}\\resources\\LICENSE`))
       state.files.add(normalize(`${INSTALL_DIR}\\resources\\THIRD_PARTY_NOTICES.md`))
       state.registry.set(`HKCU\\${CURRENT_APP_GUID}`, INSTALL_DIR)
@@ -153,9 +153,9 @@ describe('进程超时与卸载器定位', () => {
   })
 
   it('findUninstaller 只认生成器产出的 Uninstall *.exe', () => {
-    expect(findUninstaller(['ZeoKeel Harness.exe', 'Uninstall ZeoKeel Harness.exe', 'resources']))
-      .toBe('Uninstall ZeoKeel Harness.exe')
-    expect(findUninstaller(['ZeoKeel Harness.exe'])).toBeUndefined()
+    expect(findUninstaller(['SanyunBuddy.exe', 'Uninstall SanyunBuddy.exe', 'resources']))
+      .toBe('Uninstall SanyunBuddy.exe')
+    expect(findUninstaller(['SanyunBuddy.exe'])).toBeUndefined()
   })
 
   it('平台不是 Windows 时明确拒绝（避免门禁在 Linux 上假装通过）', async () => {

@@ -106,7 +106,7 @@ func TestNoExtraMethodsAccepted(t *testing.T) {
 		"ai.embed", "ai.models", "http.fetch", "net.dial", "fs.read", "fs.open",
 		"env.get", "proc.spawn", "assets.write", "assets.list", "assets.readdir",
 		"log.debug", "sql.raw", "", " ", "LOG", "db.query ", " db.query",
-		"zeokeel.app.json", "abi.pong",
+		"sanyunbuddy.app.json", "abi.pong",
 	}
 	for _, m := range hostile {
 		_, e := c.Dispatch(context.Background(), m, nil)

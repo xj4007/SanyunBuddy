@@ -184,6 +184,6 @@ it.skipIf(!enabled)('服务端（Go）打的包 → 真安装器 → <dshHome>/s
   }
   // 安装器额外写的两个标记（不属于技能内容）。
   expect(await stat(join(installed, '.install-version'))).toBeDefined()
-  expect(await stat(join(installed, '.zeokeel', 'release.json'))).toBeDefined()
+  expect(await stat(join(installed, '.sanyunbuddy', 'release.json'))).toBeDefined()
   console.log(`[skillseed-go-e2e] installed ${String(source.length)} files, archive ${String(archive.byteLength)}B, sha256=${jsSha}`)
 }, 60_000)

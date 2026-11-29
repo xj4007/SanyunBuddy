@@ -1,7 +1,7 @@
 {
   "name": "@zeokeel/dsh-connectors",
   "version": "0.1.0",
-  "description": "Connector framework (OAuth/device/token/cli auth + MCP registration) and built-in connectors for ZeoKeel Harness",
+  "description": "Connector framework (OAuth/device/token/cli auth + MCP registration) and built-in connectors for SanyunBuddy",
   "license": "MIT",
   "type": "module",
   "main": "lib/index.js",

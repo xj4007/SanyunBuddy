@@ -9,30 +9,30 @@ import { parseAppDeepLink, parseForeignAppDeepLink } from './deep-link.ts'
 
 describe('app deep link', () => {
   it('parses the channel scheme form', () => {
-    expect(parseAppDeepLink('acmeai://app/my-notes', 'acmeai', 'zeokeel-app')).toEqual({
+    expect(parseAppDeepLink('acmeai://app/my-notes', 'acmeai', 'sanyunbuddy-app')).toEqual({
       appId: 'my-notes',
       path: '/',
-      url: 'zeokeel-app://my-notes/',
+      url: 'sanyunbuddy-app://my-notes/',
     })
-    expect(parseAppDeepLink('acmeai://app/my-notes/', 'acmeai', 'zeokeel-app')?.appId).toBe('my-notes')
+    expect(parseAppDeepLink('acmeai://app/my-notes/', 'acmeai', 'sanyunbuddy-app')?.appId).toBe('my-notes')
   })
 
   it('accepts the path-shaped spellings the desktop shell also accepts', () => {
-    expect(parseAppDeepLink('acmeai:/app/my-notes', 'acmeai', 'zeokeel-app')?.appId).toBe('my-notes')
-    expect(parseAppDeepLink('acmeai:///app/my-notes', 'acmeai', 'zeokeel-app')?.appId).toBe('my-notes')
+    expect(parseAppDeepLink('acmeai:/app/my-notes', 'acmeai', 'sanyunbuddy-app')?.appId).toBe('my-notes')
+    expect(parseAppDeepLink('acmeai:///app/my-notes', 'acmeai', 'sanyunbuddy-app')?.appId).toBe('my-notes')
   })
 
   it('carries ?path= into the internal URL and sanitizes it (§5.3/§23.2 N8)', () => {
-    expect(parseAppDeepLink('acmeai://app/my-notes?path=/notes/1', 'acmeai', 'zeokeel-app')).toEqual({
+    expect(parseAppDeepLink('acmeai://app/my-notes?path=/notes/1', 'acmeai', 'sanyunbuddy-app')).toEqual({
       appId: 'my-notes',
       path: '/notes/1',
-      url: 'zeokeel-app://my-notes/notes/1',
+      url: 'sanyunbuddy-app://my-notes/notes/1',
     })
     // 协议相对 / 穿越形态：丢弃 path 参数，**不**拒整条链接。
     for (const hostile of ['//evil.example/x', '/\\evil', '/%2e%2e/etc', '/a/../../b', '/@evil']) {
-      const link = parseAppDeepLink(`acmeai://app/my-notes?path=${encodeURIComponent(hostile)}`, 'acmeai', 'zeokeel-app')
+      const link = parseAppDeepLink(`acmeai://app/my-notes?path=${encodeURIComponent(hostile)}`, 'acmeai', 'sanyunbuddy-app')
       expect(link, hostile).not.toBeNull()
-      expect(link?.url, hostile).toBe('zeokeel-app://my-notes/')
+      expect(link?.url, hostile).toBe('sanyunbuddy-app://my-notes/')
     }
   })
 
@@ -45,8 +45,8 @@ describe('app deep link', () => {
 
   it('never hardcodes the official scheme', () => {
     // 官方 scheme 在**别的**安装的深链里：本安装（acmeai）必须丢弃它。
-    expect(parseAppDeepLink('zeokeel://app/my-notes', 'acmeai', 'zeokeel-app')).toBeNull()
-    expect(parseAppDeepLink('acmeai://app/my-notes', 'zeokeel', 'zeokeel-app')).toBeNull()
+    expect(parseAppDeepLink('sanyunbuddy://app/my-notes', 'acmeai', 'sanyunbuddy-app')).toBeNull()
+    expect(parseAppDeepLink('acmeai://app/my-notes', 'sanyunbuddy', 'sanyunbuddy-app')).toBeNull()
   })
 
   it('drops unknown hosts, extra path segments and malformed ids without a fallback', () => {
@@ -64,19 +64,19 @@ describe('app deep link', () => {
       `acmeai://app/${'a'.repeat(64)}`,
       `acmeai://app/${'a'.repeat(5000)}`,
     ]) {
-      expect(parseAppDeepLink(raw, 'acmeai', 'zeokeel-app'), raw).toBeNull()
+      expect(parseAppDeepLink(raw, 'acmeai', 'sanyunbuddy-app'), raw).toBeNull()
     }
-    expect(parseAppDeepLink(undefined, 'acmeai', 'zeokeel-app')).toBeNull()
-    expect(parseAppDeepLink(42, 'acmeai', 'zeokeel-app')).toBeNull()
+    expect(parseAppDeepLink(undefined, 'acmeai', 'sanyunbuddy-app')).toBeNull()
+    expect(parseAppDeepLink(42, 'acmeai', 'sanyunbuddy-app')).toBeNull()
     // 没有注入深链 scheme 的宿主要 fail-closed（不猜官方值）。
-    expect(parseAppDeepLink('acmeai://app/my-notes', '', 'zeokeel-app')).toBeNull()
+    expect(parseAppDeepLink('acmeai://app/my-notes', '', 'sanyunbuddy-app')).toBeNull()
   })
 })
 
 describe('异渠道深链识别（接缝 J13 / §19 Q5）', () => {
   it('形状是应用深链但 scheme 不是本安装的 ⇒ 判定为"别人家的链接"', () => {
     expect(parseForeignAppDeepLink('other-brand://app/my-notes')).toEqual({ scheme: 'other-brand', appId: 'my-notes' })
-    expect(parseForeignAppDeepLink('zeokeel://app/my-notes?path=/x')?.scheme).toBe('zeokeel')
+    expect(parseForeignAppDeepLink('sanyunbuddy://app/my-notes?path=/x')?.scheme).toBe('sanyunbuddy')
     // 形状不符（不是 app 深链）⇒ null：那是畸形链接，不是异渠道提示的场合。
     expect(parseForeignAppDeepLink('other-brand://auth?token=t')).toBeNull()
     expect(parseForeignAppDeepLink('other-brand://app/My-Notes')).toBeNull()

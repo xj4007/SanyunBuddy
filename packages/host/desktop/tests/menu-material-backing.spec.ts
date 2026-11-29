@@ -180,8 +180,8 @@ const shellSpec: DesktopShellSpec = {
   minWidth: 900,
   minHeight: 640,
   url: 'http://127.0.0.1:43120/',
-  productName: 'ZeoKeel Harness',
-  windowTitle: 'ZeoKeel Harness',
+  productName: 'SanyunBuddy',
+  windowTitle: 'SanyunBuddy',
   iconPath: '/tmp/app-icon.png',
   trayIcons: {
     templatePath: '/tmp/tray-iconTemplate.png',

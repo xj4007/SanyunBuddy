@@ -1,5 +1,5 @@
 /**
- * Embedded agent-driven browser for ZeoKeel Harness (v4.2 single pool):
+ * Embedded agent-driven browser for SanyunBuddy (v4.2 single pool):
  * owns the WebContentsView tab pool, the CDP sessions, the `browser_*` tool
  * suite, the loopback shell API + SSE push, the programmatic download path,
  * the AI interception mask page, and the local stores.
@@ -660,7 +660,7 @@ export function apply(ctx: Context, config: Config = {}): void {
   //
   // 2026-10-13（去连接器耦合）：这里原先 `require('@zeokeel/dsh-connectors/user-scope')`
   // 取 `dshHomePath`（该模块只是把它从叶子包 re-export 出来）。连接器模块关掉之后
-  // 那个 require 必失败，于是落到下面那句**硬编码** `~/.zeokeel-harness` —— 渠道
+  // 那个 require 必失败，于是落到下面那句**硬编码** `~/.sanyunbuddy` —— 渠道
   // 构建的数据根不是它（渠道包 `desktop.home_dir`），浏览器存储会写进另一个目录。
   // 改为直接静态 import 零依赖叶子包 `@zeokeel/dsh-host-home`：**同一份实现**
   // （`user-scope.ts` 的 re-export 就是把这一份交出去的），数据根唯一源不变，

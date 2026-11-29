@@ -11891,7 +11891,7 @@ function checkReleaseSurface(file, document, text, notes) {
   //    把关键行注释掉仍 EXIT=0;等价的 `--title "$TAG"` 反而被判红)。
   //
   //    **R26 FIX-X-01**:取值必须**恰好**是 tag 引用 —— 修前这里是**无锚**正则的 `.test()`,
-  //    于是 `--title "ZeoKeel Harness ${TAG}"`(正是 2026-09-11 定案要消灭的前缀回归)
+  //    于是 `--title "SanyunBuddy ${TAG}"`(正是 2026-09-11 定案要消灭的前缀回归)
   //    静默通过(审计 D 泳道实测:两处 create/edit 都改掉仍 EXIT=0)。v2.8.1 的同一处是
   //    **字面量**判定(`!step.run.includes('--title "${TAG}"')`),那时的前缀形态是红的
   //    ⇒ 这是本段引入的 IN-RANGE 回归:修好了"注释里写一行就绿",顺手放进了"值里加前缀"。
@@ -11946,10 +11946,10 @@ function checkReleaseSurface(file, document, text, notes) {
             line: 0,
             detail: `[SK-11] job ${jobId} 的 step「${stepName(step, index)}」里 \`gh release ${match[1]}\` 的 Release 名不是 tag 本身`
               + `(实际 --title 取值:${titleValue === undefined ? '缺失' : titleValue})`
-              + '\n  ⇒ Releases 页左侧列表宽度固定,长名会被截断成 "ZeoKeel Harness v2.6…",同页版本号全部不可见。'
+              + '\n  ⇒ Releases 页左侧列表宽度固定,长名会被截断成 "SanyunBuddy v2.6…",同页版本号全部不可见。'
               + '必须 `--title` 且取值**恰好**是 tag 变量本身(`${TAG}` / `$TAG` / '
               + '`${GITHUB_REF_NAME}` / `$GITHUB_REF_NAME`;前后不得有别的内容 —— '
-              + '`"ZeoKeel Harness ${TAG}"` 这种前缀形态在旧实现下会静默通过,R26 FIX-X-01 收口)。',
+              + '`"SanyunBuddy ${TAG}"` 这种前缀形态在旧实现下会静默通过,R26 FIX-X-01 收口)。',
           })
         }
         if (!/exit\s+[1-9]/u.test(script)) {
@@ -14359,9 +14359,9 @@ export function selfTestPolicies() {
   })
   // **R26 FIX-X-01**:Release 名的取值必须**恰好**是 tag 引用 —— 前缀/后缀形态必红。
   // 修前这一格是白的:无锚 `TAG_REF.test(titleValue)` 只要取值里**出现** tag 变量就放行,
-  // 而 `"ZeoKeel Harness ${TAG}"` 正是 2026-09-11 定案要消灭的那条前缀回归
-  // (Releases 页左侧列表被截断成 `ZeoKeel Harness v2.6…`)。
-  releaseSample('p20-title-product-prefix', '[SK-11]', { titleFlag: '--title "ZeoKeel Harness ${TAG}"' })
+  // 而 `"SanyunBuddy ${TAG}"` 正是 2026-09-11 定案要消灭的那条前缀回归
+  // (Releases 页左侧列表被截断成 `SanyunBuddy v2.6…`)。
+  releaseSample('p20-title-product-prefix', '[SK-11]', { titleFlag: '--title "SanyunBuddy ${TAG}"' })
   // 同族补格:后缀、只加空格、以及"引用套引用"的取值都不是"tag 本身"。
   releaseSample('p21-title-suffix', '[SK-11]', { titleFlag: '--title "${TAG} (curated)"' })
   releaseSample('p22-title-padded', '[SK-11]', { titleFlag: '--title " ${TAG}"' })

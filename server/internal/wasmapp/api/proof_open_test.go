@@ -12,7 +12,7 @@ package api
 //   - 把 exp 判定删掉 ⇒ TestOpenAppRejectsExpiredProof 红；
 //   - 把 `changed: rel.Version != current` 改成恒 false ⇒ TestOpenAppVersionChanged 红；
 //   - 把计数挪出 open（或改成按请求计数）⇒ TestOpenAppCountsOncePerOpen 红；
-//   - 去掉 `X-ZeoKeel-App-Version` 响应头 ⇒ TestOpenAppSetsVersionHeader 红；
+//   - 去掉 `X-SanyunBuddy-App-Version` 响应头 ⇒ TestOpenAppSetsVersionHeader 红；
 //   - 让计数失败冒泡成 5xx ⇒ TestOpenAppSurvivesCountingFailure 红；
 //   - 把 410 改回 404 ⇒ TestOpenAppGoneAndMissing 红；
 //   - 把 sessionKeyFor 改成空串 ⇒ TestClientRequestPassesSessionKey 红。
@@ -381,7 +381,7 @@ func TestClientRequestPassesSessionKey(t *testing.T) {
 //
 // 变异：把 clientreq.go 的 `u.Scheme = h.clientAppScheme()` 改回包级常量
 // （appserver.ClientScheme）⇒ 本用例红（渠道客户端注册的是 `acme-app`，
-// 服务端按 `zeokeel-app` 组装自身源 ⇒ 所有非幂等请求 403）。
+// 服务端按 `sanyunbuddy-app` 组装自身源 ⇒ 所有非幂等请求 403）。
 func TestClientRequestUsesInjectedAppScheme(t *testing.T) {
 	e := newClientEnv(t, true)
 	// 注入渠道 scheme（生产 = channel.AppOriginScheme() 的结果）。
@@ -400,7 +400,7 @@ func TestClientRequestUsesInjectedAppScheme(t *testing.T) {
 	}
 	// 官方 scheme 的 host 现在必须被拒（服务端只认本部署的 scheme）。
 	env2 := okEnvelope("demo")
-	env2.Host = "zeokeel-app://demo"
+	env2.Host = "sanyunbuddy-app://demo"
 	if rec := e.post("demo", env2); rec.Code != http.StatusBadRequest {
 		t.Fatalf("非本部署 scheme 的 host 必须 400，得到 %d body=%s", rec.Code, rec.Body.String())
 	}
@@ -514,13 +514,13 @@ func TestOpenAppOmitsOpensWhenCountingFails(t *testing.T) {
 }
 
 // ============================================================================
-// R1-L1-1（P0）：**`request` 路径必须校验 `X-ZeoKeel-App-Proof`**
+// R1-L1-1（P0）：**`request` 路径必须校验 `X-SanyunBuddy-App-Proof`**
 // ============================================================================
 //
 // 缺口原文：`requireProof` 的唯一调用点曾是 `open.go`，而真正的应用请求路径
 // （带 bearer、执行 wasm、能读写应用库）完全不要求安装密钥签名 ⇒ 只拿到被盗 bearer
 // 就能驱动任意应用，A′（§23.1）被架空。契约依据：§5.1「认证 = Bearer ＋
-// X-ZeoKeel-App-Proof（必需）」、§13.1 I2、§23.1。
+// X-SanyunBuddy-App-Proof（必需）」、§13.1 I2、§23.1。
 //
 // 四条用例（缺一不算闭合）：
 //

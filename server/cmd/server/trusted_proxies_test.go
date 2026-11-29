@@ -181,11 +181,11 @@ func composeCaddyIPv4Address(t *testing.T) string {
 	}
 	net, ok := nets["zeokeel-net"].(map[string]any)
 	if !ok {
-		t.Fatalf("%s 的 services.caddy.networks.zeokeel-net 不是映射（判据锚点漂移）", composePath)
+		t.Fatalf("%s 的 services.caddy.networks.sanyunbuddy-net 不是映射（判据锚点漂移）", composePath)
 	}
 	ip, _ := net["ipv4_address"].(string)
 	if ip == "" {
-		t.Fatalf("%s 的 services.caddy.networks.zeokeel-net.ipv4_address 为空（判据锚点漂移）", composePath)
+		t.Fatalf("%s 的 services.caddy.networks.sanyunbuddy-net.ipv4_address 为空（判据锚点漂移）", composePath)
 	}
 	return ip
 }

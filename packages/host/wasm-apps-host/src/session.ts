@@ -9,7 +9,7 @@
  * `ctx.get('zeokeelSession')` 探测 —— 与 `packages/host/browser/src/index.ts` 对
  * `zeokeelSession` 的用法同形。
  *
- * `subscribeZeoKeelSession` 复刻 `session-service.ts` 的 `subscribeSession` 语义
+ * `subscribeSanyunBuddySession` 复刻 `session-service.ts` 的 `subscribeSession` 语义
  * （订阅 + 用 `isRestored()` 补发启动时那一次），**不是**裸 `ctx.on`：恢复型
  * 启动（重启后带着有效会话）下，`restore()` 在 SessionService 构造期就启动，
  * 首个事件经常在消费方订阅之前发完 —— 裸订阅会漏掉它，表现是"要等下次登录
@@ -45,7 +45,7 @@ export interface AppSession {
  *
  * 全部方法都可缺席（探测式）：缺席时本插件按"未登录"处理，绝不猜。
  */
-export interface ZeoKeelSessionLike {
+export interface SanyunBuddySessionLike {
   getSession?: () => AppSession | null
   isRestored?: () => boolean
   isLoggedIn?: () => boolean
@@ -68,14 +68,14 @@ export interface ZeoKeelSessionLike {
  * `AppSession`）：应用的写面要判 `role === 'auditor'`、并把会话原样交给编排，
  * 那几个字段必须可见。
  */
-export interface ZeoKeelSessionHostFace {
+export interface SanyunBuddySessionHostFace {
   getSession: () => Session | null
   /**
    * 只清"发起这次调用时的那一个会话"（迟到 401 不得清掉新登录；R22-V1-N3）。
    *
    * 可选：探测面**只以 `getSession` 为必需**（读面与写面是两条独立能力，最小组合/
    * 夹具可以只提供读面），缺席时出站路径的 401 分支不清会话 —— 与
-   * `ZeoKeelSessionLike` 里那批可选方法同一口径。
+   * `SanyunBuddySessionLike` 里那批可选方法同一口径。
    */
   clearIfCurrent?: (token: string) => void
 }
@@ -88,12 +88,12 @@ export interface ZeoKeelSessionHostFace {
  * @param ctx - Cordis 上下文。
  * @returns 结构面，或不可用时的 null。
  */
-export function zeokeelSessionOf(ctx: Context): ZeoKeelSessionHostFace | null {
+export function zeokeelSessionOf(ctx: Context): SanyunBuddySessionHostFace | null {
   // 结构探测而不是必需依赖：最小组合（单测、无头嵌入）里 `get` 可能整个缺席 ——
   // 那时按"没有会话服务"处理（调用方回 AUTH_REQUIRED），与 `readAppSession` 同口径。
-  const probe = (typeof ctx.get === 'function' ? ctx.get('zeokeelSession') : undefined) as Partial<ZeoKeelSessionHostFace> | undefined
+  const probe = (typeof ctx.get === 'function' ? ctx.get('zeokeelSession') : undefined) as Partial<SanyunBuddySessionHostFace> | undefined
   if (typeof probe?.getSession !== 'function') return null
-  const face: ZeoKeelSessionHostFace = { getSession: probe.getSession.bind(probe) }
+  const face: SanyunBuddySessionHostFace = { getSession: probe.getSession.bind(probe) }
   if (typeof probe.clearIfCurrent === 'function') face.clearIfCurrent = probe.clearIfCurrent.bind(probe)
   return face
 }
@@ -115,7 +115,7 @@ declare module '@deepseek-ai/cordis' {
  * @param service - 探测到的 `zeokeelSession`（可缺席）。
  * @returns 可用的会话，或 null。
  */
-export function readAppSession(service: ZeoKeelSessionLike | undefined): AppSession | null {
+export function readAppSession(service: SanyunBuddySessionLike | undefined): AppSession | null {
   if (service === undefined || typeof service.getSession !== 'function') return null
   let session: AppSession | null
   try {
@@ -143,9 +143,9 @@ export function readAppSession(service: ZeoKeelSessionLike | undefined): AppSess
  * @param listener - 收到可用会话（或 null=未登录）时回调。
  * @returns 取消订阅的函数。
  */
-export function subscribeZeoKeelSession(
+export function subscribeSanyunBuddySession(
   ctx: Pick<Context, 'on' | 'get'>,
-  resolve: () => ZeoKeelSessionLike | undefined,
+  resolve: () => SanyunBuddySessionLike | undefined,
   listener: (session: AppSession | null) => void,
 ): () => void {
   return subscribeSessionChanges<unknown>(

@@ -30,7 +30,7 @@
  *  - **取消**（§21.1 第 15 条：仅前台，页面关闭即取消）：调用方用 `AbortSignal`
  *    取消，本模块把它报成 `ai_cancelled`（不是错误弹窗，是"你停了"）。
  *
- * 不做（明确留给别的层）：隐藏会话的创建与元数据、`X-ZeoKeel-App-Id` 归因头、工具集为空、
+ * 不做（明确留给别的层）：隐藏会话的创建与元数据、`X-SanyunBuddy-App-Id` 归因头、工具集为空、
  * 平台网关的计量 —— 那些在宿主的协议 handler 与服务端（§21.2/§21.4）。
  *
  * @module @zeokeel/dsh-wasm-apps/client/app-ai

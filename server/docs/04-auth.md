@@ -59,7 +59,7 @@ LDAP/OIDC 配置无效时对应 provider 不注册(启动即降级,不会崩)。
 ## 5. 超管引导(--bootstrap-admin)
 
 ```bash
-ZEOKEEL_ADMIN_PASSWORD=x bin/zeokeel-server -data ./data --bootstrap-admin admin
+ZEOKEEL_ADMIN_PASSWORD=x bin/sanyunbuddy-server -data ./data --bootstrap-admin admin
 ```
 
 - 仅在**没有任何管理员**时创建该用户(密码来自 `ZEOKEEL_ADMIN_PASSWORD`,缺失则启动失败)。

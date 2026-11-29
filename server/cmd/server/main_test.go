@@ -621,13 +621,13 @@ func TestResolveStartupChannelDeepLinkScheme(t *testing.T) {
 			name:      "官方缺 deep_link_scheme 通过",
 			channelID: "official",
 			config: `{"schema":1,"channel_id":"official","identity":{"display_name":"X"},
-				"desktop":{"app_origin_scheme":"zeokeel-app"}}`,
+				"desktop":{"app_origin_scheme":"sanyunbuddy-app"}}`,
 		},
 		{
 			name:      "beta 缺 deep_link_scheme 通过",
 			channelID: "beta",
 			config: `{"schema":1,"channel_id":"beta","identity":{"display_name":"X"},
-				"desktop":{"app_origin_scheme":"zeokeel-app"}}`,
+				"desktop":{"app_origin_scheme":"sanyunbuddy-app"}}`,
 		},
 		{
 			// app_origin_scheme 的**独立** fail-loud：公共渠道同样不豁免（§8.3）。

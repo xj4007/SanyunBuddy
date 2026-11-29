@@ -553,7 +553,7 @@ describe('配置字段与 appcfg.json 对拍（单一真源缺席即红，不再
     'required_first_release', 'first_release_required', 'required_on_first_release',
     'requiredForFirstRelease', 'required',
   ]
-  /** 载荷/元数据键：它们在字段表里出现不算配置字段（发布载荷不是 zeokeel.app.json）。 */
+  /** 载荷/元数据键：它们在字段表里出现不算配置字段（发布载荷不是 sanyunbuddy.app.json）。 */
   /**
    * 发布载荷字段集合（服务端 `publish_fields` 的期望值）。
    *

@@ -35,7 +35,7 @@ import { DEFAULT_GROUPS, applyBrowserTools, parseToolGroups } from '../src/tools
  * 生产装配注入的 config 形态（`packages/host/desktop/src/profile.ts` 的
  * `BROWSER_ROW_ID` 分支：只有 `appOriginScheme` 一个键）。
  */
-const PRODUCTION_CONFIG = { appOriginScheme: 'zeokeel-app' } as const
+const PRODUCTION_CONFIG = { appOriginScheme: 'sanyunbuddy-app' } as const
 
 /** 工具面大小（2026-10-23 实测 32 = `tools.ts` 的 `GROUP_OF` 键数；新增 browser_dialog）。 */
 const TOOL_COUNT = 24

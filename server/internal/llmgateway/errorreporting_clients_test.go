@@ -63,7 +63,7 @@ func TestErrorReportingClientsAggregate(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := serverstore.UpsertErrorReportingStatus(db, uid, s.state, s.reason, s.host, s.level, "zeokeel-desktop@2.4.0"); err != nil {
+		if err := serverstore.UpsertErrorReportingStatus(db, uid, s.state, s.reason, s.host, s.level, "sanyunbuddy-desktop@2.4.0"); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -90,7 +90,7 @@ func TestErrorReportingClientsAggregate(t *testing.T) {
 		t.Fatalf("item[0] = %v, want dave/failed (items=%v)", first, items)
 	}
 	if first["reason"] != "Sentry init 失败: DSN 非法" || first["dsn_host"] != "localhost:8000" ||
-		first["level"] != "error" || first["release"] != "zeokeel-desktop@2.4.0" {
+		first["level"] != "error" || first["release"] != "sanyunbuddy-desktop@2.4.0" {
 		t.Fatalf("item[0] field contract mismatch: %v", first)
 	}
 	updatedAt, _ := first["updated_at"].(string)

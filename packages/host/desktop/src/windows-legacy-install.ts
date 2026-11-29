@@ -2,7 +2,7 @@
  * Pre-rebrand Windows installations (P2, 2026-10-21 packaging review).
  *
  * The published 2.8.x line used the PicoAide app id (`ai.deepseek.dsh.desktop`,
- * NSIS GUID `85820364-4c28-594e-b046-8896b3669248`), and later ZeoKeel releases
+ * NSIS GUID `85820364-4c28-594e-b046-8896b3669248`), and later SanyunBuddy releases
  * changed the app id, so the installer's own legacy check only sees the current
  * GUID. The app therefore pre-checks the legacy keys before handing a downloaded
  * installer to the OS: an in-app update can show a native dialog, while the
@@ -17,6 +17,9 @@ import { promisify } from 'node:util'
 
 /** NSIS install key GUID of the pre-rebrand product (PicoAide Harness). */
 export const LEGACY_WINDOWS_APP_GUID = '85820364-4c28-594e-b046-8896b3669248'
+
+/** NSIS install key GUID of the previous brand. */
+export const PREVIOUS_WINDOWS_APP_GUID = '32e9e1af-301a-5c43-9c00-ff00f8ecd7ff'
 
 /** One legacy installation discovered in the registry. */
 export interface LegacyWindowsInstall {
@@ -65,6 +68,8 @@ export async function findLegacyWindowsInstall(
   for (const registryPath of [
     `HKLM\\Software\\${LEGACY_WINDOWS_APP_GUID}`,
     `HKCU\\Software\\${LEGACY_WINDOWS_APP_GUID}`,
+    `HKLM\\Software\\${PREVIOUS_WINDOWS_APP_GUID}`,
+    `HKCU\\Software\\${PREVIOUS_WINDOWS_APP_GUID}`,
   ]) {
     let stdout: string
     try {

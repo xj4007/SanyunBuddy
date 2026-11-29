@@ -32,7 +32,7 @@ import { serverPartitionHash } from './partition.ts'
 import { createWasmAppsWindows, type WasmAppsWindowAdapter } from './windows.ts'
 import { WasmAppsCache } from './cache.ts'
 import { createAppSchemeHandler } from './handler.ts'
-import type { AppSession, ZeoKeelSessionLike } from './session.ts'
+import type { AppSession, SanyunBuddySessionLike } from './session.ts'
 
 const PROOF_PARTITION_ALICE = `persist:agent-browser-alice@${serverPartitionHash('https://harness.example.com')}`
 const PROOF_PARTITION_BOB = `persist:agent-browser-bob@${serverPartitionHash('https://harness.example.com')}`
@@ -105,7 +105,7 @@ function fakeContext(initial: AppSession | null): {
       getSession: () => session,
       isRestored: () => true,
       clear() {},
-    } satisfies ZeoKeelSessionLike],
+    } satisfies SanyunBuddySessionLike],
     ['desktopRuntime', { locale: 'zh' }],
     ['connection', { requestRejection: () => undefined }],
     [WASM_APPS_WINDOW_ADAPTER_SERVICE, windowAdapter],
@@ -184,7 +184,7 @@ describe('WS-1 直接换账号必须重建应用窗口（2026-09-23 审计）', 
       const { res, state } = fakeResponse()
       routeOf().handler(fakeRequest('GET', undefined, {}, `${WASM_APPS_LOCAL_PREFIX}/host-proof`), res)
       await flush()
-      return { 'x-zeokeel-host-proof': JSON.parse(state.body).proof }
+      return { 'x-sanyunbuddy-host-proof': JSON.parse(state.body).proof }
     }
     const openApp = async (appId: string): Promise<{ status: number, body: string }> => {
       const headers = await proofOf()
@@ -330,7 +330,7 @@ describe('WS-2 根路径 `/` 不是静态子资源（2026-09-23 审计）', () =
           body: Buffer.from(JSON.stringify({ rows: [1, 2, 3] }), 'utf8').toString('base64'),
           truncated: false,
         }
-        return new Response(JSON.stringify(envelope), { status: 200, headers: { 'x-zeokeel-app-version': '1.2.3' } })
+        return new Response(JSON.stringify(envelope), { status: 200, headers: { 'x-sanyunbuddy-app-version': '1.2.3' } })
       },
       clearSession: () => {},
       hostLocale: () => 'zh',

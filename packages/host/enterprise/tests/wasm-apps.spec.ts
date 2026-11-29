@@ -1734,7 +1734,7 @@ describe('分片链每跳预算：complete 跳声明剩余额度（FW-2）', () 
     }
   }
 
-  it('1. complete 跳带 x-zeokeel-client-budget-ms = 这一跳的剩余额度（不是整条链的 90 s）', async () => {
+  it('1. complete 跳带 x-sanyunbuddy-client-budget-ms = 这一跳的剩余额度（不是整条链的 90 s）', async () => {
     // 上传阶段 5 s + 3×10 s = 35 s（弱网量级：17 MiB 二进制 ≈ 23 MiB base64，5 Mbps ≈ 37 s）。
     const { harness: h, result, hops } = await runChain({ create: 5_000, puts: [10_000, 10_000, 10_000] })
     expect(result.code).toBe(201)

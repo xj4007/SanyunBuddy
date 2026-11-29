@@ -268,7 +268,7 @@ describe('打包输入侧：staging package.json 的裁剪', () => {
         '@zeokeel/dsh-connectors': 'workspace:*',
         '@zeokeel/dsh-enterprise': 'workspace:*',
       },
-      build: { appId: 'com.zeokeel.harness' },
+      build: { appId: 'com.sanyunbuddy.app' },
       scripts: { build: 'tsdown' },
     }, null, 2)}\n`)
     return root

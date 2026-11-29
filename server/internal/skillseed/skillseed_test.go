@@ -41,7 +41,7 @@ const repoSkillDir = repoSkillsRoot + "/app-builder"
 // "有更新"，装过的员工永远拿不到新版手册）。这条纪律由 skill_version_test.go 的
 // TestBuiltinSkillVersionTracksContent 用"内容摘要 → 版本"登记表守住；这里只是把
 // 断言里的字面量收敛到一处。
-const seededSkillVersion = "2.13.9"
+const seededSkillVersion = "2.13.10"
 
 // dropSkillVersion 从 SKILL.md 文本里删掉 version 那一行（坏资产夹具）。
 // 用正则而不是字面量替换：版本号提级时夹具不会跟着烂掉。
@@ -154,7 +154,7 @@ func TestRealAssetPassesServerManifestValidation(t *testing.T) {
 		"references/diagnostics.md",
 		"examples/go/main.go",
 		"examples/go/go.mod",
-		"examples/go/zeokeel.app.json",
+		"examples/go/sanyunbuddy.app.json",
 		"examples/go/preview.mjs",
 		"examples/go/README.md",
 	} {
@@ -205,12 +205,12 @@ func TestRealAssetPassesServerManifestValidation(t *testing.T) {
 // 路径闸的变异验证对象：去掉归一化 ⇒ 前四条必须变红。
 func TestPackEntryNameRejectsTraversalAndAbsolute(t *testing.T) {
 	bad := map[string]string{
-		"../evil.md":            "上跳",
-		"a/../../evil.md":       "中段上跳",
-		"/etc/passwd":           "绝对路径",
-		"\\windows\\evil.txt":   "反斜杠绝对路径",
-		"C:\\temp\\evil.txt":    "盘符绝对路径",
-		".zeokeel/release.json": "安装器溯源目录",
+		"../evil.md":                "上跳",
+		"a/../../evil.md":           "中段上跳",
+		"/etc/passwd":               "绝对路径",
+		"\\windows\\evil.txt":       "反斜杠绝对路径",
+		"C:\\temp\\evil.txt":        "盘符绝对路径",
+		".sanyunbuddy/release.json": "安装器溯源目录",
 	}
 	for rel, reason := range bad {
 		if _, _, err := packEntryName(rel); err == nil {
@@ -442,7 +442,7 @@ func TestCatalogDropsBrokenAssetAndRecordsProblem(t *testing.T) {
 }
 
 // 资产目录不存在不是错误（本地 `make build-server` 的二进制旁边没有
-// /opt/zeokeel/skills），但清单必须是空数组而不是 null。
+// /opt/sanyunbuddy/skills），但清单必须是空数组而不是 null。
 func TestCatalogMissingDirIsEmptyNotError(t *testing.T) {
 	c := New(filepath.Join(t.TempDir(), "nope"))
 	h := NewHandlers(c)
@@ -616,7 +616,7 @@ func TestAdminListBuiltinExplainsDirNameMismatch(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	mismatch := strings.Replace(string(raw), "name: app-builder", "name: zeokeel-app-builder", 1)
+	mismatch := strings.Replace(string(raw), "name: app-builder", "name: sanyunbuddy-app-builder", 1)
 	if mismatch == string(raw) {
 		t.Fatal("前置：未能改写 frontmatter name")
 	}
@@ -654,8 +654,8 @@ func TestAdminListBuiltinMissingDirIsNotAnError(t *testing.T) {
 	}
 }
 
-// 资产根目录里的**散文件**：把 SKILL.md 放错层（放在 /opt/zeokeel/skills/ 而不是
-// /opt/zeokeel/skills/<name>/）是最可能的部署配置错误。它们确实不该进清单，但
+// 资产根目录里的**散文件**：把 SKILL.md 放错层（放在 /opt/sanyunbuddy/skills/ 而不是
+// /opt/sanyunbuddy/skills/<name>/）是最可能的部署配置错误。它们确实不该进清单，但
 // **不能静默**：原先 `if !de.IsDir() { continue }` 让管理端只看到"目录存在 + 空清单 +
 // 零问题"，而空态文案还指向一个不存在的「被跳过」块（R2-SK-2）。
 func TestAdminListBuiltinReportsLooseFilesAtAssetRoot(t *testing.T) {

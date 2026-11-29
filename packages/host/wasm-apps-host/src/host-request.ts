@@ -7,14 +7,14 @@
  * 里**唯一**允许出现 `ctx.webServer` / 端口 / `127.0.0.1` / `dsh-auth` 字面量的文件。
  *
  * R2：本机 API 的授权**不得依赖 Cookie / Host / Origin / 端口** —— 零端口下这些
- * 全都不存在。授权 = 请求头 `X-ZeoKeel-Host-Proof`（宿主签发的持有性令牌，与 §20 的
+ * 全都不存在。授权 = 请求头 `X-SanyunBuddy-Host-Proof`（宿主签发的持有性令牌，与 §20 的
  * app-proof 同族）：
  *
  * ```
  * 渲染层（客户端 UI）                 宿主（本 seam）
  *   GET  <prefix>/host-proof   ──────►  签发一枚短时令牌（今天额外过 connection 围栏：
  *                                       那是**引导**路径，零端口下换成帧管道握手）
- *   POST <prefix>/open         ──────►  X-ZeoKeel-Host-Proof: <token> ⇒ 放行
+ *   POST <prefix>/open         ──────►  X-SanyunBuddy-Host-Proof: <token> ⇒ 放行
  *                                       缺/错/过期 ⇒ 401 proof_required|proof_expired
  * ```
  *
@@ -57,7 +57,7 @@ export function isReservedHostPath(path: string): boolean {
 }
 
 /** 持有性证明请求头（§22.2 R2 冻结）。 */
-export const HOST_PROOF_HEADER = 'x-zeokeel-host-proof'
+export const HOST_PROOF_HEADER = 'x-sanyunbuddy-host-proof'
 
 /** 令牌缺省寿命（毫秒）：短到"页面关掉就基本失效"，长到不必每次调用都重取。 */
 export const HOST_PROOF_TTL_MS = 5 * 60_000
@@ -118,7 +118,7 @@ export interface HostSurfaceRoute {
   /** 完整 pathname（含 seam 前缀）。 */
   readonly path: string
   /**
-   * 是否要求 `X-ZeoKeel-Host-Proof`。
+   * 是否要求 `X-SanyunBuddy-Host-Proof`。
    * `bootstrap` = 免证明（只允许签发令牌的那一条，且它自己另有过闸）。
    */
   readonly proof: 'required' | 'bootstrap'

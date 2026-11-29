@@ -8,7 +8,7 @@ import { HostCronExecutor, type CronExecutorDeps } from './host-executor.ts'
 import { HostCronScheduler } from './host-scheduler.ts'
 import { jobVisibleTo, type JobRecord } from './jobs.ts'
 import { CRON_SCHEMA_VERSION, type CronEventPayload, type CronSchedulerSnapshot, type CronSnapshot, type CronAction } from './protocol.ts'
-import type { CronJobRegistration, ZeoKeelCronService } from './service.ts'
+import type { CronJobRegistration, SanyunBuddyCronService } from './service.ts'
 
 export interface HostCronServiceOptions {
   ledger?: HostCronLedger
@@ -17,7 +17,7 @@ export interface HostCronServiceOptions {
   now?: () => number
 }
 
-export class HostCronService implements ZeoKeelCronService {
+export class HostCronService implements SanyunBuddyCronService {
   readonly ledger: HostCronLedger
   readonly scheduler: HostCronScheduler
   private readonly listeners = new Set<() => void>()

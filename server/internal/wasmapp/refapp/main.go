@@ -268,9 +268,9 @@ func callHosts(c *hostClient) []callRecord {
 		Message: "refapp 参考实现跑通了全部宿主调用",
 	}))
 
-	// assets.read：读随包静态资源（发布期从 wasm 自定义段抽出来的 zeokeel.app.json）。
+	// assets.read：读随包静态资源（发布期从 wasm 自定义段抽出来的 sanyunbuddy.app.json）。
 	records = append(records, c.record(abi.MethodAssetsRead, abi.AssetsReadParams{
-		Path: "zeokeel.app.json",
+		Path: "sanyunbuddy.app.json",
 	}))
 
 	return records

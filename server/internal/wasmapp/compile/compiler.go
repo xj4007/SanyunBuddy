@@ -147,12 +147,12 @@ type Logger interface {
 	Printf(format string, args ...any)
 }
 
-// ChildBinaryName 是编译子进程的二进制名（与 cmd/zeokeel-app-compile 目录名一致）。
+// ChildBinaryName 是编译子进程的二进制名（与 cmd/sanyunbuddy-app-compile 目录名一致）。
 //
 // 为什么放在本包而不是 limits：limits 是**应用作者可见的上限真源**（§4 的护栏表），
 // 而这是部署形态的内部约定（两个二进制同目录）。放进去会让 limits 变成杂物间，
 // 反而削弱"§4 的每个数字都有出处"这条纪律。
-const ChildBinaryName = "zeokeel-app-compile"
+const ChildBinaryName = "sanyunbuddy-app-compile"
 
 // DefaultIdleTimeout 是常驻编译子进程的空闲退出时间。
 //
@@ -767,7 +767,7 @@ func (c *Compiler) runJob(j *job) {
 //
 // ⚠️ 编译侧**不需要**像执行侧那样做"缓存目录被外部删除"的自愈（R5-A-2 的对照面，实测）：
 // 子进程对每次请求都新建一份 wazero Runtime 与 `NewCompilationCacheWithDir(req.CacheDir)`
-// （cmd/zeokeel-app-compile/main.go：`server` 是"无跨请求状态"的），因此目录被删之后
+// （cmd/sanyunbuddy-app-compile/main.go：`server` 是"无跨请求状态"的），因此目录被删之后
 // **下一次编译会自己把分片目录建回来**。这条前提由 cache_selfheal_test.go 的特征化用例
 // 钉住（变异：把子进程的 cache 提升为进程级 ⇒ 用例红）。
 func (c *Compiler) compileOne(modulePath string) (*Result, *apperr.Error) {
@@ -881,7 +881,7 @@ func (c *Compiler) ensureChild(modulePath string) (*childProcess, *apperr.Error)
 
 	proc, err := c.spawnChild(needDir)
 	if err != nil {
-		return nil, apperr.From(err).WithHint("编译进程不可用：请检查部署镜像里是否有 zeokeel-app-compile 二进制与隔离工具（bwrap）")
+		return nil, apperr.From(err).WithHint("编译进程不可用：请检查部署镜像里是否有 sanyunbuddy-app-compile 二进制与隔离工具（bwrap）")
 	}
 	c.childProc = proc
 	return proc, nil
@@ -913,7 +913,7 @@ func (c *Compiler) spawnChild(moduleDir string) (*childProcess, error) {
 	// 常驻子进程的 argv 里根本没有 cache_dir，它只出现在请求里）。
 	// ⚠️ `-cache-dir` 必须与请求里的 `cache_dir` **同一个值**（`childCacheDir`）：
 	// 子进程启动时会记下这个声明，并在每个请求上做一致性自检
-	//（cmd/zeokeel-app-compile/main.go 的 declaredCacheDir 比对），不一致直接回
+	//（cmd/sanyunbuddy-app-compile/main.go 的 declaredCacheDir 比对），不一致直接回
 	// INTERNAL。五轮审计实测：这里曾漏改成 `c.cache` ⇒ 在"缓存不可信"这条分支上
 	// **每一次真实编译都失败**（而只断言结构体的用例完全看不出来）。
 	args := append([]string{
@@ -957,8 +957,8 @@ func startupSelfCheckError(perr *apperr.Error) *apperr.Error {
 	e = e.WithDetail("stage", "startup_self_check")
 	// 这条 hint 是可运维的：自检失败几乎总是"二进制不对/跑不起来"，不是模块的问题。
 	e = e.WithHint(
-		"部署检查：zeokeel-app-compile 必须与 zeokeel-server 同目录、同一版本（协议版本不符会让自检失败）",
-		"手工复跑：`zeokeel-app-compile -request '{\"op\":\"ping\"}'` 应输出 {\"ok\":true,\"version\":\"zeokeel-app-compile/1\"}",
+		"部署检查：sanyunbuddy-app-compile 必须与 sanyunbuddy-server 同目录、同一版本（协议版本不符会让自检失败）",
+		"手工复跑：`sanyunbuddy-app-compile -request '{\"op\":\"ping\"}'` 应输出 {\"ok\":true,\"version\":\"sanyunbuddy-app-compile/1\"}",
 	)
 	return e
 }

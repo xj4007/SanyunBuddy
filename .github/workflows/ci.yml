@@ -1202,8 +1202,8 @@ jobs:
           fi
       - uses: actions/upload-artifact@v7
         with:
-          name: zeokeel-server-linux-amd64
-          path: server/bin/zeokeel-server
+          name: sanyunbuddy-server-linux-amd64
+          path: server/bin/sanyunbuddy-server
           if-no-files-found: error
 
   webadmin-variants:
@@ -1303,7 +1303,7 @@ jobs:
         # 单靠 fork 判断会让 fork 上的同仓 PR 去读不存在的 secret 并失败
         # （2026-11-28：SanyunBuddy fork 的 PR #1 即此形态）。非 canonical checkout
         # 一律走下面的官方-only 回退；若某个 fork 真的接了渠道仓凭据，再改这里。
-        if: ${{ !github.event.pull_request.head.repo.fork && github.repository == 'zeokeel/ZeoKeel-Harness' }}
+        if: ${{ !github.event.pull_request.head.repo.fork && github.repository == 'xj4007/SanyunBuddy' }}
         env:
           CHANNELS_REPO_TOKEN: ${{ secrets.CHANNELS_REPO_TOKEN }}
           # 推荐形态:只读 deploy key(不过期、只对那一个仓);两选一即可,脚本按
@@ -1316,7 +1316,7 @@ jobs:
       # --official-last:官方最后构建,于是 dist/ 留下的是**官方**产物 ——
       # 紧随其后的 E2E 与人工排查都对着官方那一份(渠道产物已归集到 client-assets/)。
       - name: Package client installers for every selected channel
-        if: ${{ !github.event.pull_request.head.repo.fork && github.repository == 'zeokeel/ZeoKeel-Harness' }}
+        if: ${{ !github.event.pull_request.head.repo.fork && github.repository == 'xj4007/SanyunBuddy' }}
         run: |
           set -euo pipefail
           bash scripts/ci-package-clients.sh --official-last \
@@ -1347,7 +1347,7 @@ jobs:
         run: bash scripts/ci-channel-transfer.sh push --list channels.list --stage client-assets
       # fork PR 拿不到 secret(渠道仓读不到)——回落到只构建官方,而不是让 PR 失败。
       - name: Package the official client only (no channel-repo access)
-        if: ${{ github.event.pull_request.head.repo.fork || github.repository != 'zeokeel/ZeoKeel-Harness' }}
+        if: ${{ github.event.pull_request.head.repo.fork || github.repository != 'xj4007/SanyunBuddy' }}
         run: |
           set -euo pipefail
           yarn workspace dsh-plugin-desktop dist:linux --no-prebuild --no-deb
@@ -1491,7 +1491,7 @@ jobs:
       # 渠道化:逐个渠道打包(--official-last 让官方最后构建,便于排障),
       # 渠道构建不输出日志、渠道 id 全程掩码(见 scripts/ci-package-clients.sh)。
       - name: Fetch channel packages (private repo)
-        if: ${{ !github.event.pull_request.head.repo.fork && github.repository == 'zeokeel/ZeoKeel-Harness' }}
+        if: ${{ !github.event.pull_request.head.repo.fork && github.repository == 'xj4007/SanyunBuddy' }}
         shell: bash
         env:
           CHANNELS_REPO_TOKEN: ${{ secrets.CHANNELS_REPO_TOKEN }}
@@ -1503,7 +1503,7 @@ jobs:
           CI_CHANNELS_PIN: ${{ needs.gate.outputs.channels_rev }}
         run: bash scripts/ci-channels.sh --require-template
       - name: Package client installers for every selected channel
-        if: ${{ !github.event.pull_request.head.repo.fork && github.repository == 'zeokeel/ZeoKeel-Harness' }}
+        if: ${{ !github.event.pull_request.head.repo.fork && github.repository == 'xj4007/SanyunBuddy' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -1536,7 +1536,7 @@ jobs:
         run: bash scripts/ci-channel-transfer.sh push --list channels.list --stage client-assets
       # fork PR 拿不到 secret(渠道仓读不到)——回落到只构建官方,而不是让 PR 失败。
       - name: Package the official client only (no channel-repo access)
-        if: ${{ github.event.pull_request.head.repo.fork || github.repository != 'zeokeel/ZeoKeel-Harness' }}
+        if: ${{ github.event.pull_request.head.repo.fork || github.repository != 'xj4007/SanyunBuddy' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -1868,7 +1868,7 @@ jobs:
   # 发布(2026-09-10 改版):GitHub Release **仍然发布**,但内容物从"客户端安装包"
   # 改为"服务端镜像压缩包"。两条分发面分工见
   # docs/planning/2026-09-10-r2-update-server-runbook.md §0.1:
-  #   - 更新服务器(R2 release.zeokeel.com):热分发面,只留最近 3 个版本,服务端
+  #   - 更新服务器(R2 download.sanyunbuddy.sycjlht.com):热分发面,只留最近 3 个版本,服务端
   #     updatecheck 与客户部署从这里取;
   #   - GitHub Release(本 job):冷存档 + 变更记录,永久保留全部历史版本镜像,
   #     审计/查变更/取更老版本镜像时用。
@@ -1986,7 +1986,7 @@ jobs:
           bash scripts/ci-build-channel-images.sh \
             --list channels.list --artifacts release-artifacts --out release-bundle
 
-      # 更新服务器(R2)上传:每个渠道写自己的目录 `release.zeokeel.com/<channel>/`,
+      # 更新服务器(R2)上传:每个渠道写自己的目录 `download.sanyunbuddy.sycjlht.com/<channel>/`,
       # 品牌渠道也走这里 —— R2 是它们的**唯一**分发面。R2 secrets 未配置时跳过而非
       # 失败,保证 GitHub Release 本身可用(上传细节与保留策略见
       # docs/planning/2026-09-10-r2-update-server-runbook.md §5)。
@@ -2008,7 +2008,7 @@ jobs:
         run: |
           set -euo pipefail
           TAG="${GITHUB_REF_NAME}"
-          REPO="zeokeel/ZeoKeel-Harness"
+          REPO="xj4007/SanyunBuddy"
           # 说明(**公开发布面**,2026-09-11 定案):tag 必须有策展发布说明
           # (docs/releases/<tag>.md,模板 TEMPLATE.md);缺失即失败,绝不静默回退
           # 自动生成的 PR 列表 —— 版本页是给客户与运维看的,不是 CI 日志。
@@ -2036,11 +2036,11 @@ jobs:
           # 只进 R2 自己的目录,绝不进公开 Release(2026-09-10 定案)。
           PUBLIC="${{ steps.images.outputs.public_channel }}"
           test -n "${PUBLIC}" || { echo "::error::未解析出公开渠道"; exit 1; }
-          test -f "release-bundle/${PUBLIC}/zeokeel-server-${TAG#v}-amd64.zip" \
+          test -f "release-bundle/${PUBLIC}/sanyunbuddy-server-${TAG#v}-amd64.zip" \
             || { echo "::error::公开渠道的镜像包不存在,拒绝发布空 Release"; exit 1; }
           # Release 名 = tag 本身,不加产品名前缀(2026-09-11 定案):Releases 页左侧
-          # 列表宽度固定,"ZeoKeel Harness v2.6.9-beta.5" 会被截断成
-          # "ZeoKeel Harness v2.6…" —— 一页十几个版本号全都看不见,只剩重复前缀。
+          # 列表宽度固定,"SanyunBuddy v2.6.9-beta.5" 会被截断成
+          # "SanyunBuddy v2.6…" —— 一页十几个版本号全都看不见,只剩重复前缀。
           # 产品名由仓库与页面标题承载,Release 名只回答"是哪个版本"。
           if gh release view "${TAG}" --repo "${REPO}" >/dev/null 2>&1; then
             echo "Release ${TAG} already exists — updating title/notes/flags and clobbering assets"
@@ -2107,7 +2107,7 @@ jobs:
               'desktop-macos': '${{ needs.desktop-macos.result }}',
             }
             const artifacts = {
-              server: '`zeokeel-server-linux-amd64` — Go 服务端二进制',
+              server: '`sanyunbuddy-server-linux-amd64` — Go 服务端二进制',
               'desktop-linux': '`desktop-Linux` — AppImage（含 `e2e-report` 客户端 E2E 结果）',
               'desktop-windows': '`desktop-Windows-installer` — NSIS Setup',
               'desktop-macos': '`desktop-macOS` — DMG',

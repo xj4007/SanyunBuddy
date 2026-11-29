@@ -45,7 +45,7 @@ diff --git a/lib/index.js b/lib/index.js
 -		};
 -	}
 -};
-+const FALLBACK_PRODUCT_NAME = "ZeoKeel Harness";
++const FALLBACK_PRODUCT_NAME = "SanyunBuddy";
 +/** Resolve the product/OEM name composed into the running desktop profile. */
 +function productName(ctx) {
 +	try {

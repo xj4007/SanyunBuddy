@@ -30,8 +30,8 @@ import { APP_AI_IDENTITY_PATH } from './app-ai.ts'
 import { HOST_PROOF_PATH, setHostProofToken } from './host-proof.ts'
 import { en, setActiveLocale, zh } from './locales.ts'
 
-const APP_SCHEME = 'zeokeel-app'
-const OFFICIAL_CHANNEL: AppChannel = { appOriginScheme: APP_SCHEME, deepLinkScheme: 'zeokeel', productName: 'ZeoKeel' }
+const APP_SCHEME = 'sanyunbuddy-app'
+const OFFICIAL_CHANNEL: AppChannel = { appOriginScheme: APP_SCHEME, deepLinkScheme: 'sanyunbuddy', productName: 'SanyunBuddy' }
 
 interface Call { url: string, init: RequestInit }
 let container: HTMLDivElement

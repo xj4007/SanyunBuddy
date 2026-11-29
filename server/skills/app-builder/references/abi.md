@@ -39,7 +39,7 @@ RS(0x1e) + 十进制长度 + '\n' + UTF-8 JSON
 | `abi` | string | 协议版本，恒为 `zeokeel-app/1` |
 | `app_id` | string | 应用标识（也是应用 origin 的 host 段：`<渠道 app 源 scheme>://<app_id>/`，渠道参数化：official/beta 取值 `zeokeel-app`） |
 | `version` | string | 当前生效版本号 |
-| `auth.mode` | string | `login` / `whitelist`（来自 `zeokeel.app.json` 的 `access`；历史配置里的 `public` 由读取侧按 `login` 处理，不会以 `public` 出现在帧里） |
+| `auth.mode` | string | `login` / `whitelist`（来自 `sanyunbuddy.app.json` 的 `access`；历史配置里的 `public` 由读取侧按 `login` 处理，不会以 `public` 出现在帧里） |
 | `auth.verified` | bool | 宿主已验证身份；平台一律要求登录，正常路径恒为 `true` |
 | `user` | object | 当前使用者（**平台没有匿名面，永远是对象、不会是 `null`**；防御式判空仍建议保留） |
 | `user.id` / `user.username` | int / string | **稳定键**：业务名单请用这两个，不要用 `display_name`/`dept` |
@@ -88,7 +88,7 @@ RS(0x1e) + 十进制长度 + '\n' + UTF-8 JSON
 | `tx_commit` | `{"tx_id":7}`（`tx_id` 可省：省了就提交当前事务） | `{"committed":true}` |
 | `tx_rollback` | `{"tx_id":7}` | `{"committed":false}` |
 | `log` | `{"level":"info","message":"便签已保存"}` | `{"accepted":1}` |
-| `assets.read` | `{"path":"zeokeel.app.json"}` | **必带判别字段 `encoding`**：`"text"` ⇒ 读 `text`（例：`{"content_type":"application/json","size":312,"encoding":"text","text":"{…}"}`）；`"base64"` ⇒ 读 `base64`；`"empty"` ⇒ 零字节资源（`text`/`base64` 都不出现） |
+| `assets.read` | `{"path":"sanyunbuddy.app.json"}` | **必带判别字段 `encoding`**：`"text"` ⇒ 读 `text`（例：`{"content_type":"application/json","size":312,"encoding":"text","text":"{…}"}`）；`"base64"` ⇒ 读 `base64`；`"empty"` ⇒ 零字节资源（`text`/`base64` 都不出现） |
 
 ### 3.1 `db.define`（唯一的建表方式）
 
@@ -185,7 +185,7 @@ _row_id INTEGER PRIMARY KEY AUTOINCREMENT
 
 读**随包提交**的资源（= wasm 的**自定义段**，运行期由宿主从制品里解析后常驻内存）：
 
-- 最常见的用法是读应用自己的配置：`assets.read("zeokeel.app.json")`。
+- 最常见的用法是读应用自己的配置：`assets.read("sanyunbuddy.app.json")`。
 - 路径是包内相对路径；没有文件系统语义（不能列目录、不能穿越）：路径不超过 256 字节、
   单段不超过 255 字节（平台按逻辑路径校验，不接触宿主文件系统）。
 - 资源清单（自省/诊断接口）最多返回 10000 条。
@@ -203,13 +203,13 @@ _row_id INTEGER PRIMARY KEY AUTOINCREMENT
 
 - `assets.read` 读到的资源**默认不对外公开** —— 它按包内逻辑路径在宿主内存里查，
   没有文件系统语义，外面也列不了目录。
-- **唯一例外是"非保留资源"**：`zeokeel.app.json` 之外的一切包内文件
+- **唯一例外是"非保留资源"**：`sanyunbuddy.app.json` 之外的一切包内文件
   （HTML/JS/CSS/图片/字体/数据文件）会被宿主**按路径直出给任何能打开应用的人**
   —— 这正是"静态资源编译进 wasm"的用法（也才有 §4.6 的响应缓存收益）。
   所以**不要把机密、账号名单、内部说明、口令、内网地址放进非保留资源**：
   `GET /data/users.json` 任何能打开这个应用的人都能拿到，**与 `access` 无关**
   （登录只决定**谁**能打开应用；能打开的人在应用内取子资源照样直出）。
-- **名单放 `zeokeel.app.json`**：它是平台保留资源，**不会被直出**；只有应用自己
+- **名单放 `sanyunbuddy.app.json`**：它是平台保留资源，**不会被直出**；只有应用自己
   用 `assets.read` 读得到它，访问者拿到的是应用自己写的（404/403）页面。
 
 **静态资源的直出规则（决定了你的路由怎么写）**：
@@ -237,7 +237,7 @@ node scripts/pack-assets.mjs --in app.wasm --out dist/app-packed.wasm \
   web/index.html=index.html web/app.css=static/app.css web/app.js=static/app.js
 ```
 
-⚠️ **保留资源不能这样加**：`zeokeel.app.json` 由平台在发布期写入（内容 = 随包提交的
+⚠️ **保留资源不能这样加**：`sanyunbuddy.app.json` 由平台在发布期写入（内容 = 随包提交的
 `config`），模块里的同名段会被平台忽略；脚本会直接拒绝。名单要放就放 `config` 的
 `whitelist`，不要塞进会被直出的非保留资源。
 
@@ -326,7 +326,7 @@ node scripts/pack-assets.mjs --in app.wasm --out dist/app-packed.wasm \
 | `NAME_TAKEN` | 409 | 应用名已被占用（**同名即同一个应用**，不是"不同人各有一个"） | 换名字：标识由**首个成功发布者永久占有**（被拒/软删也不释放）；需要接管时请管理员在管理面转移归属 |
 | `VERSION_INVALID` / `VERSION_NOT_NEWER` | 400 | 版本号不是 `x.y.z` 或不递增 | 改成比线上更大的 `x.y.z` |
 | `MISSING_FIELD` | 422 | 非首版缺少 changelog 等必填项 | 补上再发 |
-| `APP_CONFIG_INVALID` | 422 | `zeokeel.app.json` 缺失/非法/字段越界 | 按提示字段修（注意 `access="whitelist"` 必须有非空名单；字段规格见 `references/app-config.md`） |
+| `APP_CONFIG_INVALID` | 422 | `sanyunbuddy.app.json` 缺失/非法/字段越界 | 按提示字段修（注意 `access="whitelist"` 必须有非空名单；字段规格见 `references/app-config.md`） |
 | `WASM_TOO_LARGE` / `BODY_TOO_LARGE` | 413 | wasm 超 32 MiB / 上传体超 48 MiB | 精简资源，或把大资源移出应用 |
 | `RATE_LIMITED` / `COMPILE_BUSY` | 429 | 上传过于频繁 / 编译队列忙 | 等一会儿再试 |
 | `FORBIDDEN` | 403 | 审计账号调用应用平台；或**跨源写请求**被拒（非幂等方法的 `Origin` 必须等于应用自身源 `<渠道 app 源 scheme>://<app_id>`）——**与"发布者/冻结"无关** | 用发布者本人的登录态操作；写请求带同源来源。**不是发布者**时看到的是 404（见下一行），应用被冻结时看到的是 403 `APP_FROZEN`（见 §7.1） |
